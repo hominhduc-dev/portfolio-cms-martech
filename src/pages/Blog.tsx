@@ -1,42 +1,38 @@
 import { Link } from "react-router-dom";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { Calendar, Clock, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 const blogPosts = [
   {
     id: 1,
     title: "Building Scalable Email Marketing Systems with n8n",
-    excerpt: "Learn how to automate your email marketing workflows and create systems that grow with your business.",
-    date: "2024-01-15",
-    readTime: "8 min read",
+    excerpt: "Learn how to automate your email marketing workflows and create systems that grow with your business without breaking.",
     category: "Automation",
+    featured: true,
   },
   {
     id: 2,
     title: "CRM Integration Best Practices for Growing Businesses",
     excerpt: "Discover the key strategies for integrating your CRM with other business tools for maximum efficiency.",
-    date: "2024-01-10",
-    readTime: "6 min read",
     category: "CRM",
   },
   {
     id: 3,
     title: "From Marketer to Engineer: My Career Transition Story",
-    excerpt: "A personal journey of transitioning from marketing operations to software engineering.",
-    date: "2024-01-05",
-    readTime: "10 min read",
+    excerpt: "A personal journey of transitioning from marketing operations to software engineering and what I learned along the way.",
     category: "Career",
   },
   {
     id: 4,
     title: "Essential n8n Workflows Every Business Needs",
-    excerpt: "The must-have automation workflows that can save your team hours every week.",
-    date: "2023-12-28",
-    readTime: "7 min read",
+    excerpt: "The must-have automation workflows that can save your team hours every week and boost productivity.",
     category: "Automation",
   },
 ];
+
+const featuredPost = blogPosts.find((post) => post.featured);
+const regularPosts = blogPosts.filter((post) => !post.featured);
 
 const Blog = () => {
   return (
@@ -53,42 +49,57 @@ const Blog = () => {
             </p>
           </div>
 
-          <div className="grid gap-8 max-w-4xl mx-auto">
-            {blogPosts.map((post) => (
-              <article
-                key={post.id}
-                className="group p-6 md:p-8 rounded-2xl border border-border/50 bg-card/30 hover:bg-card/50 hover:border-primary/30 transition-all duration-300"
-              >
-                <div className="flex items-center gap-4 mb-4">
-                  <span className="text-xs font-medium px-3 py-1 rounded-full bg-primary/10 text-primary">
-                    {post.category}
-                  </span>
-                  <div className="flex items-center gap-4 text-muted-foreground text-sm">
-                    <span className="flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5" />
-                      {new Date(post.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5" />
-                      {post.readTime}
-                    </span>
-                  </div>
+          {/* Featured Post */}
+          {featuredPost && (
+            <article className="grid md:grid-cols-2 gap-6 mb-12">
+              <div className="aspect-[4/3] rounded-2xl bg-primary/20 flex items-center justify-center overflow-hidden">
+                <div className="w-full h-full bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center">
+                  <span className="font-display text-4xl text-primary/60">MS</span>
                 </div>
-
-                <h2 className="font-display text-xl md:text-2xl font-semibold text-foreground mb-3 group-hover:text-primary transition-colors">
-                  {post.title}
+              </div>
+              <div className="flex flex-col justify-center">
+                <span className="text-xs font-semibold tracking-wider uppercase text-primary mb-3">
+                  {featuredPost.category}
+                </span>
+                <h2 className="font-display text-2xl md:text-3xl font-semibold text-foreground mb-4 hover:text-primary transition-colors">
+                  <Link to={`/blog/${featuredPost.id}`}>
+                    {featuredPost.title}
+                  </Link>
                 </h2>
-                <p className="text-muted-foreground mb-4">
-                  {post.excerpt}
+                <p className="text-muted-foreground mb-6">
+                  {featuredPost.excerpt}
                 </p>
-
                 <Link
-                  to={`/blog/${post.id}`}
+                  to={`/blog/${featuredPost.id}`}
                   className="inline-flex items-center gap-2 text-primary hover:gap-3 transition-all text-sm font-medium"
                 >
                   Read More
                   <ArrowRight className="w-4 h-4" />
                 </Link>
+              </div>
+            </article>
+          )}
+
+          {/* Regular Posts Grid */}
+          <div className="grid md:grid-cols-3 gap-6">
+            {regularPosts.map((post) => (
+              <article key={post.id} className="group">
+                <div className="aspect-[4/3] rounded-xl bg-primary/20 mb-4 overflow-hidden">
+                  <div className="w-full h-full bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+                    <span className="font-display text-2xl text-primary/60">MS</span>
+                  </div>
+                </div>
+                <span className="text-xs font-semibold tracking-wider uppercase text-primary mb-2 block">
+                  {post.category}
+                </span>
+                <h3 className="font-display text-lg font-semibold text-foreground mb-2 group-hover:text-primary transition-colors">
+                  <Link to={`/blog/${post.id}`}>
+                    {post.title}
+                  </Link>
+                </h3>
+                <p className="text-muted-foreground text-sm line-clamp-3">
+                  {post.excerpt}
+                </p>
               </article>
             ))}
           </div>

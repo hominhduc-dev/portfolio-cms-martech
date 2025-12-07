@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Link, useLocation } from "react-router-dom";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const Header = () => {
   const location = useLocation();
@@ -38,9 +39,12 @@ const Header = () => {
           </Link>
         </nav>
 
-        <Button variant="heroOutline" size="sm">
-          Work With Me
-        </Button>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <Button variant="heroOutline" size="sm">
+            Work With Me
+          </Button>
+        </div>
       </div>
     </header>
   );

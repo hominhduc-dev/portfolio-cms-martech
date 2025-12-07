@@ -1,0 +1,61 @@
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import morgan from "morgan";
+import { env } from "./env.ts";
+// import dotenv from 'dotenv'
+import authRouter from "./routes/auth.ts";
+import contactRouter from "./routes/contact.ts";
+import { postsRouter, adminPostsRouter } from "./routes/posts.ts";
+import uploadRouter from "./routes/upload.ts";
+import { requireAuth } from "./auth.ts";
+import { siteAdminRouter, sitePublicRouter } from "./routes/site.ts";
+import { prisma } from "./db.ts";
+// dotenv.config()
+const app = express();
+
+const corsOrigins = env.CORS_ORIGIN.split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: corsOrigins.length ? corsOrigins : "*",
+  }),
+);
+app.use(helmet());
+app.use(express.json({ limit: "5mb" }));
+app.use(express.urlencoded({ extended: true }));
+app.use(morgan("dev"));
+
+app.get("/api/health", (_req, res) => {
+  res.json({ status: "ok" });
+});
+
+app.use("/api/auth", authRouter);
+app.use("/api/contact", contactRouter);
+app.use("/api/posts", postsRouter);
+app.use("/api/site", sitePublicRouter);
+
+app.use("/api/admin/posts", requireAuth, adminPostsRouter);
+app.use("/api/admin/upload", requireAuth, uploadRouter);
+app.use("/api/admin/site", requireAuth, siteAdminRouter);
+
+app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error("Unhandled error", err);
+  res.status(500).json({ error: "Internal server error" });
+});
+
+const server = app.listen(env.PORT, () => {
+  console.log(`API server listening on port ${env.PORT}`);
+});
+
+process.on("SIGTERM", async () => {
+  await prisma.$disconnect();
+  server.close();
+});
+
+process.on("SIGINT", async () => {
+  await prisma.$disconnect();
+  server.close(() => process.exit(0));
+});

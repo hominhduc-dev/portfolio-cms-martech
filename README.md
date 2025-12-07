@@ -1,73 +1,58 @@
-# Welcome to your Lovable project
+# Jenny Blog – Dev & Test Guide
 
-## Project info
+Landing page + blog with admin, built on Vite/React (TS) and an Express API (PostgreSQL via Prisma).
 
-**URL**: https://lovable.dev/projects/27b71706-76ae-4121-b87e-2952d2d9c5f4
+## Stack
+- Frontend: Vite, React 18, TypeScript, Tailwind, shadcn-ui, React Query, React Router.
+- Backend: Express, Prisma, PostgreSQL, JWT auth, Supabase Storage (uploads), Nodemailer (contact email).
 
-## How can I edit this code?
+## Requirements
+- Node.js 18+ and npm.
+- PostgreSQL reachable at your `DATABASE_URL` (default dev: `postgresql://postgres:06062005@localhost:5432/jenny_blog`).
 
-There are several ways of editing your application.
+## Setup
+1) Install deps: `npm install`
+2) Copy env: `cp .env.example .env` and set values (DB, JWT_SECRET, Supabase, SMTP).
+3) Prisma:
+   - Generate client: `npm run prisma:generate`
+   - Migrate: `npm run prisma:migrate -- --name init` (or your migration name)
+   - Seed admin: `npm run prisma:seed` (uses ADMIN_USERNAME/PASSWORD from `.env`)
 
-**Use Lovable**
+## Running locally
+- Backend API (port 4000): `npm run dev:server`
+  - Health check: `GET http://localhost:4000/api/health`
+- Frontend (port 8080): `npm run dev`
+  - API base defaults to `http://localhost:4000/api`; override via `VITE_API_URL` if needed.
+- Run both: open two terminals (one for API, one for frontend).
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/27b71706-76ae-4121-b87e-2952d2d9c5f4) and start prompting.
+## Admin & Blog
+- Admin UI: `http://localhost:8080/admin/login`
+- Default admin (from `.env.example`): `admin / 06062005`
+- Blog: `/blog`, detail `/blog/:slug` (public, published posts only).
 
-Changes made via Lovable will be committed automatically to this repo.
+### Key API routes
+- Auth: `POST /api/auth/login` → JWT
+- Public blog: `GET /api/posts`, `GET /api/posts/:slug`
+- Admin blog (Bearer): `GET/POST/PUT/DELETE /api/admin/posts`, `GET /api/admin/posts/:id`
+- Upload (Supabase): `POST /api/admin/upload` (form-data `file`) → `{ url, path, mediaId }`
+- Site assets: `GET /api/site/assets`, `PUT /api/admin/site/assets/:key`
+- Contact form: `POST /api/contact` (stores DB, emails if SMTP set)
 
-**Use your preferred IDE**
+## Environment variables (main)
+- `DATABASE_URL` – Postgres connection
+- `JWT_SECRET` – strong secret for admin JWT
+- `PORT` – API port (default 4000)
+- `CORS_ORIGIN` – allowed origins (comma-separated)
+- Supabase uploads: `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_BUCKET`
+- SMTP (optional): `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, `EMAIL_TO`
+- Admin seed: `ADMIN_USERNAME`, `ADMIN_PASSWORD`
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## Testing quickstart (Postman/curl)
+- Login: `POST http://localhost:4000/api/auth/login` with `{"username":"admin","password":"06062005"}`
+- Use returned token as `Authorization: Bearer <token>` for admin routes.
+- Contact form: `POST http://localhost:4000/api/contact` with `{"name":"Tester","email":"me@example.com","message":"Hi"}`.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/27b71706-76ae-4121-b87e-2952d2d9c5f4) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+## Deployment notes (VPS)
+- Keep `.env` outside VCS; set `DATABASE_URL`, `JWT_SECRET`, Supabase, SMTP.
+- Run migrations on deploy: `npm run prisma:migrate -- --name deploy` (or `prisma migrate deploy` in CI).
+- Start API with a process manager (pm2/systemd); serve frontend as static build from `npm run build` via nginx/cdn.***

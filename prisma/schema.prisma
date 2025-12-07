@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PostStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model AdminUser {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+
+model Post {
+  id             Int         @id @default(autoincrement())
+  title          String
+  slug           String      @unique
+  excerpt        String?
+  body           String      @db.Text
+  tags           String[]
+  heroImageUrl   String?
+  heroImagePath  String?
+  featured       Boolean     @default(false)
+  status         PostStatus  @default(DRAFT)
+  publishedAt    DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  @@index([featured, status, publishedAt])
+  @@index([createdAt])
+}
+
+model Media {
+  id        Int      @id @default(autoincrement())
+  url       String
+  path      String?
+  label     String?
+  createdAt DateTime @default(now())
+}
+
+model SiteAsset {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  url       String
+  path      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String
+  message   String
+  createdAt DateTime @default(now())
+}

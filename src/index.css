@@ -203,3 +203,23 @@
     opacity: 1;
   }
 }
+
+/* WYSIWYG editor styling */
+.editor-shell .ql-toolbar {
+  @apply border-border/60 bg-secondary/40 rounded-t-lg;
+}
+
+.editor-shell .ql-container {
+  @apply border border-border/60 rounded-b-lg bg-background/60;
+  min-height: 260px;
+}
+
+.editor-shell .ql-editor {
+  min-height: 220px;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.editor-shell .ql-editor.ql-blank::before {
+  @apply text-muted-foreground;
+}

@@ -1,5 +1,8 @@
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
@@ -38,7 +41,24 @@ const BlogPost = () => {
     enabled: Boolean(slug),
   });
 
-  const paragraphs = (data?.body || "").split(/\n{2,}/).filter(Boolean);
+  const bodyIsHtml = useMemo(() => /<[^>]+>/.test(data?.body || ""), [data?.body]);
+
+  const bodyContent = useMemo(() => {
+    if (!data?.body) return null;
+    if (bodyIsHtml) {
+      return (
+        <div
+          className="prose prose-invert prose-lg max-w-none"
+          dangerouslySetInnerHTML={{ __html: data.body }}
+        />
+      );
+    }
+    return (
+      <div className="prose prose-invert prose-lg max-w-none">
+        <ReactMarkdown remarkPlugins={[remarkGfm]}>{data.body}</ReactMarkdown>
+      </div>
+    );
+  }, [data?.body, bodyIsHtml]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -79,11 +99,7 @@ const BlogPost = () => {
                 </div>
               )}
 
-              <div className="prose prose-invert prose-lg max-w-none">
-                {paragraphs.map((para, idx) => (
-                  <p key={idx}>{para}</p>
-                ))}
-              </div>
+              {bodyContent}
 
               <div className="mt-10 flex items-center justify-between text-sm text-muted-foreground">
                 <Link to="/blog" className="text-primary hover:underline">

@@ -28,9 +28,11 @@ const About = () => {
               <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-transparent" />
               <div className="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-background/90 to-transparent">
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-gradient-gold flex items-center justify-center text-primary-foreground font-display font-bold text-xl">
-                    NH
-                  </div>
+                  <img 
+                    src="/placeholder.svg" 
+                    alt="Nhan Ho" 
+                    className="w-12 h-12 rounded-full object-cover border-2 border-primary/30"
+                  />
                   <div>
                     <p className="font-semibold text-foreground">Nhan Ho</p>
                     <p className="text-sm text-muted-foreground">Marketing Ops & Engineer</p>

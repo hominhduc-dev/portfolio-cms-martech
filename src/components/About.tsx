@@ -26,7 +26,7 @@ const About = () => {
           <div className="relative">
             <div className="aspect-[4/5] rounded-2xl bg-gradient-card border border-border overflow-hidden shadow-card relative">
               <img 
-                src="/placeholder.svg" 
+                src="/profile_image.jpg" 
                 alt="Nhan Ho - Marketing Operations & Software Engineer" 
                 className="absolute inset-0 w-full h-full object-cover"
               />
@@ -34,7 +34,7 @@ const About = () => {
               <div className="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-background/90 to-transparent">
                 <div className="flex items-center gap-4">
                   <img 
-                    src="/placeholder.svg" 
+                    src="/profile_image.jpg" 
                     alt="Nhan Ho" 
                     className="w-12 h-12 rounded-full object-cover border-2 border-primary/30"
                   />

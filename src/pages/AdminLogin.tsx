@@ -25,12 +25,12 @@ const AdminLogin = () => {
         body: JSON.stringify({ username, password }),
       });
       setToken(res.token);
-      toast({ title: "Đăng nhập thành công" });
+      toast({ title: "Signed in successfully" });
       navigate("/admin");
     } catch (err: unknown) {
       toast({
-        title: "Đăng nhập thất bại",
-        description: getErrorMessage(err, "Vui lòng kiểm tra lại"),
+        title: "Sign in failed",
+        description: getErrorMessage(err, "Please check your credentials and try again"),
         variant: "destructive",
       });
     } finally {
@@ -47,7 +47,7 @@ const AdminLogin = () => {
         <CardContent>
           <form className="space-y-4" onSubmit={handleSubmit}>
             <div className="space-y-2">
-              <Label htmlFor="username">Tên đăng nhập</Label>
+              <Label htmlFor="username">Username</Label>
               <Input
                 id="username"
                 value={username}
@@ -57,7 +57,7 @@ const AdminLogin = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password">Mật khẩu</Label>
+              <Label htmlFor="password">Password</Label>
               <Input
                 id="password"
                 type="password"
@@ -67,7 +67,7 @@ const AdminLogin = () => {
               />
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Đang đăng nhập..." : "Đăng nhập"}
+              {loading ? "Signing in..." : "Sign in"}
             </Button>
           </form>
         </CardContent>

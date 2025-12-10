@@ -71,7 +71,7 @@ const Blog = () => {
             <div className="relative">
               <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Tìm kiếm bài viết..."
+                placeholder="Search articles..."
                 className="pl-9 bg-secondary/40 border-border"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -79,10 +79,10 @@ const Blog = () => {
             </div>
           </div>
 
-          {isLoading && <p className="text-muted-foreground text-center">Đang tải bài viết...</p>}
-          {isError && <p className="text-destructive text-center">Không tải được bài viết.</p>}
+          {isLoading && <p className="text-muted-foreground text-center">Loading articles...</p>}
+          {isError && <p className="text-destructive text-center">Unable to load articles.</p>}
           {!isLoading && !posts.length && (
-            <p className="text-muted-foreground text-center">Chưa có bài viết nào.</p>
+            <p className="text-muted-foreground text-center">No articles yet.</p>
           )}
 
           {/* Featured Post */}
@@ -121,7 +121,7 @@ const Blog = () => {
                   to={`/blog/${featuredPost.slug}`}
                   className="inline-flex items-center gap-2 text-primary hover:gap-3 transition-all text-sm font-medium"
                 >
-                  Đọc tiếp
+                  Read more
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>

@@ -41,8 +41,8 @@ const Header = () => {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Button variant="heroOutline" size="sm">
-            Work With Me
+          <Button asChild variant="heroOutline" size="sm">
+            <a href="#contact">Work With Me</a>
           </Button>
         </div>
       </div>

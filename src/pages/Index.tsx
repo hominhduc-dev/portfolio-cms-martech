@@ -5,6 +5,7 @@ import Services from "@/components/Services";
 import Journey from "@/components/Journey";
 import CTA from "@/components/CTA";
 import Footer from "@/components/Footer";
+import Contact from "@/components/Contact";
 
 const Index = () => {
   return (
@@ -16,6 +17,7 @@ const Index = () => {
         <Services />
         <Journey />
         <CTA />
+        <Contact />
       </main>
       <Footer />
     </div>

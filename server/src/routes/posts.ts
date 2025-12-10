@@ -33,7 +33,7 @@ const postInputSchema = z.object({
   heroImageUrl: z.string().url().optional(),
   heroImagePath: z.string().optional(),
   featured: z.boolean().optional(),
-  status: z.nativeEnum(PostStatus).default(PostStatus.DRAFT),
+  status: z.nativeEnum(PostStatus).default(PostStatus.PUBLISHED),
   publishedAt: z.string().datetime().optional(),
 });
 

@@ -127,10 +127,10 @@ const BlogPost = () => {
                       <span className="text-xs text-muted-foreground">{formatDate(data.publishedAt)}</span>
                     )}
                   </div>
-                  <h1 className="font-display text-4xl md:text-5xl font-semibold leading-tight text-[#111]">
+                  <h1 className="font-display text-4xl md:text-5xl font-semibold leading-tight text-foreground">
                     {data.title}
                   </h1>
-                  {data.excerpt && <p className="text-[17px] leading-[1.65] text-[#222]">{data.excerpt}</p>}
+                  {data.excerpt && <p className="text-[17px] leading-[1.65] text-foreground/80">{data.excerpt}</p>}
                 </div>
 
                 <div className="prose prose-lg max-w-none text-foreground">

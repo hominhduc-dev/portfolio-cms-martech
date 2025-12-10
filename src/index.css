@@ -288,6 +288,36 @@
     max-width: 820px;
     border-radius: 0.75rem;
   }
+
+  /* Dark mode overrides for prose content (blog) */
+  .dark .prose {
+    color: #f5f5f5;
+  }
+
+  .dark .prose p {
+    color: #e5e7eb;
+  }
+
+  .dark .prose h1,
+  .dark .prose h2,
+  .dark .prose h3 {
+    color: #ffffff;
+  }
+
+  .dark .prose blockquote {
+    background: rgba(255, 255, 255, 0.06);
+    border-left-color: rgba(251, 191, 36, 0.7);
+    color: #f3f4f6;
+  }
+
+  .dark .prose code {
+    background: rgba(255, 255, 255, 0.08);
+    color: #f9fafb;
+  }
+
+  .dark .prose pre {
+    background: #0b1220;
+  }
 }
 
 @keyframes fadeUp {
@@ -326,9 +356,87 @@
   line-height: 1.6;
 }
 
-.editor-shell .ql-editor.ql-blank::before {
-  @apply text-muted-foreground;
-}
+  .editor-shell .ql-editor.ql-blank::before {
+    @apply text-muted-foreground;
+  }
+
+  /* Admin shell contrast (light + dark) */
+  .admin-shell {
+    background: var(--background);
+  }
+
+  .admin-shell .admin-surface {
+    background: hsl(var(--card));
+    border-color: hsl(var(--border));
+    box-shadow: var(--shadow-card);
+  }
+
+  .dark .admin-shell {
+    background: radial-gradient(circle at 20% 20%, rgba(255, 185, 56, 0.04), transparent 25%),
+      radial-gradient(circle at 80% 0%, rgba(255, 185, 56, 0.05), transparent 30%),
+      linear-gradient(180deg, #0b0b0b, #070707 45%, #050505);
+  }
+
+  .dark .admin-shell .admin-surface {
+    background: #0f0f0f;
+    border-color: #2c2c2c;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.02);
+  }
+
+  .dark .admin-shell input,
+  .dark .admin-shell textarea,
+  .dark .admin-shell select {
+    background-color: #0b0b0b;
+    border-color: #2f2f2f;
+    color: #e6e6e6;
+  }
+
+  .dark .admin-shell input:focus,
+  .dark .admin-shell textarea:focus,
+  .dark .admin-shell select:focus {
+    border-color: #fbbf24;
+    box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.35);
+  }
+
+  .dark .admin-shell .editor-shell .ql-toolbar {
+    background: #121212;
+    border-color: #323232;
+    color: #eaeaea;
+  }
+
+  .dark .admin-shell .editor-shell .ql-container {
+    background: #101010;
+    border-color: #323232;
+  }
+
+  .dark .admin-shell .ql-editor {
+    color: #e5e7eb;
+  }
+
+  .dark .admin-shell .ql-editor h1,
+  .dark .admin-shell .ql-editor h2,
+  .dark .admin-shell .ql-editor h3 {
+    color: #f8fafc;
+  }
+
+  .dark .admin-shell .ql-editor strong {
+    color: #f3f4f6;
+  }
+
+  .dark .admin-shell .text-muted-foreground {
+    color: #a3a3a3;
+  }
+
+  .dark .admin-shell .ql-editor.ql-blank::before {
+    color: #7a7a7a;
+  }
+
+  .dark .admin-shell .admin-surface {
+    background: #101010;
+    border-color: #2f2f2f;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.02);
+  }
+
 
 .rte-content > *:first-child {
   font-size: clamp(1.9rem, 3vw, 2.6rem);

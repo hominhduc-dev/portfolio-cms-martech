@@ -374,7 +374,7 @@ const AdminDashboard = () => {
 
   return (
     <>
-    <div className="min-h-screen bg-gradient-subtle text-foreground pb-16">
+    <div className="min-h-screen bg-gradient-subtle text-foreground pb-16 admin-shell">
       <header className="sticky top-0 z-40 border-b border-border/50 bg-background/80 backdrop-blur">
         <div className="container mx-auto px-6 py-4 flex items-center justify-between">
           <div>
@@ -395,7 +395,7 @@ const AdminDashboard = () => {
 
       <div className="container mx-auto px-6 pt-8 flex gap-6 items-start">
         <aside className="w-64 shrink-0">
-          <Card className="border-border bg-card">
+          <Card className="border-border bg-card admin-surface">
             <CardHeader>
               <CardTitle className="font-display text-lg">Menu</CardTitle>
             </CardHeader>
@@ -420,7 +420,7 @@ const AdminDashboard = () => {
 
         <div className="flex-1 grid gap-6">
           {activeView === "create" && (
-            <Card className="border-border bg-card">
+            <Card className="border-border bg-card admin-surface">
               <CardHeader>
                 <CardTitle className="font-display text-xl">{editingId ? "Edit post" : "Create new post"}</CardTitle>
               </CardHeader>
@@ -645,7 +645,7 @@ const AdminDashboard = () => {
           )}
 
           {activeView === "manage" && (
-            <Card className="border-border bg-card">
+            <Card className="border-border bg-card admin-surface">
               <CardHeader className="flex flex-row items-center justify-between">
                 <div className="space-y-1">
                   <CardTitle className="font-display text-xl">Posts</CardTitle>

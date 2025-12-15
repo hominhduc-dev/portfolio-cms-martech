@@ -29,7 +29,7 @@ model Post {
   heroImageUrl   String?
   heroImagePath  String?
   featured       Boolean     @default(false)
-  status         PostStatus  @default(DRAFT)
+  status         PostStatus  @default(PUBLISHED)
   publishedAt    DateTime?
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt

@@ -6,6 +6,7 @@ import { env } from "./env.ts";
 // import dotenv from 'dotenv'
 import authRouter from "./routes/auth.ts";
 import contactRouter from "./routes/contact.ts";
+import adminContactRouter from "./routes/contact-admin.ts";
 import { postsRouter, adminPostsRouter } from "./routes/posts.ts";
 import uploadRouter from "./routes/upload.ts";
 import { requireAuth } from "./auth.ts";
@@ -39,6 +40,7 @@ app.use("/api/site", sitePublicRouter);
 
 app.use("/api/admin/posts", requireAuth, adminPostsRouter);
 app.use("/api/admin/upload", requireAuth, uploadRouter);
+app.use("/api/admin/contact", requireAuth, adminContactRouter);
 app.use("/api/admin/site", requireAuth, siteAdminRouter);
 
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

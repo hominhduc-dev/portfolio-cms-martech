@@ -1,29 +1,40 @@
-import { ArrowRight } from "lucide-react";
+type JourneyItem = {
+  id?: number;
+  category?: string | null;
+  title: string;
+  description?: string | null;
+};
 
-const milestones = [
+type JourneyProps = {
+  items?: JourneyItem[];
+};
+
+const defaultJourney: JourneyItem[] = [
   {
-    year: "Marketing",
+    category: "Marketing",
     title: "Started in Digital Marketing",
     description: "Managed campaigns, analyzed data, and discovered the power of automation.",
   },
   {
-    year: "Operations",
+    category: "Operations",
     title: "Marketing Operations Lead",
     description: "Built email systems, CRM workflows, and learned to think in systems.",
   },
   {
-    year: "Engineering",
+    category: "Engineering",
     title: "Self-Taught Engineering",
-    description: "Learned to code to build better tools — APIs, integrations, and custom solutions.",
+    description: "Learned to code to build better tools - APIs, integrations, and custom solutions.",
   },
   {
-    year: "Now",
+    category: "Now",
     title: "Helping Others Bridge the Gap",
     description: "Teaching marketers and founders how to enter the technical side of business.",
   },
 ];
 
-const Journey = () => {
+const Journey = ({ items }: JourneyProps) => {
+  const milestones = items && items.length ? items : defaultJourney;
+
   return (
     <section id="journey" className="py-24 px-6 bg-gradient-subtle">
       <div className="container mx-auto max-w-4xl">

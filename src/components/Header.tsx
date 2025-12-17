@@ -1,10 +1,26 @@
 import { Button } from "@/components/ui/button";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 const Header = () => {
   const location = useLocation();
   const isHomePage = location.pathname === "/";
+  const navigate = useNavigate();
+
+  const scrollToContact = () => {
+    const el = document.getElementById("contact");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleContactClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (isHomePage) {
+      scrollToContact();
+    } else {
+      navigate("/", { replace: false });
+      setTimeout(scrollToContact, 150);
+    }
+  };
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
@@ -41,8 +57,8 @@ const Header = () => {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Button asChild variant="heroOutline" size="sm">
-            <a href="#contact">Work With Me</a>
+          <Button variant="heroOutline" size="sm" onClick={handleContactClick}>
+            Work With Me
           </Button>
         </div>
       </div>

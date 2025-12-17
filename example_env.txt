@@ -1,0 +1,26 @@
+# Server
+PORT= 4000
+CORS_ORIGIN= 
+JWT_SECRET= 
+VITE_API_URL=
+
+# Database (PostgreSQL)
+# format: postgres://USER:PASSWORD@HOST:PORT/DB
+DATABASE_URL= 
+PGSSLMODE=require
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=06062005
+
+# Supabase Storage (for images)
+SUPABASE_URL= 
+SUPABASE_KEY= 
+SUPABASE_BUCKET= 
+
+# Email (contact form)
+SMTP_HOST=
+SMTP_PORT=
+SMTP_USER=
+SMTP_PASS=
+EMAIL_FROM=
+EMAIL_TO=
+

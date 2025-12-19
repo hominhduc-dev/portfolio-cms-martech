@@ -115,6 +115,10 @@
     font-family: var(--font-body);
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
   }
@@ -205,6 +209,7 @@
     margin-top: 2.5rem;
     margin-bottom: 1.25rem;
     color: #111;
+    scroll-margin-top: 110px;
   }
 
   .prose h2 {
@@ -212,6 +217,7 @@
     margin-bottom: 1rem;
     font-size: 1.75rem;
     color: #111;
+    scroll-margin-top: 110px;
   }
 
   .prose h3 {
@@ -219,6 +225,7 @@
     margin-bottom: 0.75rem;
     font-size: 1.35rem;
     color: #111;
+    scroll-margin-top: 110px;
   }
 
   .prose blockquote {

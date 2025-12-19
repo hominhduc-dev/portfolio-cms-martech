@@ -40,7 +40,11 @@ const nodeText = (node?: JSONContent): string => {
 };
 
 const stripHeroImages = (node: JSONContent, heroImageUrl?: string | null): JSONContent | null => {
-  if (node.type === "image" && heroImageUrl && (node as any).attrs?.src === heroImageUrl) {
+  if (
+    node.type === "image" &&
+    heroImageUrl &&
+    (node as { attrs?: { src?: string } }).attrs?.src === heroImageUrl
+  ) {
     return null;
   }
   if (Array.isArray(node.content)) {
@@ -71,7 +75,47 @@ const stripMetaFromDoc = (doc: JSONContent, heroImageUrl?: string | null) => {
   return { ...doc, content: cleaned };
 };
 
-type BodyContent = { __html: string } | JSX.Element | null;
+type TocItem = { id: string; text: string; level: 2 | 3 };
+
+const slugify = (value: string, used: Set<string>, index: number) => {
+  const base = value
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+  const safeBase = base || `section-${index + 1}`;
+  let slug = safeBase;
+  let count = 1;
+  while (used.has(slug)) {
+    count += 1;
+    slug = `${safeBase}-${count}`;
+  }
+  used.add(slug);
+  return slug;
+};
+
+const buildTocFromHtml = (html: string) => {
+  if (typeof window === "undefined" || !html) {
+    return { html, toc: [] as TocItem[] };
+  }
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, "text/html");
+  const headings = Array.from(doc.querySelectorAll("h2, h3"));
+  const used = new Set<string>();
+  const toc: TocItem[] = [];
+
+  headings.forEach((heading, index) => {
+    const text = heading.textContent?.trim();
+    if (!text) return;
+    const level = heading.tagName === "H3" ? 3 : 2;
+    const id = slugify(text, used, index);
+    heading.setAttribute("id", id);
+    toc.push({ id, text, level });
+  });
+
+  return { html: doc.body.innerHTML, toc };
+};
 
 const BlogPost = () => {
   const params = useParams<{ slug: string }>();
@@ -84,70 +128,122 @@ const BlogPost = () => {
     enabled: Boolean(slug),
   });
 
-  const bodyContent = useMemo<BodyContent>(() => {
-    if (!data?.body) return null;
+  const { bodyHtml, bodyFallback, toc } = useMemo(() => {
+    if (!data?.body) return { bodyHtml: "", bodyFallback: null, toc: [] as TocItem[] };
     try {
       const parsed = JSON.parse(data.body) as JSONContent;
       const cleaned = stripMetaFromDoc(parsed, data.heroImageUrl);
-      return { __html: getHtmlFromJson(cleaned) };
+      const { html, toc } = buildTocFromHtml(getHtmlFromJson(cleaned));
+      return { bodyHtml: html, bodyFallback: null, toc };
     } catch {
       const bodyIsHtml = /<[^>]+>/.test(data.body || "");
       if (bodyIsHtml) {
-        return { __html: data.body };
+        const { html, toc } = buildTocFromHtml(data.body);
+        return { bodyHtml: html, bodyFallback: null, toc };
       }
-      return <ReactMarkdown remarkPlugins={[remarkGfm]}>{data.body}</ReactMarkdown>;
+      return {
+        bodyHtml: "",
+        bodyFallback: <ReactMarkdown remarkPlugins={[remarkGfm]}>{data.body}</ReactMarkdown>,
+        toc: [],
+      };
     }
-  }, [data?.body]);
+  }, [data?.body, data?.heroImageUrl]);
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
       <main className="pt-28 pb-16">
         <div className="container mx-auto px-6">
-          <div className="mx-auto w-full max-w-3xl">
-            <div className="mb-6">
-              <Button variant="outline" onClick={() => navigate(-1)} size="sm">
-                {"< Back"}
-              </Button>
-            </div>
-
-            {isLoading && <p className="text-muted-foreground">Loading article...</p>}
-            {isError && <p className="text-destructive">Article not found.</p>}
-
-            {data && (
-              <>
-                <div className="space-y-4 mb-10">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {data.tags.map((tag) => (
-                      <Badge key={tag} variant="outline" className="uppercase text-[11px] tracking-wider">
-                        {tag}
-                      </Badge>
-                    ))}
-                    {data.publishedAt && (
-                      <span className="text-xs text-muted-foreground">{formatDate(data.publishedAt)}</span>
-                    )}
+          <div className="mx-auto w-full max-w-6xl">
+            <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_240px]">
+              <div className="min-w-0">
+                <div className="mx-auto w-full max-w-3xl">
+                  <div className="mb-6">
+                    <Button variant="outline" onClick={() => navigate(-1)} size="sm">
+                      {"< Back"}
+                    </Button>
                   </div>
-                  <h1 className="font-display text-4xl md:text-5xl font-semibold leading-tight text-foreground">
-                    {data.title}
-                  </h1>
-                  {data.excerpt && <p className="text-[17px] leading-[1.65] text-foreground/80">{data.excerpt}</p>}
-                </div>
 
-                <div className="prose prose-lg max-w-none text-foreground">
-                  {bodyContent && !("__html" in bodyContent) && bodyContent}
-                  {bodyContent && "__html" in bodyContent && (
-                    <div dangerouslySetInnerHTML={{ __html: bodyContent.__html }} />
+                  {isLoading && <p className="text-muted-foreground">Loading article...</p>}
+                  {isError && <p className="text-destructive">Article not found.</p>}
+
+                  {data && (
+                    <>
+                      <div className="space-y-4 mb-10">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          {data.tags.map((tag) => (
+                            <Badge key={tag} variant="outline" className="uppercase text-[11px] tracking-wider">
+                              {tag}
+                            </Badge>
+                          ))}
+                          {data.publishedAt && (
+                            <span className="text-xs text-muted-foreground">{formatDate(data.publishedAt)}</span>
+                          )}
+                        </div>
+                        <h1 className="font-display text-4xl md:text-5xl font-semibold leading-tight text-foreground">
+                          {data.title}
+                        </h1>
+                        {data.excerpt && <p className="text-[17px] leading-[1.65] text-foreground/80">{data.excerpt}</p>}
+                      </div>
+
+                      {toc.length > 0 && (
+                        <details className="lg:hidden rounded-xl border border-border/60 bg-background/80 p-4 shadow-card">
+                          <summary className="cursor-pointer text-sm font-semibold text-foreground">
+                            On this page
+                          </summary>
+                          <nav className="mt-3 space-y-2 text-sm">
+                            {toc.map((item) => (
+                              <a
+                                key={item.id}
+                                href={`#${item.id}`}
+                                className={`block transition-colors hover:text-primary ${
+                                  item.level === 3 ? "pl-3 text-foreground/70" : "text-foreground"
+                                }`}
+                              >
+                                {item.text}
+                              </a>
+                            ))}
+                          </nav>
+                        </details>
+                      )}
+
+                      <div className="prose prose-lg max-w-none text-foreground">
+                        {bodyFallback}
+                        {bodyHtml && <div dangerouslySetInnerHTML={{ __html: bodyHtml }} />}
+                      </div>
+
+                      <div className="mt-10 flex items-center justify-between text-sm text-muted-foreground">
+                        <Link to="/blog" className="text-primary hover:underline">
+                          {"< More articles"}
+                        </Link>
+                        <span>Nhan Ho Blog</span>
+                      </div>
+                    </>
                   )}
                 </div>
+              </div>
 
-                <div className="mt-10 flex items-center justify-between text-sm text-muted-foreground">
-                  <Link to="/blog" className="text-primary hover:underline">
-                    {"< More articles"}
-                  </Link>
-                  <span>Nhan Ho Blog</span>
-                </div>
-              </>
-            )}
+              {toc.length > 0 && (
+                <aside className="hidden lg:block">
+                  <div className="sticky top-28 rounded-xl border border-border/60 bg-background/80 p-5 shadow-card">
+                    <p className="text-sm font-semibold text-foreground">On this page</p>
+                    <nav className="mt-3 space-y-2 text-sm">
+                      {toc.map((item) => (
+                        <a
+                          key={item.id}
+                          href={`#${item.id}`}
+                          className={`block transition-colors hover:text-primary ${
+                            item.level === 3 ? "pl-3 text-foreground/70" : "text-foreground"
+                          }`}
+                        >
+                          {item.text}
+                        </a>
+                      ))}
+                    </nav>
+                  </div>
+                </aside>
+              )}
+            </div>
           </div>
         </div>
       </main>

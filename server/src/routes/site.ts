@@ -45,7 +45,7 @@ const contentSchema = z.object({
   aboutBadge: z.string().min(1),
   aboutTitle: z.string().min(1),
   aboutDescription: z.array(z.string().min(1)).min(1),
-  aboutImageUrl: z.string().min(1),
+  aboutImageUrl: z.string().optional().nullable(),
   aboutJobTitle: z.string().min(1),
   ctaTitle: z.string().min(1),
   ctaSubtitle: z.string().min(1),

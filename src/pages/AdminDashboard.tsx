@@ -1105,13 +1105,21 @@ const AdminDashboard = () => {
                               )
                             }
                           />
-                          <Input
-                            placeholder="Image URL"
-                            value={siteContent?.aboutImageUrl || ""}
-                            onChange={(e) =>
-                              setSiteContent((prev) => (prev ? { ...prev, aboutImageUrl: e.target.value } : prev))
-                            }
-                          />
+                        <Input
+                          placeholder="Image URL"
+                          value={siteContent?.aboutImageUrl || ""}
+                          onChange={(e) =>
+                            setSiteContent((prev) => (prev ? { ...prev, aboutImageUrl: e.target.value } : prev))
+                          }
+                        />
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setSiteContent((prev) => (prev ? { ...prev, aboutImageUrl: "" } : prev))}
+                        >
+                          Remove image
+                        </Button>
                           <Input
                             type="file"
                             accept="image/*"

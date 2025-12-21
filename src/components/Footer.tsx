@@ -1,6 +1,6 @@
 const Footer = () => {
   return (
-    <footer className="relative py-12 px-6 border-t border-primary/30 bg-gradient-to-b from-primary/5 via-background to-background">
+    <footer className="relative py-12 px-4 sm:px-6 border-t border-primary/30 bg-gradient-to-b from-primary/5 via-background to-background">
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent" />
       <div className="container mx-auto max-w-6xl">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">

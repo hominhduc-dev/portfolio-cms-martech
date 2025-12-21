@@ -22,7 +22,7 @@ const Hero = ({
   secondaryLink = "/blog",
 }: HeroProps) => {
   return (
-    <section className="min-h-screen flex items-center justify-center pt-20 pb-12 px-6">
+    <section className="min-h-[85vh] sm:min-h-screen flex items-center justify-center pt-24 pb-12 px-4 sm:px-6">
       <div className="container mx-auto max-w-4xl text-center">
         <div className="opacity-0 animate-fade-up">
           <span className="inline-block px-4 py-1.5 mb-6 text-xs font-medium tracking-wider uppercase text-primary border border-primary/30 rounded-full">

@@ -199,7 +199,7 @@
   }
 
   .prose p {
-    font-size: 1.05rem;
+    font-size: 1.0625rem;
     line-height: 1.7;
     margin-bottom: 1.5rem;
     color: #222;
@@ -215,7 +215,7 @@
   .prose h2 {
     margin-top: 2.25rem;
     margin-bottom: 1rem;
-    font-size: 1.75rem;
+    font-size: clamp(1.75rem, 2.2vw, 2.25rem);
     color: #111;
     scroll-margin-top: 110px;
   }
@@ -223,7 +223,15 @@
   .prose h3 {
     margin-top: 1.75rem;
     margin-bottom: 0.75rem;
-    font-size: 1.35rem;
+    font-size: clamp(1.35rem, 1.7vw, 1.75rem);
+    color: #111;
+    scroll-margin-top: 110px;
+  }
+
+  .prose h4 {
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+    font-size: clamp(1.15rem, 1.4vw, 1.5rem);
     color: #111;
     scroll-margin-top: 110px;
   }
@@ -276,6 +284,15 @@
     padding-left: 1.5rem;
     margin: 1rem 0 1.5rem;
     line-height: 1.65;
+    list-style-position: outside;
+  }
+
+  .prose ul {
+    list-style: disc;
+  }
+
+  .prose ol {
+    list-style: decimal;
   }
 
   .prose li + li {
@@ -379,45 +396,48 @@
   }
 
   .dark .admin-shell {
-    background: radial-gradient(circle at 20% 20%, rgba(255, 185, 56, 0.04), transparent 25%),
-      radial-gradient(circle at 80% 0%, rgba(255, 185, 56, 0.05), transparent 30%),
-      linear-gradient(180deg, #0b0b0b, #070707 45%, #050505);
+    background: radial-gradient(circle at 20% 15%, rgba(255, 185, 56, 0.06), transparent 30%),
+      radial-gradient(circle at 80% 0%, rgba(255, 185, 56, 0.08), transparent 35%),
+      linear-gradient(180deg, #121212, #0e0e0e 45%, #0b0b0b);
   }
 
   .dark .admin-shell .admin-surface {
-    background: #0f0f0f;
-    border-color: #2c2c2c;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.02);
+    background: linear-gradient(180deg, #1b1b1b, #121212);
+    border-color: rgba(255, 185, 56, 0.25);
+    box-shadow:
+      0 18px 40px rgba(0, 0, 0, 0.45),
+      0 0 0 1px rgba(255, 185, 56, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.03);
   }
 
   .dark .admin-shell input,
   .dark .admin-shell textarea,
   .dark .admin-shell select {
-    background-color: #0b0b0b;
-    border-color: #2f2f2f;
-    color: #e6e6e6;
+    background-color: #141414;
+    border-color: rgba(255, 185, 56, 0.22);
+    color: #f1f5f9;
   }
 
   .dark .admin-shell input:focus,
   .dark .admin-shell textarea:focus,
   .dark .admin-shell select:focus {
     border-color: #fbbf24;
-    box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.35);
+    box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.45);
   }
 
   .dark .admin-shell .editor-shell .ql-toolbar {
-    background: #121212;
-    border-color: #323232;
-    color: #eaeaea;
+    background: #1a1a1a;
+    border-color: #3a3a3a;
+    color: #f3f4f6;
   }
 
   .dark .admin-shell .editor-shell .ql-container {
-    background: #101010;
-    border-color: #323232;
+    background: #121212;
+    border-color: #3a3a3a;
   }
 
   .dark .admin-shell .ql-editor {
-    color: #e5e7eb;
+    color: #f1f5f9;
   }
 
   .dark .admin-shell .ql-editor h1,
@@ -431,17 +451,25 @@
   }
 
   .dark .admin-shell .text-muted-foreground {
-    color: #a3a3a3;
+    color: #c7c7c7;
   }
 
   .dark .admin-shell .ql-editor.ql-blank::before {
-    color: #7a7a7a;
+    color: #8a8a8a;
   }
 
-  .dark .admin-shell .admin-surface {
-    background: #101010;
-    border-color: #2f2f2f;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.02);
+  .dark .admin-shell .rte-toolbar {
+    background: #1f1b16;
+    border-color: rgba(255, 185, 56, 0.25);
+    color: #f1f5f9;
+  }
+
+  .dark .admin-shell .rte-toolbar button {
+    color: #f8fafc;
+  }
+
+  .dark .admin-shell .rte-toolbar button:hover {
+    background-color: rgba(251, 191, 36, 0.18);
   }
 
 
@@ -456,6 +484,90 @@
   font-size: 1.05rem;
   margin-top: 0;
   margin-bottom: 1.25rem;
+}
+
+.dark .rte-surface {
+  background: #0b0b0b;
+}
+
+.dark .rte-surface .rte-content {
+  color: #f5f5f5;
+}
+
+.dark .rte-surface .rte-content h1,
+.dark .rte-surface .rte-content h2,
+.dark .rte-surface .rte-content h3,
+.dark .rte-surface .rte-content h4,
+.dark .rte-surface .rte-content h5,
+.dark .rte-surface .rte-content h6 {
+  color: #ffffff;
+}
+
+.dark .rte-surface .rte-content p,
+.dark .rte-surface .rte-content li {
+  color: #e5e7eb;
+}
+
+.dark .rte-surface .rte-content > *:nth-child(2) {
+  color: #9ca3af;
+}
+
+.rte-content {
+  color: #111;
+}
+
+.rte-content h1,
+.rte-content h2,
+.rte-content h3,
+.rte-content h4,
+.rte-content h5,
+.rte-content h6 {
+  color: #111;
+}
+
+.rte-content p,
+.rte-content li {
+  color: #222;
+}
+
+.dark .rte-content {
+  color: #f5f5f5;
+}
+
+.dark .rte-content h1,
+.dark .rte-content h2,
+.dark .rte-content h3,
+.dark .rte-content h4,
+.dark .rte-content h5,
+.dark .rte-content h6 {
+  color: #ffffff;
+}
+
+.dark .rte-content p,
+.dark .rte-content li {
+  color: #e5e7eb;
+}
+
+.rte-content ul,
+.rte-content ol {
+  padding-left: 1.5rem;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.rte-content ul {
+  list-style: disc;
+}
+
+.rte-content ol {
+  list-style: decimal;
+}
+
+.rte-content li {
+  margin: 0.4rem 0;
+}
+
+.rte-content li::marker {
+  color: #111;
 }
 
 .custom-quill-toolbar {

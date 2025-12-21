@@ -29,7 +29,7 @@ const Contact = () => {
   };
 
   return (
-    <section id="contact" className="py-24 px-6 bg-gradient-subtle">
+    <section id="contact" className="py-16 sm:py-24 px-4 sm:px-6 bg-gradient-subtle">
       <div className="container mx-auto max-w-4xl">
         <div className="text-center mb-12">
           <span className="inline-block text-primary text-sm font-medium tracking-wider uppercase mb-3">Contact</span>
@@ -39,7 +39,7 @@ const Contact = () => {
           </p>
         </div>
 
-        <div className="p-8 md:p-10 rounded-2xl border border-border bg-card shadow-card">
+        <div className="p-6 sm:p-8 md:p-10 rounded-2xl border border-border bg-card shadow-card">
           <form className="space-y-6" onSubmit={handleSubmit}>
             <div className="grid md:grid-cols-2 gap-4">
               <div className="space-y-2">

@@ -56,8 +56,8 @@ const Blog = () => {
   return (
     <div className="min-h-screen bg-background">
       <Header />
-      <main className="pt-32 pb-20">
-        <div className="container mx-auto px-6">
+      <main className="pt-28 sm:pt-32 pb-16 sm:pb-20">
+        <div className="container mx-auto px-4 sm:px-6">
           <div className="max-w-3xl mx-auto text-center mb-12">
             <h1 className="font-display text-4xl md:text-5xl font-semibold text-foreground mb-4">
               Guides & <span className="text-primary">Insights</span>

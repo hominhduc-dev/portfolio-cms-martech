@@ -95,7 +95,7 @@ const emptyPost = {
   excerpt: "",
   body: null as JSONContent | null,
   tags: "",
-  status: "DRAFT" as PostStatus,
+  status: "PUBLISHED" as PostStatus,
   heroImageUrl: "",
   heroImagePath: "",
   featured: false,
@@ -315,17 +315,28 @@ const AdminDashboard = () => {
       };
 
       if (editingId) {
-        await apiFetch(`/admin/posts/${editingId}`, { method: "PUT", body: JSON.stringify(payload) });
+        const updated = await apiFetch<Post>(`/admin/posts/${editingId}`, {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        });
         toast({ title: "Post updated" });
-        localStorage.removeItem(draftKey);
+        setForm({
+          title: updated.title,
+          slug: updated.slug,
+          excerpt: updated.excerpt || "",
+          body: toJsonContent(updated.body),
+          tags: updated.tags.join(", "),
+          status: updated.status,
+          heroImageUrl: updated.heroImageUrl || "",
+          heroImagePath: updated.heroImagePath || "",
+          featured: updated.featured,
+        });
       } else {
         await apiFetch("/admin/posts", { method: "POST", body: JSON.stringify(payload) });
         toast({ title: "Post created" });
         localStorage.removeItem(draftKey);
+        setMeta((prev) => ({ ...prev, page: 1 }));
       }
-      setForm({ ...emptyPost });
-      setEditingId(null);
-      setMeta((prev) => ({ ...prev, page: 1 }));
       fetchPosts();
     } catch (err: unknown) {
       toast({ title: "Save failed", description: getErrorMessage(err), variant: "destructive" });
@@ -540,12 +551,12 @@ const AdminDashboard = () => {
     <>
     <div className="min-h-screen bg-gradient-subtle text-foreground pb-16 admin-shell">
       <header className="sticky top-0 z-40 border-b border-border/50 bg-background/80 backdrop-blur">
-        <div className="container mx-auto px-6 py-4 flex items-center justify-between">
+        <div className="container mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <p className="font-display text-xl">Admin Panel</p>
             <p className="text-sm text-muted-foreground">Manage blog & content</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 flex-wrap">
             <ThemeToggle />
             <Button variant="outline" size="sm" onClick={() => navigate("/")}>
               Back to site
@@ -557,17 +568,22 @@ const AdminDashboard = () => {
         </div>
       </header>
 
-      <div className="container mx-auto px-6 pt-8 flex gap-6 items-start">
-        <aside className="w-64 shrink-0">
+      <div className="container mx-auto px-4 sm:px-6 pt-6 sm:pt-8 flex flex-col lg:flex-row gap-6 items-start">
+        <aside className="w-full lg:w-64 shrink-0 lg:sticky lg:top-24">
           <Card className="border-border bg-card admin-surface">
             <CardHeader>
               <CardTitle className="font-display text-lg">Menu</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
+            <CardContent className="grid grid-cols-2 gap-2 lg:flex lg:flex-col">
               <Button
                 variant={activeView === "create" ? "default" : "outline"}
                 className="w-full justify-start"
-                onClick={() => setActiveView("create")}
+                onClick={() => {
+                  localStorage.removeItem("draft_new");
+                  setEditingId(null);
+                  setForm({ ...emptyPost });
+                  setActiveView("create");
+                }}
               >
                 Create post
               </Button>
@@ -716,17 +732,17 @@ const AdminDashboard = () => {
                                   {media.map((item) => (
                                     <div
                                       key={item.id}
-                                      className="flex items-center gap-3 rounded border border-border/60 p-2 bg-background/60"
+                                      className="flex flex-col sm:flex-row sm:items-center gap-3 rounded border border-border/60 p-3 bg-background/60"
                                     >
                                       <img src={item.url} alt={item.label || ""} className="w-16 h-16 object-cover rounded" />
-                                      <div className="flex-1 space-y-1">
+                                      <div className="flex-1 min-w-0 space-y-1">
                                         <p className="text-sm font-medium truncate">{item.label || "No label"}</p>
-                                        <p className="text-xs text-muted-foreground truncate">{item.url}</p>
+                                        <p className="text-xs text-muted-foreground break-all">{item.url}</p>
                                         <p className="text-[11px] text-muted-foreground">
                                           {new Date(item.createdAt).toLocaleString("en-US")}
                                         </p>
                                       </div>
-                                      <div className="flex flex-col gap-2">
+                                      <div className="flex flex-col sm:items-end gap-2">
                                         <Button
                                           type="button"
                                           size="sm"

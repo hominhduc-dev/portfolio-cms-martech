@@ -20,7 +20,7 @@ const About = ({
   name = "Nhan Ho",
 }: AboutProps) => {
   return (
-    <section id="about" className="py-24 px-6 bg-gradient-subtle">
+    <section id="about" className="py-16 sm:py-24 px-4 sm:px-6 bg-gradient-subtle">
       <div className="container mx-auto max-w-6xl">
         <div className="grid md:grid-cols-2 gap-12 lg:gap-20 items-center">
           <div>
@@ -59,7 +59,7 @@ const About = ({
                 </div>
               </div>
             </div>
-            <div className="absolute -z-10 top-8 -right-8 w-full h-full rounded-2xl border border-primary/20" />
+            <div className="absolute -z-10 top-8 -right-8 w-full h-full rounded-2xl border border-primary/20 hidden sm:block" />
           </div>
         </div>
       </div>

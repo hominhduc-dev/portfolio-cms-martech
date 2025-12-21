@@ -51,7 +51,7 @@ const Services = ({ items }: ServicesProps) => {
   }));
 
   return (
-    <section id="services" className="py-24 px-6">
+    <section id="services" className="py-16 sm:py-24 px-4 sm:px-6">
       <div className="container mx-auto max-w-6xl">
         <div className="text-center mb-16">
           <span className="inline-block text-primary text-sm font-medium tracking-wider uppercase mb-4">
@@ -65,7 +65,7 @@ const Services = ({ items }: ServicesProps) => {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
           {services.map((service, index) => (
             <div
               key={service.title}

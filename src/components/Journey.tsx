@@ -36,7 +36,7 @@ const Journey = ({ items }: JourneyProps) => {
   const milestones = items && items.length ? items : defaultJourney;
 
   return (
-    <section id="journey" className="py-24 px-6 bg-gradient-subtle">
+    <section id="journey" className="py-16 sm:py-24 px-4 sm:px-6 bg-gradient-subtle">
       <div className="container mx-auto max-w-4xl">
         <div className="text-center mb-16">
           <span className="inline-block text-primary text-sm font-medium tracking-wider uppercase mb-4">
@@ -51,7 +51,7 @@ const Journey = ({ items }: JourneyProps) => {
         </div>
 
         <div className="relative">
-          <div className="absolute left-8 top-0 bottom-0 w-px bg-border md:left-1/2 md:-translate-x-px" />
+          <div className="absolute left-5 sm:left-8 top-0 bottom-0 w-px bg-border md:left-1/2 md:-translate-x-px" />
           
           <div className="space-y-12">
             {milestones.map((milestone, index) => (

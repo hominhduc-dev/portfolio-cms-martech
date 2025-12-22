@@ -55,7 +55,7 @@ const debounce = (fn: (...args: any[]) => void, delay: number) => {
 export const getHtmlFromJson = (json: JSONContent) => {
   const temp = new Editor({
     extensions: [
-      StarterKit,
+      StarterKit.configure({ heading: false }),
       Heading.configure({ levels: [1, 2, 3] }),
       Underline,
       Link,

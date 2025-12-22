@@ -124,6 +124,7 @@ const BlogPost = () => {
   const [activeTocId, setActiveTocId] = useState("");
   const tocDesktopRef = useRef<HTMLDivElement | null>(null);
   const tocMobileRef = useRef<HTMLDivElement | null>(null);
+  const tocMobileDetailsRef = useRef<HTMLDetailsElement | null>(null);
 
   const { data, isLoading, isError } = useQuery<Post>({
     queryKey: ["post", slug],
@@ -188,6 +189,26 @@ const BlogPost = () => {
     scrollIntoView(tocMobileRef.current);
   }, [activeTocId]);
 
+  const handleTocClick = (id: string) => (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    const target = document.getElementById(id);
+    if (!target) return;
+    const scrollToTarget = () => {
+      const header = document.querySelector("header");
+      const offset = header ? header.getBoundingClientRect().height + 20 : 120;
+      const top = target.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top, behavior: "smooth" });
+    };
+
+    if (tocMobileDetailsRef.current?.open) {
+      tocMobileDetailsRef.current.open = false;
+      setTimeout(scrollToTarget, 80);
+      return;
+    }
+
+    scrollToTarget();
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -226,7 +247,10 @@ const BlogPost = () => {
                       </div>
 
                       {toc.length > 0 && (
-                        <details className="lg:hidden rounded-xl border border-border/60 bg-primary/20 dark:bg-primary/10 dark:border-primary/30 dark:ring-1 dark:ring-primary/30 p-4 shadow-card">
+                        <details
+                          ref={tocMobileDetailsRef}
+                          className="lg:hidden rounded-xl border border-border/60 bg-primary/20 dark:bg-primary/10 dark:border-primary/30 dark:ring-1 dark:ring-primary/30 p-4 shadow-card"
+                        >
                           <summary className="cursor-pointer text-sm font-semibold text-foreground">
                             On this page
                           </summary>
@@ -235,6 +259,7 @@ const BlogPost = () => {
                               <a
                                 key={item.id}
                                 href={`#${item.id}`}
+                                onClick={handleTocClick(item.id)}
                                 data-toc-id={item.id}
                                 aria-current={activeTocId === item.id ? "true" : undefined}
                                 className={`block transition-colors hover:text-primary ${
@@ -277,6 +302,7 @@ const BlogPost = () => {
                         <a
                           key={item.id}
                           href={`#${item.id}`}
+                          onClick={handleTocClick(item.id)}
                           data-toc-id={item.id}
                           aria-current={activeTocId === item.id ? "true" : undefined}
                           className={`block transition-colors hover:text-primary ${

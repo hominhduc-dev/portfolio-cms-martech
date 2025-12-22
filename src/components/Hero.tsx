@@ -30,23 +30,23 @@ const Hero = ({
           </span>
         </div>
         
-        <h1 className="opacity-0 animate-fade-up animate-delay-100 font-display text-4xl md:text-6xl lg:text-7xl font-semibold leading-tight mb-6">
+        <h1 className="opacity-0 animate-fade-up animate-delay-100 font-display text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-semibold leading-tight mb-6 break-words">
           {title}{" "}
           <span className="text-gradient">{highlight}</span>
         </h1>
         
-        <p className="opacity-0 animate-fade-up animate-delay-200 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
+        <p className="opacity-0 animate-fade-up animate-delay-200 text-base sm:text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
           {subtitle}
         </p>
         
         <div className="opacity-0 animate-fade-up animate-delay-300 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Button variant="hero" size="xl" asChild>
+          <Button variant="hero" size="xl" asChild className="w-full sm:w-auto">
             <a href={primaryLink}>
               {primaryText}
               <ArrowRight className="ml-2 h-5 w-5" />
             </a>
           </Button>
-          <Button variant="heroOutline" size="xl" asChild>
+          <Button variant="heroOutline" size="xl" asChild className="w-full sm:w-auto">
             <Link to={secondaryLink}>{secondaryText}</Link>
           </Button>
         </div>

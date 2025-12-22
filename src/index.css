@@ -277,6 +277,8 @@
     border-radius: 1rem;
     max-width: 820px;
     display: block;
+    width: 100%;
+    height: auto;
   }
 
   .prose ul,
@@ -310,6 +312,9 @@
     display: block;
     margin: 1.5rem auto;
     max-width: 820px;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto;
     border-radius: 0.75rem;
   }
 

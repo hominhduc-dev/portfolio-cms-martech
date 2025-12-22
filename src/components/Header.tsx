@@ -1,7 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { Sheet, SheetClose, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { Menu } from "lucide-react";
 
 const Header = () => {
@@ -11,7 +19,11 @@ const Header = () => {
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    if (!el) return;
+    const header = document.querySelector("header");
+    const offset = header ? header.getBoundingClientRect().height + 16 : 120;
+    const top = el.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top, behavior: "smooth" });
   };
 
   const handleContactClick = (e: React.MouseEvent) => {
@@ -21,6 +33,48 @@ const Header = () => {
     } else {
       navigate("/", { replace: false });
       setTimeout(() => scrollToSection("contact"), 150);
+    }
+  };
+
+  const handleHomeClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (isHomePage) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    navigate("/", { replace: false });
+    setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 150);
+  };
+
+  const handleMobileNavigate = (target: "home" | "contact" | "blog" | "section", sectionId?: string) => {
+    const delay = 140;
+    if (target === "home") {
+      if (isHomePage) {
+        setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), delay);
+      } else {
+        navigate("/", { replace: false });
+        setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), delay);
+      }
+      return;
+    }
+
+    if (target === "contact") {
+      if (isHomePage) {
+        setTimeout(() => scrollToSection("contact"), delay);
+      } else {
+        navigate("/", { replace: false });
+        setTimeout(() => scrollToSection("contact"), delay);
+      }
+      return;
+    }
+
+    if (target === "section" && sectionId) {
+      if (isHomePage) {
+        setTimeout(() => scrollToSection(sectionId), delay);
+      } else {
+        navigate("/", { replace: false });
+        setTimeout(() => scrollToSection(sectionId), delay);
+      }
     }
   };
 
@@ -42,7 +96,7 @@ const Header = () => {
         </Link>
         
         <nav className="hidden md:flex items-center gap-8">
-          <Link to="/" className="text-foreground hover:text-primary transition-colors text-sm">
+          <Link to="/" onClick={handleHomeClick} className="text-foreground hover:text-primary transition-colors text-sm">
             Home
           </Link>
           <a href="/#about" onClick={handleSectionClick("about")} className="text-foreground hover:text-primary transition-colors text-sm">
@@ -74,16 +128,24 @@ const Header = () => {
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-[90vw] max-w-sm bg-background">
+              <SheetHeader className="sr-only">
+                <SheetTitle>Site navigation</SheetTitle>
+                <SheetDescription>Quick links to main sections</SheetDescription>
+              </SheetHeader>
               <div className="mt-6 space-y-4">
                 <SheetClose asChild>
-                  <Link to="/" className="block text-base font-medium text-foreground">
+                  <Link
+                    to="/"
+                    onClick={() => handleMobileNavigate("home")}
+                    className="block text-base font-medium text-foreground"
+                  >
                     Home
                   </Link>
                 </SheetClose>
                 <SheetClose asChild>
                   <a
                     href="/#about"
-                    onClick={handleSectionClick("about")}
+                    onClick={() => handleMobileNavigate("section", "about")}
                     className="block text-base font-medium text-foreground"
                   >
                     About
@@ -92,7 +154,7 @@ const Header = () => {
                 <SheetClose asChild>
                   <a
                     href="/#services"
-                    onClick={handleSectionClick("services")}
+                    onClick={() => handleMobileNavigate("section", "services")}
                     className="block text-base font-medium text-foreground"
                   >
                     Services
@@ -101,7 +163,7 @@ const Header = () => {
                 <SheetClose asChild>
                   <a
                     href="/#journey"
-                    onClick={handleSectionClick("journey")}
+                    onClick={() => handleMobileNavigate("section", "journey")}
                     className="block text-base font-medium text-foreground"
                   >
                     Journey
@@ -113,7 +175,12 @@ const Header = () => {
                   </Link>
                 </SheetClose>
                 <SheetClose asChild>
-                  <Button variant="hero" size="lg" className="w-full" onClick={handleContactClick}>
+                  <Button
+                    variant="hero"
+                    size="lg"
+                    className="w-full"
+                    onClick={() => handleMobileNavigate("contact")}
+                  >
                     Work With Me
                   </Button>
                 </SheetClose>

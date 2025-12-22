@@ -3,8 +3,8 @@
 Landing page + blog with admin, built on Vite/React (TS) and an Express API (PostgreSQL via Prisma).
 
 ## Stack
-- Frontend: Vite, React 18, TypeScript, Tailwind, shadcn-ui, React Query, React Router.
-- Backend: Express, Prisma, PostgreSQL, JWT auth, Supabase Storage (uploads), Nodemailer (contact email).
+- Frontend: Vite, React 18, TypeScript, Tailwind CSS, shadcn/ui, React Router, TanStack Query, Tiptap.
+- Backend: Node.js, Express, Prisma, PostgreSQL, Zod validation, JWT auth, Supabase Storage (uploads), Nodemailer (contact email).
 
 ## Requirements
 - Node.js 18+ and npm.

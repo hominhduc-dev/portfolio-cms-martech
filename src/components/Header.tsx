@@ -108,6 +108,12 @@ const Header = () => {
           <a href="/#journey" onClick={handleSectionClick("journey")} className="text-foreground hover:text-primary transition-colors text-sm">
             Journey
           </a>
+          <Link
+            to="/projects"
+            className={`transition-colors text-sm ${location.pathname === "/projects" ? "text-primary" : "text-foreground hover:text-primary"}`}
+          >
+            Projects
+          </Link>
           <Link 
             to="/blog" 
             className={`transition-colors text-sm ${location.pathname === "/blog" ? "text-primary" : "text-foreground hover:text-primary"}`}
@@ -168,6 +174,11 @@ const Header = () => {
                   >
                     Journey
                   </a>
+                </SheetClose>
+                <SheetClose asChild>
+                  <Link to="/projects" className="block text-base font-medium text-foreground">
+                    Projects
+                  </Link>
                 </SheetClose>
                 <SheetClose asChild>
                   <Link to="/blog" className="block text-base font-medium text-foreground">

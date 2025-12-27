@@ -8,6 +8,7 @@ import authRouter from "./routes/auth.ts";
 import contactRouter from "./routes/contact.ts";
 import adminContactRouter from "./routes/contact-admin.ts";
 import { postsRouter, adminPostsRouter } from "./routes/posts.ts";
+import { projectsRouter, adminProjectsRouter } from "./routes/projects.ts";
 import uploadRouter from "./routes/upload.ts";
 import { requireAuth } from "./auth.ts";
 import { siteAdminRouter, sitePublicRouter } from "./routes/site.ts";
@@ -36,9 +37,11 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/auth", authRouter);
 app.use("/api/contact", contactRouter);
 app.use("/api/posts", postsRouter);
+app.use("/api/projects", projectsRouter);
 app.use("/api/site", sitePublicRouter);
 
 app.use("/api/admin/posts", requireAuth, adminPostsRouter);
+app.use("/api/admin/projects", requireAuth, adminProjectsRouter);
 app.use("/api/admin/upload", requireAuth, uploadRouter);
 app.use("/api/admin/contact", requireAuth, adminContactRouter);
 app.use("/api/admin/site", requireAuth, siteAdminRouter);

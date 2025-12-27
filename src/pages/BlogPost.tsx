@@ -215,7 +215,35 @@ const BlogPost = () => {
       <main className="pt-24 sm:pt-28 pb-16">
         <div className="container mx-auto px-4 sm:px-6">
           <div className="mx-auto w-full max-w-6xl">
-            <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_240px]">
+            <div className="grid gap-10 lg:grid-cols-[240px_minmax(0,1fr)]">
+              {toc.length > 0 && (
+                <aside className="hidden lg:block">
+                  <div className="sticky top-28 max-h-[calc(100vh-30rem)] overflow-y-auto rounded-xl border border-border/60 bg-primary/20 dark:bg-primary/10 dark:border-primary/30 dark:ring-1 dark:ring-primary/30 p-5 shadow-card">
+                    <p className="text-sm font-semibold text-foreground">On this page</p>
+                    <nav ref={tocDesktopRef} className="mt-3 space-y-2 text-sm pr-1">
+                      {toc.map((item) => (
+                        <a
+                          key={item.id}
+                          href={`#${item.id}`}
+                          onClick={handleTocClick(item.id)}
+                          data-toc-id={item.id}
+                          aria-current={activeTocId === item.id ? "true" : undefined}
+                          className={`block transition-colors hover:text-primary ${
+                            activeTocId === item.id
+                              ? "text-primary font-semibold"
+                              : item.level === 3
+                                ? "pl-3 text-foreground/70"
+                                : "text-foreground"
+                          }`}
+                        >
+                          {item.text}
+                        </a>
+                      ))}
+                    </nav>
+                  </div>
+                </aside>
+              )}
+
               <div className="min-w-0">
                 <div className="mx-auto w-full max-w-3xl">
                   <div className="mb-6">
@@ -293,33 +321,6 @@ const BlogPost = () => {
                 </div>
               </div>
 
-              {toc.length > 0 && (
-                <aside className="hidden lg:block">
-                  <div className="sticky top-28 max-h-[calc(100vh-30rem)] overflow-y-auto rounded-xl border border-border/60 bg-primary/20 dark:bg-primary/10 dark:border-primary/30 dark:ring-1 dark:ring-primary/30 p-5 shadow-card">
-                    <p className="text-sm font-semibold text-foreground">On this page</p>
-                    <nav ref={tocDesktopRef} className="mt-3 space-y-2 text-sm pr-1">
-                      {toc.map((item) => (
-                        <a
-                          key={item.id}
-                          href={`#${item.id}`}
-                          onClick={handleTocClick(item.id)}
-                          data-toc-id={item.id}
-                          aria-current={activeTocId === item.id ? "true" : undefined}
-                          className={`block transition-colors hover:text-primary ${
-                            activeTocId === item.id
-                              ? "text-primary font-semibold"
-                              : item.level === 3
-                                ? "pl-3 text-foreground/70"
-                                : "text-foreground"
-                          }`}
-                        >
-                          {item.text}
-                        </a>
-                      ))}
-                    </nav>
-                  </div>
-                </aside>
-              )}
             </div>
           </div>
         </div>

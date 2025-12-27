@@ -81,6 +81,33 @@ type JourneyItem = {
   published?: boolean;
 };
 
+type ProjectItem = {
+  id: number;
+  title: string;
+  summary: string;
+  year: string;
+  role: string;
+  tags: string[];
+  highlights: string[];
+  link?: string | null;
+  order?: number;
+  published?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+type ProjectFormState = {
+  title: string;
+  summary: string;
+  year: string;
+  role: string;
+  tags: string;
+  highlights: string;
+  link: string;
+  order: number;
+  published: boolean;
+};
+
 interface MediaItem {
   id: number;
   url: string;
@@ -101,6 +128,18 @@ const emptyPost = {
   featured: false,
 };
 
+const emptyProject: ProjectFormState = {
+  title: "",
+  summary: "",
+  year: "",
+  role: "",
+  tags: "",
+  highlights: "",
+  link: "",
+  order: 0,
+  published: true,
+};
+
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -113,23 +152,30 @@ const AdminDashboard = () => {
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [projectSaving, setProjectSaving] = useState(false);
   const [mediaLoading, setMediaLoading] = useState(false);
   const [form, setForm] = useState({ ...emptyPost });
+  const [projectForm, setProjectForm] = useState({ ...emptyProject });
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingProjectId, setEditingProjectId] = useState<number | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"ALL" | PostStatus>("ALL");
   const [tagFilter, setTagFilter] = useState("");
   const [editorReady, setEditorReady] = useState(false);
   const [media, setMedia] = useState<MediaItem[]>([]);
   const [label, setLabel] = useState("");
-  const [activeView, setActiveView] = useState<"create" | "manage" | "landing" | "contacts">("create");
+  const [activeView, setActiveView] = useState<"create" | "manage" | "projects" | "landing" | "contacts">("create");
   const [pendingDeletePost, setPendingDeletePost] = useState<{ id: number; title: string } | null>(null);
   const [pendingDeleteMedia, setPendingDeleteMedia] = useState<MediaItem | null>(null);
+  const [pendingDeleteProject, setPendingDeleteProject] = useState<ProjectItem | null>(null);
   const [landingLoading, setLandingLoading] = useState(false);
   const [siteContent, setSiteContent] = useState<SiteContent | null>(null);
   const [servicesList, setServicesList] = useState<ServiceItem[]>([]);
   const [journeyList, setJourneyList] = useState<JourneyItem[]>([]);
   const [activeSection, setActiveSection] = useState<"hero" | "about" | "cta" | "services" | "journey" | null>(null);
+  const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [projectsLoading, setProjectsLoading] = useState(false);
+  const [projectsFetched, setProjectsFetched] = useState(false);
   const [contacts, setContacts] = useState<
     { id: number; name: string; email: string; message: string; createdAt: string }[]
   >([]);
@@ -181,6 +227,20 @@ const AdminDashboard = () => {
       }
     }
     return (input as JSONContent) || emptyDoc;
+  };
+
+  const setProjectFormFromItem = (project: ProjectItem) => {
+    setProjectForm({
+      title: project.title,
+      summary: project.summary,
+      year: project.year,
+      role: project.role,
+      tags: project.tags.join(", "),
+      highlights: project.highlights.join("\n"),
+      link: project.link || "",
+      order: project.order ?? 0,
+      published: project.published ?? true,
+    });
   };
 
   const fetchPosts = useCallback(async () => {
@@ -250,6 +310,19 @@ const AdminDashboard = () => {
     }
   }, [toast]);
 
+  const fetchProjects = useCallback(async () => {
+    setProjectsLoading(true);
+    try {
+      const res = await apiFetch<{ data: ProjectItem[] }>("/admin/projects");
+      setProjects(res.data);
+      setProjectsFetched(true);
+    } catch (err: unknown) {
+      toast({ title: "Failed to load projects", description: getErrorMessage(err), variant: "destructive" });
+    } finally {
+      setProjectsLoading(false);
+    }
+  }, [toast]);
+
   useEffect(() => {
     if (!token) {
       navigate("/admin/login");
@@ -263,10 +336,24 @@ const AdminDashboard = () => {
     if (activeView === "landing" && !siteContent && !landingLoading) {
       fetchLanding();
     }
+    if (activeView === "projects" && !projectsFetched && !projectsLoading) {
+      fetchProjects();
+    }
     if (activeView === "contacts" && !contactsFetched && !contactsLoading) {
       fetchContacts();
     }
-  }, [activeView, siteContent, landingLoading, fetchLanding, contactsFetched, contactsLoading, fetchContacts]);
+  }, [
+    activeView,
+    siteContent,
+    landingLoading,
+    fetchLanding,
+    projectsFetched,
+    projectsLoading,
+    fetchProjects,
+    contactsFetched,
+    contactsLoading,
+    fetchContacts,
+  ]);
 
   useEffect(() => {
     const saved = localStorage.getItem(draftKey);
@@ -464,6 +551,80 @@ const AdminDashboard = () => {
     }
   };
 
+  const saveProject = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!projectForm.title.trim() || !projectForm.summary.trim()) {
+      toast({ title: "Title and summary are required", variant: "destructive" });
+      return;
+    }
+    if (!projectForm.year.trim() || !projectForm.role.trim()) {
+      toast({ title: "Year and role are required", variant: "destructive" });
+      return;
+    }
+
+    const payload = {
+      title: projectForm.title.trim(),
+      summary: projectForm.summary.trim(),
+      year: projectForm.year.trim(),
+      role: projectForm.role.trim(),
+      tags: projectForm.tags
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter(Boolean),
+      highlights: projectForm.highlights
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean),
+      link: projectForm.link.trim() || undefined,
+      order: Number.isNaN(Number(projectForm.order)) ? 0 : Number(projectForm.order),
+      published: projectForm.published,
+    };
+
+    setProjectSaving(true);
+    try {
+      if (editingProjectId) {
+        const updated = await apiFetch<ProjectItem>(`/admin/projects/${editingProjectId}`, {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        });
+        setProjects((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+        setProjectFormFromItem(updated);
+        toast({ title: "Project updated" });
+      } else {
+        const created = await apiFetch<ProjectItem>("/admin/projects", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        setProjects((prev) => [created, ...prev]);
+        setEditingProjectId(created.id);
+        setProjectFormFromItem(created);
+        toast({ title: "Project created" });
+      }
+      fetchProjects();
+    } catch (err: unknown) {
+      toast({ title: "Save failed", description: getErrorMessage(err), variant: "destructive" });
+    } finally {
+      setProjectSaving(false);
+    }
+  };
+
+  const handleProjectEdit = (project: ProjectItem) => {
+    setActiveView("projects");
+    setEditingProjectId(project.id);
+    setProjectFormFromItem(project);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleProjectDelete = async (projectId: number) => {
+    try {
+      await apiFetch(`/admin/projects/${projectId}`, { method: "DELETE" });
+      setProjects((prev) => prev.filter((item) => item.id !== projectId));
+      toast({ title: "Project deleted" });
+    } catch (err: unknown) {
+      toast({ title: "Delete failed", description: getErrorMessage(err), variant: "destructive" });
+    }
+  };
+
   const displayedTags = useMemo(() => {
     const all = new Set<string>();
     posts.forEach((p) => p.tags.forEach((t) => all.add(t)));
@@ -593,6 +754,13 @@ const AdminDashboard = () => {
                 onClick={() => setActiveView("manage")}
               >
                 Manage posts
+              </Button>
+              <Button
+                variant={activeView === "projects" ? "default" : "outline"}
+                className="w-full justify-start"
+                onClick={() => setActiveView("projects")}
+              >
+                Projects
               </Button>
               <Button
                 variant={activeView === "landing" ? "default" : "outline"}
@@ -985,6 +1153,210 @@ const AdminDashboard = () => {
                 )}
               </CardContent>
             </Card>
+          )}
+
+          {activeView === "projects" && (
+            <>
+              <Card className="border-border bg-card admin-surface">
+                <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <CardTitle className="font-display text-xl">
+                      {editingProjectId ? "Edit project" : "Create project"}
+                    </CardTitle>
+                    <p className="text-sm text-muted-foreground">Showcase your work on the Projects page.</p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setEditingProjectId(null);
+                      setProjectForm({ ...emptyProject });
+                    }}
+                  >
+                    New project
+                  </Button>
+                </CardHeader>
+                <CardContent>
+                  <form className="space-y-4" onSubmit={saveProject}>
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Title</Label>
+                        <Input
+                          value={projectForm.title}
+                          onChange={(e) => setProjectForm((prev) => ({ ...prev, title: e.target.value }))}
+                          placeholder="Project name"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Year</Label>
+                        <Input
+                          value={projectForm.year}
+                          onChange={(e) => setProjectForm((prev) => ({ ...prev, year: e.target.value }))}
+                          placeholder="2025"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Role</Label>
+                        <Input
+                          value={projectForm.role}
+                          onChange={(e) => setProjectForm((prev) => ({ ...prev, role: e.target.value }))}
+                          placeholder="Product + Engineering"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Project link (optional)</Label>
+                        <Input
+                          value={projectForm.link}
+                          onChange={(e) => setProjectForm((prev) => ({ ...prev, link: e.target.value }))}
+                          placeholder="https://"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Tags (comma separated)</Label>
+                        <Input
+                          value={projectForm.tags}
+                          onChange={(e) => setProjectForm((prev) => ({ ...prev, tags: e.target.value }))}
+                          placeholder="React, Automation, CRM"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Order</Label>
+                        <Input
+                          type="number"
+                          value={projectForm.order}
+                          onChange={(e) =>
+                            setProjectForm((prev) => ({ ...prev, order: Number(e.target.value || 0) }))
+                          }
+                        />
+                      </div>
+                    </div>
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Summary</Label>
+                        <Textarea
+                          rows={4}
+                          value={projectForm.summary}
+                          onChange={(e) => setProjectForm((prev) => ({ ...prev, summary: e.target.value }))}
+                          placeholder="Short summary for the project card."
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Highlights (one per line)</Label>
+                        <Textarea
+                          rows={4}
+                          value={projectForm.highlights}
+                          onChange={(e) => setProjectForm((prev) => ({ ...prev, highlights: e.target.value }))}
+                          placeholder="Key outcome\nResult or metric"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Published</Label>
+                        <div className="flex h-10 items-center justify-between rounded-lg border border-border/60 px-3">
+                          <span className="text-sm text-muted-foreground">Visible on site</span>
+                          <Switch
+                            checked={projectForm.published}
+                            onCheckedChange={(checked) =>
+                              setProjectForm((prev) => ({ ...prev, published: checked }))
+                            }
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+                      <Button type="submit" className="sm:w-auto" disabled={projectSaving}>
+                        {projectSaving ? "Saving..." : editingProjectId ? "Update project" : "Create project"}
+                      </Button>
+                      {editingProjectId && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => {
+                            setEditingProjectId(null);
+                            setProjectForm({ ...emptyProject });
+                          }}
+                        >
+                          Cancel edit
+                        </Button>
+                      )}
+                    </div>
+                  </form>
+                </CardContent>
+              </Card>
+
+              <Card className="border-border bg-card admin-surface">
+                <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <CardTitle className="font-display text-xl">Projects list</CardTitle>
+                    <p className="text-sm text-muted-foreground">Edit, reorder, or unpublish projects.</p>
+                  </div>
+                  <Button variant="outline" size="sm" onClick={fetchProjects} disabled={projectsLoading}>
+                    {projectsLoading ? "Refreshing..." : "Refresh"}
+                  </Button>
+                </CardHeader>
+                <CardContent>
+                  {projectsLoading ? (
+                    <p className="text-muted-foreground">Loading...</p>
+                  ) : projects.length === 0 ? (
+                    <p className="text-muted-foreground">No projects yet.</p>
+                  ) : (
+                    <div className="space-y-3">
+                      {projects.map((project) => (
+                        <div
+                          key={project.id}
+                          className="rounded-lg border border-border/70 bg-background/60 p-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
+                        >
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <p className="font-semibold text-foreground">{project.title}</p>
+                              <Badge variant={project.published ? "default" : "secondary"}>
+                                {project.published ? "Published" : "Hidden"}
+                              </Badge>
+                              <Badge variant="outline">{project.year}</Badge>
+                            </div>
+                            <p className="text-sm text-muted-foreground">{project.role}</p>
+                            {project.tags.length > 0 && (
+                              <div className="flex flex-wrap gap-2">
+                                {project.tags.map((tag) => (
+                                  <Badge key={tag} variant="outline">
+                                    {tag}
+                                  </Badge>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            {project.link && (
+                              <Button variant="secondary" size="sm" asChild>
+                                <a href={project.link} target="_blank" rel="noreferrer">
+                                  View
+                                </a>
+                              </Button>
+                            )}
+                            <Button variant="outline" size="sm" onClick={() => handleProjectEdit(project)}>
+                              Edit
+                            </Button>
+                            <Button
+                              variant="destructive"
+                              size="sm"
+                              onClick={() => setPendingDeleteProject(project)}
+                            >
+                              Delete
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </>
           )}
 
           {activeView === "landing" && (
@@ -1490,7 +1862,7 @@ const AdminDashboard = () => {
           <DialogTitle>Delete post?</DialogTitle>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">
-          Are you sure you want to delete “{pendingDeletePost?.title}”? This action cannot be undone.
+          Are you sure you want to delete "{pendingDeletePost?.title}"? This action cannot be undone.
         </p>
         <div className="flex justify-end gap-2 pt-4">
           <Button variant="outline" onClick={() => setPendingDeletePost(null)}>
@@ -1502,6 +1874,33 @@ const AdminDashboard = () => {
               if (pendingDeletePost) {
                 await handleDelete(pendingDeletePost.id);
                 setPendingDeletePost(null);
+              }
+            }}
+          >
+            Delete
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+
+    <Dialog open={!!pendingDeleteProject} onOpenChange={(open) => !open && setPendingDeleteProject(null)}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Delete project?</DialogTitle>
+        </DialogHeader>
+        <p className="text-sm text-muted-foreground">
+          Are you sure you want to delete "{pendingDeleteProject?.title}"? This action cannot be undone.
+        </p>
+        <div className="flex justify-end gap-2 pt-4">
+          <Button variant="outline" onClick={() => setPendingDeleteProject(null)}>
+            Cancel
+          </Button>
+          <Button
+            variant="destructive"
+            onClick={async () => {
+              if (pendingDeleteProject) {
+                await handleProjectDelete(pendingDeleteProject.id);
+                setPendingDeleteProject(null);
               }
             }}
           >

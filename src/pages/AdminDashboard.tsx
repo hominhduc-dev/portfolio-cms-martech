@@ -17,6 +17,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import RichTextEditor, { getHtmlFromJson } from "@/components/RichTextEditor";
 import { JSONContent } from "@tiptap/react";
 import { Textarea } from "@/components/ui/textarea";
+import Seo from "@/components/Seo";
 
 type PostStatus = "DRAFT" | "PUBLISHED";
 
@@ -711,6 +712,12 @@ const AdminDashboard = () => {
   return (
     <>
     <div className="min-h-screen bg-gradient-subtle text-foreground pb-16 admin-shell">
+      <Seo
+        title="Admin Panel | Nhan Ho"
+        description="Manage blog posts, projects, and landing content."
+        canonicalPath="/admin"
+        noIndex
+      />
       <header className="sticky top-0 z-40 border-b border-border/50 bg-background/80 backdrop-blur">
         <div className="container mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>

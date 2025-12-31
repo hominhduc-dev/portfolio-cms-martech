@@ -7,6 +7,7 @@ import { ArrowRight, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { apiFetch } from "@/lib/api";
+import Seo from "@/components/Seo";
 
 interface Post {
   id: number;
@@ -55,6 +56,11 @@ const Blog = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <Seo
+        title="Blog | Nhan Ho"
+        description="Guides on marketing operations, CRM systems, automation, and growth engineering."
+        canonicalPath="/blog"
+      />
       <Header />
       <main className="pt-28 sm:pt-32 pb-16 sm:pb-20">
         <div className="container mx-auto px-4 sm:px-6">

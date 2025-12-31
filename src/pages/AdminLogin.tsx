@@ -8,6 +8,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { apiFetch } from "@/lib/api";
 import { setToken } from "@/lib/auth";
 import { getErrorMessage } from "@/lib/errors";
+import Seo from "@/components/Seo";
 
 const AdminLogin = () => {
   const navigate = useNavigate();
@@ -40,6 +41,12 @@ const AdminLogin = () => {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-4 py-12">
+      <Seo
+        title="Admin Login | Nhan Ho"
+        description="Admin access to manage blog and site content."
+        canonicalPath="/admin/login"
+        noIndex
+      />
       <Card className="w-full max-w-md border-border bg-card">
         <CardHeader>
           <CardTitle className="font-display text-2xl">Admin Login</CardTitle>

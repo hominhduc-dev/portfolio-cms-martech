@@ -39,10 +39,12 @@ Landing page + blog with admin, built on Vite/React (TS) and an Express API (Pos
 - Contact form: `POST /api/contact` (stores DB, emails if SMTP set)
 
 ## Environment variables (main)
-- `DATABASE_URL` – Postgres connection
-- `JWT_SECRET` – strong secret for admin JWT
-- `PORT` – API port (default 4000)
-- `CORS_ORIGIN` – allowed origins (comma-separated)
+- `DATABASE_URL` - Postgres connection
+- `JWT_SECRET` - strong secret for admin JWT
+- `PORT` - API port (default 4000)
+- `CORS_ORIGIN` - allowed origins (comma-separated)
+- `SITE_URL` - public site URL (used for sitemap links)
+- `VITE_SITE_URL` - frontend base URL for canonical tags
 - Supabase uploads: `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_BUCKET`
 - SMTP (optional): `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, `EMAIL_TO`
 - Admin seed: `ADMIN_USERNAME`, `ADMIN_PASSWORD`

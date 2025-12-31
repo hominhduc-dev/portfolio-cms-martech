@@ -10,6 +10,8 @@ import Footer from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
+import Seo from "@/components/Seo";
+import { toAbsoluteUrl } from "@/lib/seo";
 
 interface Post {
   id: number;
@@ -21,6 +23,7 @@ interface Post {
   heroImageUrl?: string | null;
   featured: boolean;
   publishedAt?: string | null;
+  updatedAt?: string | null;
 }
 
 const formatDate = (value?: string | null) => {
@@ -211,6 +214,32 @@ const BlogPost = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <Seo
+        title={data?.title ? `${data.title} | Nhan Ho` : "Blog | Nhan Ho"}
+        description={data?.excerpt || "Read the latest insights on marketing operations and growth systems."}
+        canonicalPath={slug ? `/blog/${slug}` : "/blog"}
+        image={data?.heroImageUrl || undefined}
+        type="article"
+        publishedTime={data?.publishedAt || undefined}
+        jsonLd={
+          data
+            ? {
+                "@context": "https://schema.org",
+                "@type": "BlogPosting",
+                headline: data.title,
+                description: data.excerpt || undefined,
+                datePublished: data.publishedAt || undefined,
+                dateModified: data.updatedAt || data.publishedAt || undefined,
+                image: data.heroImageUrl ? [toAbsoluteUrl(data.heroImageUrl)] : undefined,
+                author: {
+                  "@type": "Person",
+                  name: "Nhan Ho",
+                },
+                mainEntityOfPage: toAbsoluteUrl(`/blog/${data.slug}`),
+              }
+            : undefined
+        }
+      />
       <Header />
       <main className="pt-24 sm:pt-28 pb-16">
         <div className="container mx-auto px-4 sm:px-6">

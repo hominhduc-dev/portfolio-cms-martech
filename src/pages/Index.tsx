@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import Contact from "@/components/Contact";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
+import Seo from "@/components/Seo";
 
 type ServiceItem = {
   id: number;
@@ -62,9 +63,19 @@ const Index = () => {
   });
 
   const content = data?.content;
+  const heroTitle = [content?.heroTitle, content?.heroHighlight].filter(Boolean).join(" ");
+  const description =
+    content?.heroSubtitle ||
+    content?.aboutDescription?.join(" ") ||
+    "Build stable systems around email marketing, CRM, and automation.";
 
   return (
     <div className="min-h-screen bg-background">
+      <Seo
+        title={heroTitle || "Nhan Ho | Marketing Operations & Software Engineering"}
+        description={description}
+        canonicalPath="/"
+      />
       <Header />
       <main>
         <Hero

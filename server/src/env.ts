@@ -15,6 +15,7 @@ const envSchema = z.object({
   SMTP_PASS: z.string().optional(),
   EMAIL_FROM: z.string().optional(),
   EMAIL_TO: z.string().optional(),
+  SITE_URL: z.string().optional(),
 });
 
 export const env = envSchema.parse(process.env);

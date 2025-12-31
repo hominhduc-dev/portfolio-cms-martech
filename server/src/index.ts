@@ -13,6 +13,7 @@ import uploadRouter from "./routes/upload.ts";
 import { requireAuth } from "./auth.ts";
 import { siteAdminRouter, sitePublicRouter } from "./routes/site.ts";
 import { prisma } from "./db.ts";
+import sitemapRouter from "./routes/sitemap.ts";
 // dotenv.config()
 const app = express();
 
@@ -33,6 +34,8 @@ app.use(morgan("dev"));
 app.get("/api/health", (_req, res) => {
   res.json({ status: "ok" });
 });
+
+app.use("/sitemap.xml", sitemapRouter);
 
 app.use("/api/auth", authRouter);
 app.use("/api/contact", contactRouter);

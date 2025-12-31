@@ -13,4 +13,4 @@ export const toAbsoluteUrl = (path: string) => {
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 };
 
-export const defaultOgImage = () => toAbsoluteUrl("/profile_image.jpg");
+export const defaultOgImage = () => toAbsoluteUrl("/og-image.jpg");

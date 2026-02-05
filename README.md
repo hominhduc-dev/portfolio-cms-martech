@@ -50,7 +50,7 @@ Landing page + blog with admin, built on Vite/React (TS) and an Express API (Pos
 - Admin seed: `ADMIN_USERNAME`, `ADMIN_PASSWORD`
 
 ## Testing quickstart (Postman/curl)
-- Login: `POST http://localhost:4000/api/auth/login` with `{"username":"admin","password":"06062005"}`
+- Login: `POST http://localhost:4000/api/auth/login` with `{"username":"username1","password":"12345"}`
 - Use returned token as `Authorization: Bearer <token>` for admin routes.
 - Contact form: `POST http://localhost:4000/api/contact` with `{"name":"Tester","email":"me@example.com","message":"Hi"}`.
 

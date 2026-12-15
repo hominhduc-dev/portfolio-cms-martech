@@ -26,7 +26,8 @@ Landing page + blog with admin, built on Next.js/React (TS) and an Express API (
 - Run both: open two terminals (one for API, one for frontend).
 
 ## Admin & Blog
-- Admin UI: `http://localhost:3000/admin/login`
+- Admin UI: `http://localhost:3000/admin/login`, then `/admin/posts`, `/admin/posts/new`, `/admin/posts/:id`, `/admin/tags`, `/admin/projects`, `/admin/landing`, `/admin/media`, `/admin/contacts`.
+- The post editor autosaves unsaved edits to the server (restored on the next visit, from any device), keeps the last 50 saved versions (History), and has its own SEO fields (meta title, meta description, OG image, canonical URL). Changing the slug of a post that was public keeps the old URL working with a 308 redirect.
 - Default admin (from `.env.example`): `admin / 06062005`
 - Blog: `/blog`, detail `/blog/:slug` (public, published posts only).
 
@@ -36,7 +37,11 @@ Landing page + blog with admin, built on Next.js/React (TS) and an Express API (
 - Admin session: `POST /api/auth/login` sets the httpOnly `admin_session` cookie; `GET /api/auth/me`; `POST /api/auth/logout` (signs out every session of the account)
 - Admin blog (session cookie): `GET/POST/PUT/DELETE /api/admin/posts`, `GET /api/admin/posts/:id`. Cookie-authenticated writes must send `X-Requested-With`.
 - Public posts include only `PUBLISHED` posts whose `publishedAt` has been reached, so a future `publishedAt` schedules a post.
-- Upload (Supabase): `POST /api/admin/upload` (form-data `file`) → `{ url, path, mediaId }`. JPEG, PNG, GIF, WebP or AVIF up to 8 MB, checked by file content (no SVG).
+- Admin posts, more: `POST /api/admin/posts/bulk` (`publish`, `unpublish`, `delete`, `addTags`, `removeTags`), `GET/PUT/DELETE /api/admin/posts/autosave/:id|new`, `GET /api/admin/posts/:id/revisions[/:revisionId]`. `PUT` with `baseUpdatedAt` answers 409 when the post changed since.
+- Tags: `GET /api/admin/tags`, `POST /api/admin/tags/merge` (`{ sources, target }`, also used to rename), `POST /api/admin/tags/delete`.
+- Upload (Supabase): `POST /api/admin/upload` (form-data `file`, optional `label`, `alt`) → `{ url, path, mediaId, media }`. JPEG, PNG, GIF, WebP or AVIF up to 8 MB, checked by file content (no SVG). Images except GIFs are resized to fit 2400 px, converted to WebP and stripped of metadata (EXIF, GPS).
+- Media library: `GET /api/admin/upload?page&pageSize&q`, `PATCH /api/admin/upload/:id` (`label`, `alt`), `GET /api/admin/upload/:id/usage`, `DELETE /api/admin/upload/:id` (409 with the list of uses while posts or the site still use the image; `?force=1` deletes anyway).
+- Contact inbox: `GET /api/admin/contact?status=all|unread|read&q&page`, `GET /api/admin/contact/unread-count`, `PATCH /api/admin/contact/:id` (`{ read }`), `POST /api/admin/contact/bulk` (`read`, `unread`, `delete`), `DELETE /api/admin/contact/:id`.
 - Site assets: `GET /api/site/assets`, `PUT /api/admin/site/assets/:key`
 - Contact form: `POST /api/contact` (stores DB, emails if SMTP set)
 

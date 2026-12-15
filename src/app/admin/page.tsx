@@ -1,4 +1,5 @@
-"use client";
-import dynamic from "next/dynamic";
-const Dashboard = dynamic(() => import("@/components/AdminDashboard"), { ssr: false });
-export default function Admin() { return <Dashboard />; }
+import { redirect } from "next/navigation";
+
+export default function AdminIndex() {
+  redirect("/admin/posts");
+}

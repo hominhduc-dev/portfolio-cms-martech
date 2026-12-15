@@ -22,22 +22,63 @@ model AdminUser {
 }
 
 model Post {
-  id             Int         @id @default(autoincrement())
+  id             Int        @id @default(autoincrement())
   title          String
-  slug           String      @unique
+  slug           String     @unique
   excerpt        String?
-  body           String      @db.Text
+  body           String     @db.Text
   tags           String[]
   heroImageUrl   String?
   heroImagePath  String?
-  featured       Boolean     @default(false)
-  status         PostStatus  @default(PUBLISHED)
+  featured       Boolean    @default(false)
+  status         PostStatus @default(PUBLISHED)
   publishedAt    DateTime?
-  createdAt      DateTime    @default(now())
-  updatedAt      DateTime    @updatedAt
+  // SEO overrides; when empty the page falls back to title, excerpt and cover.
+  seoTitle       String?
+  seoDescription String?
+  ogImageUrl     String?
+  canonicalUrl   String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  revisions     PostRevision[]
+  slugRedirects PostSlugRedirect[]
 
   @@index([featured, status, publishedAt])
   @@index([createdAt])
+}
+
+// Snapshot of a post's editable fields, taken on every manual save.
+model PostRevision {
+  id        Int      @id @default(autoincrement())
+  postId    Int
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  data      Json
+  createdAt DateTime @default(now())
+
+  @@index([postId, createdAt])
+}
+
+// An old slug of a post, so /blog/<old-slug> keeps working after a rename.
+model PostSlugRedirect {
+  id        Int      @id @default(autoincrement())
+  fromSlug  String   @unique
+  postId    Int
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([postId])
+}
+
+// Unsaved editor state kept on the server ("post:new" or "post:<id>").
+model EditorAutosave {
+  id            Int       @id @default(autoincrement())
+  key           String    @unique
+  data          Json
+  // updatedAt of the post the edits started from, to spot a stale autosave.
+  baseUpdatedAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 }
 
 model Media {
@@ -45,7 +86,14 @@ model Media {
   url       String
   path      String?
   label     String?
+  alt       String?
+  mimeType  String?
+  width     Int?
+  height    Int?
+  size      Int?
   createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
 
 model SiteAsset {
@@ -58,11 +106,14 @@ model SiteAsset {
 }
 
 model ContactMessage {
-  id        Int      @id @default(autoincrement())
+  id        Int       @id @default(autoincrement())
   name      String
   email     String
   message   String
-  createdAt DateTime @default(now())
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([readAt, createdAt])
 }
 
 model SiteContent {

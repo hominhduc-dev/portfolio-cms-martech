@@ -47,15 +47,16 @@ export async function verifyAdminAuth(request: Request) {
   return { ok: true as const, status: 200 };
 }
 
-export function revalidateTargets(targets: RevalidateTarget[], slug?: string) {
+export function revalidateTargets(targets: RevalidateTarget[], slugs: string | string[] = []) {
+  const slugList = Array.isArray(slugs) ? slugs : [slugs];
   for (const target of targets) {
     if (target === "home") {
       revalidatePath("/");
     } else if (target === "blog") {
       revalidatePath("/blog");
       revalidatePath("/blog/[slug]", "page");
-      if (slug) {
-        revalidatePath(`/blog/${slug}`);
+      for (const slug of slugList) {
+        if (slug) revalidatePath(`/blog/${slug}`);
       }
     } else if (target === "projects") {
       revalidatePath("/projects");

@@ -4,6 +4,7 @@ import express from "express";
 import jwt from "jsonwebtoken";
 import { once } from "node:events";
 import type { AddressInfo } from "node:net";
+import sharp from "sharp";
 
 // Modules under test read the environment at import time. Keep them away from
 // the real .env (server/src/env.ts loads dotenv/config): dotenv never overwrites
@@ -139,8 +140,14 @@ test("upload rejects non-images before they reach storage", async () => {
     const big = await send(Buffer.alloc(8 * 1024 * 1024 + 1), "image/png", "big.png");
     assert.equal(big.status, 413);
 
+    // A PNG header with garbage after it cannot be decoded.
+    const broken = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...new Array(32).fill(0)]);
+    const damaged = await send(broken, "image/png", "broken.png");
+    assert.equal(damaged.status, 400);
+    assert.match(damaged.body.error ?? "", /could not be read/);
+
     // A real PNG passes validation; storage is not configured here, so it fails there.
-    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, ...new Array(32).fill(0)]);
+    const png = await sharp({ create: { width: 8, height: 8, channels: 3, background: "#f00" } }).png().toBuffer();
     const ok = await send(png, "image/png", "photo.png");
     assert.equal(ok.status, 500);
     assert.match(ok.body.error ?? "", /storage is not configured/);

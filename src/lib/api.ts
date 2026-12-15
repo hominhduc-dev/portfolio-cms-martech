@@ -7,6 +7,8 @@ export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    /** The parsed JSON error body, for details such as a 409's conflict data. */
+    readonly data: unknown = null,
   ) {
     super(message);
     this.name = "ApiError";
@@ -38,7 +40,7 @@ export async function apiFetch<T = unknown>(path: string, options: RequestInit =
   const maybeJson = await safeJson(response);
   if (!response.ok) {
     const message = (maybeJson as { error?: string } | null)?.error || response.statusText || "Request failed";
-    const error = new ApiError(message, response.status);
+    const error = new ApiError(message, response.status, maybeJson);
     if (response.status === 401 && isAdminPath(path)) {
       redirectToLogin();
     }

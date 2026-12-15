@@ -3,7 +3,7 @@ import remarkGfm from "remark-gfm";
 import BlogPost, { type Post, type RelatedPost } from "@/components/BlogPost";
 import JsonLd from "@/components/JsonLd";
 import { metadataFor, toAbsoluteUrl } from "@/lib/seo";
-import { content } from "@/lib/content";
+import { content, postBySlug } from "@/lib/content";
 import { estimatePostReadingMinutes, renderPost } from "@/lib/render-post";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -11,17 +11,24 @@ type PostsListResponse = {
   data: (Omit<Post, "body"> & { body?: string; createdAt?: string })[];
 };
 
-const post = async (params: Props["params"]) =>
-  content<Post>("/posts/" + encodeURIComponent((await params).slug));
+type PostWithSeo = Post & {
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  ogImageUrl?: string | null;
+  canonicalUrl?: string | null;
+};
+
+const post = async (params: Props["params"]) => postBySlug<PostWithSeo>((await params).slug);
 
 export async function generateMetadata({ params }: Props) {
   const data = await post(params);
   return metadataFor(
-    data.title + " | Nhan Ho",
-    data.excerpt || data.title,
+    data.seoTitle || data.title + " | Nhan Ho",
+    data.seoDescription || data.excerpt || data.title,
     "/blog/" + data.slug,
-    data.heroImageUrl,
+    data.ogImageUrl || data.heroImageUrl,
     data.publishedAt,
+    data.canonicalUrl,
   );
 }
 
@@ -30,7 +37,7 @@ export default async function Article({ params }: Props) {
     post(params),
     content<PostsListResponse>("/posts?pageSize=12").catch(() => null),
   ]);
-  const { body, ...data } = article;
+  const { body, seoTitle: _seoTitle, seoDescription, ogImageUrl, canonicalUrl, ...data } = article;
   const { html, markdown, toc, readingMinutes } = renderPost(
     body,
     data.heroImageUrl,
@@ -60,15 +67,15 @@ export default async function Article({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: data.title,
-    description: data.excerpt || undefined,
+    description: seoDescription || data.excerpt || undefined,
     datePublished: data.publishedAt || undefined,
     dateModified: data.updatedAt || data.publishedAt || undefined,
-    image: data.heroImageUrl ? [toAbsoluteUrl(data.heroImageUrl)] : undefined,
+    image: ogImageUrl || data.heroImageUrl ? [toAbsoluteUrl((ogImageUrl || data.heroImageUrl)!)] : undefined,
     author: {
       "@type": "Person",
       name: "Nhan Ho",
     },
-    mainEntityOfPage: toAbsoluteUrl(`/blog/${data.slug}`),
+    mainEntityOfPage: canonicalUrl || toAbsoluteUrl(`/blog/${data.slug}`),
   };
 
   return (

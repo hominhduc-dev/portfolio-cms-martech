@@ -10,6 +10,7 @@ import adminContactRouter from "./routes/contact-admin.ts";
 import { postsRouter, adminPostsRouter } from "./routes/posts.ts";
 import { projectsRouter, adminProjectsRouter } from "./routes/projects.ts";
 import uploadRouter from "./routes/upload.ts";
+import tagsRouter from "./routes/tags.ts";
 import { requireAuth } from "./auth.ts";
 import { siteAdminRouter, sitePublicRouter } from "./routes/site.ts";
 import { prisma } from "./db.ts";
@@ -62,6 +63,7 @@ app.use("/api/site", sitePublicRouter);
 app.use("/api/admin/posts", requireAuth, adminPostsRouter);
 app.use("/api/admin/projects", requireAuth, adminProjectsRouter);
 app.use("/api/admin/upload", requireAuth, uploadRouter);
+app.use("/api/admin/tags", requireAuth, tagsRouter);
 app.use("/api/admin/contact", requireAuth, adminContactRouter);
 app.use("/api/admin/site", requireAuth, siteAdminRouter);
 

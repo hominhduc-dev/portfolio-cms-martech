@@ -5,7 +5,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import { getSiteUrl } from "@/lib/seo";
 import Providers from "./providers";
 
-export const metadata = { metadataBase: new URL(getSiteUrl()), icons: { icon: "/nhanhoicon.svg" } };
+export const metadata = { metadataBase: new URL(getSiteUrl()), icons: { icon: "/nh-icon.svg" } };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth"><body>

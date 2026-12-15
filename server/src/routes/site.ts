@@ -5,34 +5,9 @@ import { prisma } from "../db";
 const sitePublicRouter = Router();
 const siteAdminRouter = Router();
 
-const defaultContent = {
-  heroTitle: "Build Systems That",
-  heroHighlight: "Scale Your Business",
-  heroSubtitle:
-    "I help online businesses build stable systems around email marketing, CRM, and n8n automation - so they can grow without breaking.",
-  heroPrimaryText: "Let's Work Together",
-  heroPrimaryLink: "/#contact",
-  heroSecondaryText: "Explore Guides",
-  heroSecondaryLink: "/blog",
-
-  aboutBadge: "About Me",
-  aboutTitle: "Where Marketing Meets Engineering",
-  aboutDescription: [
-    "I'm Nhan Ho - a marketing operations specialist who taught himself software engineering. I bridge the gap between business strategy and technical execution.",
-    "On this site, you'll learn how all parts of a company connect, from campaigns to backend workflows. I share my journey of moving from marketing into software engineering.",
-    "My mission is to teach marketers and founders how to enter this technical side of the industry with clear guides, real examples, and services you can hire me for.",
-  ],
-  aboutImageUrl: "/profile_image.jpg",
-  aboutJobTitle: "Marketing Ops & Engineer",
-
-  ctaTitle: "Ready to Build Systems That Scale?",
-  ctaSubtitle:
-    "Let's talk about how I can help you connect your marketing and engineering—or teach you how to do it yourself.",
-  ctaPrimaryText: "Get in Touch",
-  ctaPrimaryLink: "/#contact",
-  ctaSecondaryText: "Read the Guides",
-  ctaSecondaryLink: "/blog",
-};
+import { defaultContent, landingSchema } from "../../../src/lib/landing.ts";
+import { createHash } from "node:crypto";
+import type { Prisma } from "@prisma/client";
 
 const contentSchema = z.object({
   heroTitle: z.string().min(1),
@@ -78,7 +53,9 @@ const assetSchema = z.object({
 });
 
 async function getSiteContent() {
-  const record = await prisma.siteContent.findUnique({ where: { key: "landing" } });
+  const record = await prisma.siteContent.findUnique({
+    where: { key: "landing" },
+  });
   const data = (record?.data as Record<string, unknown>) || {};
   return { ...defaultContent, ...data };
 }
@@ -89,34 +66,158 @@ sitePublicRouter.get("/assets", async (_req, res) => {
 });
 
 sitePublicRouter.get("/", async (_req, res) => {
-  const content = await getSiteContent();
-  const services = await prisma.service.findMany({
-    where: { published: true },
-    orderBy: { order: "asc" },
+  const [copy, layout, services, journey] = await prisma.$transaction(
+    [
+      prisma.siteContent.findUnique({ where: { key: "landing" } }),
+      prisma.siteContent.findUnique({ where: { key: "landing-design" } }),
+      prisma.service.findMany({
+        where: { published: true },
+        orderBy: [{ order: "asc" }, { id: "asc" }],
+      }),
+      prisma.journeyItem.findMany({
+        where: { published: true },
+        orderBy: [{ order: "asc" }, { id: "asc" }],
+      }),
+    ],
+    { isolationLevel: "RepeatableRead" },
+  );
+  res.json({
+    content: { ...defaultContent, ...(copy?.data as object) },
+    services,
+    journey,
+    design: layout?.data,
   });
-  const journey = await prisma.journeyItem.findMany({
-    where: { published: true },
-    orderBy: { order: "asc" },
-  });
-  res.json({ content, services, journey });
+});
+
+async function snapshot(tx: Prisma.TransactionClient) {
+  const [copy, layout, services, journey] = await Promise.all([
+    tx.siteContent.findUnique({ where: { key: "landing" } }),
+    tx.siteContent.findUnique({ where: { key: "landing-design" } }),
+    tx.service.findMany({ orderBy: [{ order: "asc" }, { id: "asc" }] }),
+    tx.journeyItem.findMany({ orderBy: [{ order: "asc" }, { id: "asc" }] }),
+  ]);
+  const revision = createHash("sha256")
+    .update(JSON.stringify([copy, layout, services, journey]))
+    .digest("hex");
+  return {
+    revision,
+    content: { ...defaultContent, ...(copy?.data as object) },
+    design: layout?.data,
+    services,
+    journey,
+  };
+}
+
+siteAdminRouter.get("/studio", async (_req, res) => {
+  res.json(
+    await prisma.$transaction(snapshot, {
+      isolationLevel: "RepeatableRead",
+      timeout: 30000,
+    }),
+  );
+});
+
+siteAdminRouter.put("/studio", async (req, res) => {
+  const parsed = landingSchema.safeParse(req.body);
+  if (!parsed.success)
+    return res
+      .status(400)
+      .json({ error: "Invalid landing page", details: parsed.error.flatten() });
+  const { content, design, services, journey } = parsed.data;
+  try {
+    const result = await prisma.$transaction(
+      async (tx) => {
+        const before = await snapshot(tx);
+        if (before.revision !== req.body.revision) return null;
+        for (const [rows, old] of [
+          [services, before.services],
+          [journey, before.journey],
+        ] as const) {
+          const ids = rows.flatMap((row) => (row.id ? [row.id] : []));
+          if (
+            new Set(ids).size !== ids.length ||
+            ids.some((id) => !old.some((row) => row.id === id))
+          )
+            return null;
+        }
+        for (const [key, data] of [
+          ["landing", content],
+          ["landing-design", design],
+        ] as const) {
+          await tx.siteContent.upsert({
+            where: { key },
+            create: { key, data },
+            update: { data },
+          });
+        }
+        const removeServices = before.services.filter(
+          (old) => !services.some((s) => s.id === old.id),
+        );
+        const removeJourney = before.journey.filter(
+          (old) => !journey.some((j) => j.id === old.id),
+        );
+        if (removeServices.length)
+          await tx.service.deleteMany({
+            where: { id: { in: removeServices.map((row) => row.id) } },
+          });
+        if (removeJourney.length)
+          await tx.journeyItem.deleteMany({
+            where: { id: { in: removeJourney.map((row) => row.id) } },
+          });
+        for (const [order, { id, ...fields }] of services.entries()) {
+          const data = { ...fields, order };
+          if (id) await tx.service.update({ where: { id }, data });
+          else await tx.service.create({ data });
+        }
+        for (const [order, { id, ...fields }] of journey.entries()) {
+          const data = { ...fields, order };
+          if (id) await tx.journeyItem.update({ where: { id }, data });
+          else await tx.journeyItem.create({ data });
+        }
+        return snapshot(tx);
+      },
+      { isolationLevel: "Serializable", timeout: 45000 },
+    );
+    if (!result)
+      return res
+        .status(409)
+        .json({ error: "The page changed. Reload before publishing." });
+    res.json(result);
+  } catch (error) {
+    if ((error as { code?: string }).code === "P2034")
+      return res
+        .status(409)
+        .json({ error: "Concurrent edit. Reload before publishing." });
+    throw error;
+  }
 });
 
 siteAdminRouter.get("/", async (_req, res) => {
   const content = await getSiteContent();
   const services = await prisma.service.findMany({ orderBy: { order: "asc" } });
-  const journey = await prisma.journeyItem.findMany({ orderBy: { order: "asc" } });
+  const journey = await prisma.journeyItem.findMany({
+    orderBy: { order: "asc" },
+  });
   res.json({ content, services, journey });
 });
 
 siteAdminRouter.put("/content", async (req, res) => {
   const parsed = contentSchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({ error: "Invalid payload", details: parsed.error.flatten() });
+    return res
+      .status(400)
+      .json({ error: "Invalid payload", details: parsed.error.flatten() });
   }
+  const data = { ...(await getSiteContent()), ...parsed.data };
+  const valid = landingSchema.shape.content.safeParse({
+    ...data,
+    aboutImageUrl: data.aboutImageUrl ?? "",
+  });
+  if (!valid.success) return res.status(400).json({ error: "Invalid content" });
   const record = await prisma.siteContent.upsert({
     where: { key: "landing" },
-    create: { key: "landing", data: parsed.data },
-    update: { data: parsed.data },
+    create: { key: "landing", data: valid.data },
+    update: { data: valid.data },
   });
   res.json({ content: record.data });
 });
@@ -124,7 +225,9 @@ siteAdminRouter.put("/content", async (req, res) => {
 siteAdminRouter.post("/services", async (req, res) => {
   const parsed = serviceSchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({ error: "Invalid payload", details: parsed.error.flatten() });
+    return res
+      .status(400)
+      .json({ error: "Invalid payload", details: parsed.error.flatten() });
   }
   const service = await prisma.service.create({
     data: {
@@ -142,7 +245,9 @@ siteAdminRouter.put("/services/:id", async (req, res) => {
   const id = Number(req.params.id);
   const parsed = serviceSchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({ error: "Invalid payload", details: parsed.error.flatten() });
+    return res
+      .status(400)
+      .json({ error: "Invalid payload", details: parsed.error.flatten() });
   }
   const service = await prisma.service.update({
     where: { id },
@@ -166,7 +271,9 @@ siteAdminRouter.delete("/services/:id", async (req, res) => {
 siteAdminRouter.post("/journey", async (req, res) => {
   const parsed = journeySchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({ error: "Invalid payload", details: parsed.error.flatten() });
+    return res
+      .status(400)
+      .json({ error: "Invalid payload", details: parsed.error.flatten() });
   }
   const item = await prisma.journeyItem.create({
     data: {
@@ -185,7 +292,9 @@ siteAdminRouter.put("/journey/:id", async (req, res) => {
   const id = Number(req.params.id);
   const parsed = journeySchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({ error: "Invalid payload", details: parsed.error.flatten() });
+    return res
+      .status(400)
+      .json({ error: "Invalid payload", details: parsed.error.flatten() });
   }
   const item = await prisma.journeyItem.update({
     where: { id },
@@ -211,7 +320,9 @@ siteAdminRouter.put("/assets/:key", async (req, res) => {
   const key = req.params.key;
   const parsed = assetSchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({ error: "Invalid payload", details: parsed.error.flatten() });
+    return res
+      .status(400)
+      .json({ error: "Invalid payload", details: parsed.error.flatten() });
   }
 
   const asset = await prisma.siteAsset.upsert({

@@ -83,6 +83,7 @@ const RichTextEditor = ({ value, onChange, placeholder, onImageUpload }: RichTex
   const [showHeadingMenu, setShowHeadingMenu] = useState(false);
 
   const editor = useEditor({
+    immediatelyRender: false,
     extensions: [
       StarterKit.configure({ heading: false }),
       Heading.configure({ levels: [1, 2, 3] }),

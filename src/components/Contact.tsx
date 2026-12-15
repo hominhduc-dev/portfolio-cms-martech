@@ -6,13 +6,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/use-toast";
 import { apiFetch } from "@/lib/api";
 
-const Contact = () => {
+const Contact = ({ copy, preview }: { copy: import("@/lib/landing").Landing["content"]; preview?: boolean }) => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", message: "" });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (preview) return;
     setLoading(true);
     try {
       await apiFetch("/contact", {
@@ -33,10 +34,10 @@ const Contact = () => {
     <section id="contact" className="py-16 sm:py-24 px-4 sm:px-6 bg-gradient-subtle">
       <div className="container mx-auto max-w-4xl">
         <div className="text-center mb-12">
-          <span className="inline-block text-primary text-sm font-medium tracking-wider uppercase mb-3">Contact</span>
-          <h2 className="font-display text-3xl md:text-4xl font-semibold text-foreground mb-3">Let’s <em>talk.</em></h2>
+          <span className="inline-block text-primary text-sm font-medium tracking-wider uppercase mb-3">{copy.contactLabel}</span>
+          <h2 className="font-display text-3xl md:text-4xl font-semibold text-foreground mb-3">{copy.contactTitle} <em>{copy.contactAccent}</em></h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Have a role in mind or a project you’d like to build? Tell me about your team and what you need.
+            {copy.contactIntro}
           </p>
         </div>
 
@@ -45,19 +46,19 @@ const Contact = () => {
             <div className="grid md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-sm font-medium text-foreground" htmlFor="name">
-                  Full name
+                  {copy.nameLabel}
                 </label>
                 <Input
                   id="name"
                   value={form.name}
                   onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
                   required
-                  placeholder="Jenny"
+                  placeholder={copy.nameHint}
                 />
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-medium text-foreground" htmlFor="email">
-                  Email
+                  {copy.emailLabel}
                 </label>
                 <Input
                   id="email"
@@ -65,13 +66,13 @@ const Contact = () => {
                   value={form.email}
                   onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
                   required
-                  placeholder="you@example.com"
+                  placeholder={copy.emailHint}
                 />
               </div>
             </div>
             <div className="space-y-2">
                 <label className="text-sm font-medium text-foreground" htmlFor="message">
-                  Message
+                  {copy.messageLabel}
                 </label>
               <Textarea
                 id="message"
@@ -79,11 +80,11 @@ const Contact = () => {
                 value={form.message}
                 onChange={(e) => setForm((prev) => ({ ...prev, message: e.target.value }))}
                 required
-                placeholder="Describe what you need help with..."
+                placeholder={copy.messageHint}
               />
             </div>
-            <Button type="submit" size="lg" variant="hero" disabled={loading} className="w-full md:w-auto">
-              {loading ? "Sending..." : "Send message"}
+            <Button type="submit" size="lg" variant="hero" disabled={preview || loading} className="w-full md:w-auto">
+              {loading ? "Sending..." : copy.submitText}
             </Button>
           </form>
         </div>

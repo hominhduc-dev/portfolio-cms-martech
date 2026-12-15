@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export default function WorkflowImage() {
+export default function WorkflowImage({still}: {still?: boolean}) {
   const frame = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -23,7 +23,7 @@ export default function WorkflowImage() {
   }, []);
 
   const image = (
-    <img src="/workflow.svg" width="540" height="500"
+    <img src={still ? "/workflow.svg#still" : "/workflow.svg"} width="540" height="500"
       alt="Automation connecting email, CRM, analytics and APIs" />
   );
   return (

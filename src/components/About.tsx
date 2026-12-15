@@ -4,6 +4,8 @@ type AboutProps = {
   badge?: string;
   title?: string;
   description?: string[];
+  still?: boolean;
+  workflowUrl?: string;
   role?: string;
   primaryText?: string;
   primaryLink?: string;
@@ -21,6 +23,7 @@ const About = ({
   ],
   primaryText = "Let’s work together", primaryLink = "#contact",
   secondaryText = "Explore guides", secondaryLink = "/blog",
+  still, workflowUrl,
   role = "Marketing Ops & Engineer",
 }: AboutProps) => {
   return (
@@ -40,13 +43,13 @@ const About = ({
               ))}
             </div>
             <nav className="profile-links" aria-label="Portfolio links">
-              <a href={primaryLink}>{primaryText} ↗</a>
-              <a href={secondaryLink}>{secondaryText} ↗</a>
+              {primaryLink && <a href={primaryLink}>{primaryText} ↗</a>}
+              {secondaryLink && <a href={secondaryLink}>{secondaryText} ↗</a>}
             </nav>
           </div>
           
           <figure className="system-figure">
-            <WorkflowImage />
+            {workflowUrl ? <img src={workflowUrl} alt={role} /> : <WorkflowImage still={still}/>}
             <figcaption>{role}</figcaption>
           </figure>
         </div>

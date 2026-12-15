@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { PostStatus } from "@prisma/client";
+import { PostStatus, type Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "../db";
 import { deleteFromSupabase } from "../storage";
@@ -63,17 +63,19 @@ async function generateUniqueSlug(title: string, provided?: string, excludeId?: 
   }
 }
 
-function parsePagination(queryPage?: string | string[], queryPageSize?: string | string[]) {
-  const page = Math.max(parseInt(Array.isArray(queryPage) ? queryPage[0] : queryPage || "1", 10) || 1, 1);
-  const pageSize = Math.min(
-    Math.max(parseInt(Array.isArray(queryPageSize) ? queryPageSize[0] : queryPageSize || "10", 10) || 10, 1),
-    50,
-  );
+function firstString(value: unknown) {
+  const first = Array.isArray(value) ? value[0] : value;
+  return typeof first === "string" ? first : "";
+}
+
+function parsePagination(queryPage?: unknown, queryPageSize?: unknown) {
+  const page = Math.max(parseInt(firstString(queryPage), 10) || 1, 1);
+  const pageSize = Math.min(Math.max(parseInt(firstString(queryPageSize), 10) || 10, 1), 50);
   return { page, pageSize };
 }
 
-function parseStatus(value?: string | string[]) {
-  const raw = Array.isArray(value) ? value[0] : value;
+function parseStatus(value?: unknown) {
+  const raw = firstString(value);
   if (!raw) return undefined;
   const upper = raw.toUpperCase();
   if (upper === "PUBLISHED") return PostStatus.PUBLISHED;
@@ -83,10 +85,10 @@ function parseStatus(value?: string | string[]) {
 
 postsRouter.get("/", async (req, res) => {
   const { page, pageSize } = parsePagination(req.query.page, req.query.pageSize);
-  const q = (req.query.q as string) || "";
+  const q = firstString(req.query.q);
   const tags = tagsSchema.parse(req.query.tags || req.query.tag);
 
-  const where = {
+  const where: Prisma.PostWhereInput = {
     status: PostStatus.PUBLISHED,
     ...(q
       ? {
@@ -104,6 +106,7 @@ postsRouter.get("/", async (req, res) => {
     prisma.post.findMany({
       where,
       orderBy: [{ featured: "desc" }, { publishedAt: "desc" }, { createdAt: "desc" }],
+      ...(req.query.summary === "1" ? { select: { title:true,slug:true } } : {}),
       skip: (page - 1) * pageSize,
       take: pageSize,
     }),
@@ -129,11 +132,11 @@ postsRouter.get("/:slug", async (req, res) => {
 
 adminPostsRouter.get("/", async (req, res) => {
   const { page, pageSize } = parsePagination(req.query.page, req.query.pageSize);
-  const q = (req.query.q as string) || "";
+  const q = firstString(req.query.q);
   const tags = tagsSchema.parse(req.query.tags || req.query.tag);
   const status = parseStatus(req.query.status);
 
-  const where = {
+  const where: Prisma.PostWhereInput = {
     ...(status ? { status } : undefined),
     ...(q
       ? {

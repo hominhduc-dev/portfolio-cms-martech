@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 500" role="img" aria-label="Email, CRM and analytics connected by automation">
-<style>
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 500" role="img" aria-label="Email, CRM and analytics connected by automation">
+<style>svg:target *{animation:none!important}
 @media(prefers-reduced-motion:no-preference){
   .base, .core, .cap, .nodes { animation: assemble .68s cubic-bezier(.22,1,.36,1) backwards; }
   .core { animation-delay: .12s; }

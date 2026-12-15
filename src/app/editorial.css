@@ -103,3 +103,14 @@
   @keyframes ink { from { stroke-dashoffset:1000; } to { stroke-dashoffset:0; } }
   @keyframes open-star { from { rotate:-65deg; scale:.3; } to { rotate:0deg; scale:1; } }
 }
+
+.landing { --primary: var(--day); --ring: var(--day); }
+.dark .landing { --primary: var(--night); --ring: var(--night); }
+.landing [data-block] { scroll-margin-top: 76px; }
+.landing [data-block="hero"]:not(:first-child) .intro-grid { padding-top: 60px; }
+.landing .masthead nav { flex-wrap: wrap; gap: 8px 24px; }
+.landing .intro h1 { overflow-wrap: anywhere; }
+.landing .brand { overflow-wrap: anywhere; }
+.landing .profile-actions a:only-child { margin-left: 0; }
+.landing [data-block] p { overflow-wrap:anywhere; }
+.landing [data-block] .portrait figcaption { gap: 12px; flex-wrap: wrap; }

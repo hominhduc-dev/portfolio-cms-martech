@@ -1,0 +1,111 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import express from "express";
+import { once } from "node:events";
+import { landingSchema, normalizeLanding } from "../src/lib/landing.ts";
+
+test("legacy cards are editable, but an intentionally empty section stays empty", () => {
+  const legacy = normalizeLanding({ services: [], journey: [] });
+  assert.equal(legacy.services.length, 4);
+  assert.equal(legacy.journey.length, 4);
+  assert.equal(
+    normalizeLanding({ ...legacy, services: [] }).services.length,
+    0,
+  );
+  assert.equal(normalizeLanding({ ...legacy, journey: [] }).journey.length, 0);
+});
+
+test("validate section order, links and colors", () => {
+  const data = normalizeLanding({});
+  assert.ok(landingSchema.safeParse(data).success);
+  for (const href of [
+    "javascript:alert(1)",
+    "//example.org",
+    "data:text/html,hello",
+  ]) {
+    assert.equal(
+      landingSchema.safeParse({
+        ...data,
+        content: { ...data.content, experienceLink: href },
+      }).success,
+      false,
+    );
+  }
+  for (const patch of [
+    { order: ["hero", "hero", ...data.design.order.slice(2)] },
+    { hidden: data.design.order },
+    { light: "red" },
+    { speed: 0 },
+  ]) {
+    assert.equal(
+      landingSchema.safeParse({ ...data, design: { ...data.design, ...patch } })
+        .success,
+      false,
+    );
+  }
+});
+
+test("studio routes publish in a single transaction and reject a stale revision", async (t) => {
+  // Never connect to an application database in this test.
+  process.env.DATABASE_URL = "postgresql://localhost:1/unused";
+  const { prisma } = await import("../server/src/db.ts");
+  const { siteAdminRouter } = await import("../server/src/routes/site.ts");
+  let records = new Map();
+  const table = () => {
+    let rows: any[] = [];
+    return {
+      findMany: async () => rows,
+      create: async ({ data }: any) =>
+        rows.push({ ...data, id: rows.length + 1 }),
+      update: async ({ where, data }: any) =>
+        Object.assign(
+          rows.find((r) => r.id === where.id),
+          data,
+        ),
+      deleteMany: async ({ where }: any) => {
+        rows = rows.filter((r) => !where.id.in.includes(r.id));
+      },
+    };
+  };
+  const tx = {
+    siteContent: {
+      findUnique: async ({ where }: any) => records.get(where.key) ?? null,
+      upsert: async ({ create }: any) => records.set(create.key, create),
+    },
+    service: table(),
+    journeyItem: table(),
+  };
+  t.mock.method(prisma, "$transaction", async (fn: any) => fn(tx));
+  const app = express();
+  app.use(express.json(), siteAdminRouter);
+  const server = app.listen(0, "127.0.0.1");
+  t.after(() => server.close());
+  await once(server, "listening");
+  const address = server.address();
+  assert.ok(address && typeof address === "object");
+  const url = "http://127.0.0.1:" + address.port + "/studio";
+  const get = async () => (await fetch(url)).json();
+  const put = (payload: unknown) =>
+    fetch(url, {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  const first = await get();
+  const data = { ...normalizeLanding(first), revision: first.revision };
+  data.content.firstName = "Example";
+  data.design.order.reverse();
+  data.design.hidden.push("about");
+  assert.equal((await put({ ...data, services: null })).status, 400);
+  assert.equal((await put(data)).status, 200);
+  const after = await get();
+  assert.equal(after.content.firstName, "Example");
+  assert.deepEqual(after.design.order, data.design.order);
+  assert.equal(after.services.length, 4);
+  assert.equal((await put(data)).status, 409);
+  after.services = [];
+  after.journey[0].published = false;
+  assert.equal((await put(after)).status, 200);
+  assert.equal((await get()).services.length, 0);
+  assert.equal((await get()).journey[0].published, false);
+});

@@ -1,4 +1,5 @@
 "use client";
+import LandingEditor, {storageKey} from "./LandingEditor";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -42,46 +43,6 @@ interface PostsResponse {
   data: Post[];
   meta: { page: number; pageSize: number; total: number };
 }
-
-type SiteContent = {
-  heroTitle: string;
-  heroHighlight: string;
-  heroSubtitle: string;
-  heroPrimaryText: string;
-  heroPrimaryLink: string;
-  heroSecondaryText: string;
-  heroSecondaryLink: string;
-  aboutBadge: string;
-  aboutTitle: string;
-  aboutDescription: string[];
-  aboutImageUrl: string;
-  aboutJobTitle: string;
-  ctaTitle: string;
-  ctaSubtitle: string;
-  ctaPrimaryText: string;
-  ctaPrimaryLink: string;
-  ctaSecondaryText: string;
-  ctaSecondaryLink: string;
-};
-
-type ServiceItem = {
-  id: number;
-  title: string;
-  description: string;
-  icon?: string | null;
-  order?: number;
-  published?: boolean;
-};
-
-type JourneyItem = {
-  id: number;
-  title: string;
-  subtitle?: string | null;
-  description?: string | null;
-  category?: string | null;
-  order?: number;
-  published?: boolean;
-};
 
 type ProjectItem = {
   id: number;
@@ -170,11 +131,6 @@ const AdminDashboard = () => {
   const [pendingDeletePost, setPendingDeletePost] = useState<{ id: number; title: string } | null>(null);
   const [pendingDeleteMedia, setPendingDeleteMedia] = useState<MediaItem | null>(null);
   const [pendingDeleteProject, setPendingDeleteProject] = useState<ProjectItem | null>(null);
-  const [landingLoading, setLandingLoading] = useState(false);
-  const [siteContent, setSiteContent] = useState<SiteContent | null>(null);
-  const [servicesList, setServicesList] = useState<ServiceItem[]>([]);
-  const [journeyList, setJourneyList] = useState<JourneyItem[]>([]);
-  const [activeSection, setActiveSection] = useState<"hero" | "about" | "cta" | "services" | "journey" | null>(null);
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [projectsLoading, setProjectsLoading] = useState(false);
   const [projectsFetched, setProjectsFetched] = useState(false);
@@ -283,20 +239,6 @@ const AdminDashboard = () => {
     }
   }, [toast]);
 
-  const fetchLanding = useCallback(async () => {
-    setLandingLoading(true);
-    try {
-      const res = await apiFetch<{ content: SiteContent; services: ServiceItem[]; journey: JourneyItem[] }>("/admin/site");
-      setSiteContent(res.content);
-      setServicesList(res.services);
-      setJourneyList(res.journey);
-    } catch (err: unknown) {
-      toast({ title: "Failed to load landing content", description: getErrorMessage(err), variant: "destructive" });
-    } finally {
-      setLandingLoading(false);
-    }
-  }, [toast]);
-
   const fetchContacts = useCallback(async () => {
     setContactsLoading(true);
     try {
@@ -335,9 +277,6 @@ const AdminDashboard = () => {
   }, [token, fetchPosts, router]);
 
   useEffect(() => {
-    if (activeView === "landing" && !siteContent && !landingLoading) {
-      fetchLanding();
-    }
     if (activeView === "projects" && !projectsFetched && !projectsLoading) {
       fetchProjects();
     }
@@ -346,9 +285,6 @@ const AdminDashboard = () => {
     }
   }, [
     activeView,
-    siteContent,
-    landingLoading,
-    fetchLanding,
     projectsFetched,
     projectsLoading,
     fetchProjects,
@@ -478,81 +414,6 @@ const AdminDashboard = () => {
     }
   };
 
-  const saveSiteContent = async () => {
-    if (!siteContent) return;
-    try {
-      await apiFetch("/admin/site/content", {
-        method: "PUT",
-        body: JSON.stringify(siteContent),
-      });
-      toast({ title: "Landing content updated" });
-    } catch (err: unknown) {
-      toast({ title: "Save failed", description: getErrorMessage(err), variant: "destructive" });
-    }
-  };
-
-  const saveService = async (service: ServiceItem) => {
-    try {
-      if (service.id) {
-        const updated = await apiFetch<ServiceItem>(`/admin/site/services/${service.id}`, {
-          method: "PUT",
-          body: JSON.stringify(service),
-        });
-        setServicesList((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
-      } else {
-        const created = await apiFetch<ServiceItem>(`/admin/site/services`, {
-          method: "POST",
-          body: JSON.stringify(service),
-        });
-        setServicesList((prev) => [...prev, created]);
-      }
-      toast({ title: "Service saved" });
-    } catch (err: unknown) {
-      toast({ title: "Save failed", description: getErrorMessage(err), variant: "destructive" });
-    }
-  };
-
-  const deleteService = async (id: number) => {
-    try {
-      await apiFetch(`/admin/site/services/${id}`, { method: "DELETE" });
-      setServicesList((prev) => prev.filter((s) => s.id !== id));
-      toast({ title: "Service deleted" });
-    } catch (err: unknown) {
-      toast({ title: "Delete failed", description: getErrorMessage(err), variant: "destructive" });
-    }
-  };
-
-  const saveJourneyItem = async (item: JourneyItem) => {
-    try {
-      if (item.id) {
-        const updated = await apiFetch<JourneyItem>(`/admin/site/journey/${item.id}`, {
-          method: "PUT",
-          body: JSON.stringify(item),
-        });
-        setJourneyList((prev) => prev.map((j) => (j.id === updated.id ? updated : j)));
-      } else {
-        const created = await apiFetch<JourneyItem>(`/admin/site/journey`, {
-          method: "POST",
-          body: JSON.stringify(item),
-        });
-        setJourneyList((prev) => [...prev, created]);
-      }
-      toast({ title: "Journey saved" });
-    } catch (err: unknown) {
-      toast({ title: "Save failed", description: getErrorMessage(err), variant: "destructive" });
-    }
-  };
-
-  const deleteJourneyItem = async (id: number) => {
-    try {
-      await apiFetch(`/admin/site/journey/${id}`, { method: "DELETE" });
-      setJourneyList((prev) => prev.filter((j) => j.id !== id));
-      toast({ title: "Journey item deleted" });
-    } catch (err: unknown) {
-      toast({ title: "Delete failed", description: getErrorMessage(err), variant: "destructive" });
-    }
-  };
-
   const saveProject = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!projectForm.title.trim() || !projectForm.summary.trim()) {
@@ -634,6 +495,7 @@ const AdminDashboard = () => {
   }, [posts]);
 
   const handleLogout = () => {
+    sessionStorage.removeItem(storageKey);
     clearToken();
     router.push("/admin/login");
   };
@@ -783,7 +645,7 @@ const AdminDashboard = () => {
           </Card>
         </aside>
 
-        <div className="flex-1 grid gap-6">
+        <div className="flex-1 min-w-0 grid gap-6">
           {activeView === "create" && (
             <Card className="border-border bg-card admin-surface">
               <CardHeader>
@@ -1362,440 +1224,7 @@ const AdminDashboard = () => {
             </>
           )}
 
-          {activeView === "landing" && (
-            <Card className="border-border bg-card admin-surface">
-              <CardHeader>
-                <CardTitle className="font-display text-xl">Landing content</CardTitle>
-                <p className="text-sm text-muted-foreground">Edit hero, about, services, and journey.</p>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div className="flex justify-between items-center">
-                  <Button variant="outline" size="sm" onClick={fetchLanding} disabled={landingLoading}>
-                    {landingLoading ? "Refreshing..." : "Refresh"}
-                  </Button>
-                  <Button variant="default" size="sm" onClick={saveSiteContent} disabled={!siteContent || landingLoading}>
-                    Save content
-                  </Button>
-                </div>
-
-                <div className="space-y-4">
-                  <Card className="border border-border/70 bg-background/60">
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between">
-                        <h3 className="font-semibold text-lg text-foreground">Hero</h3>
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => setActiveSection(activeSection === "hero" ? null : "hero")}
-                        >
-                          {activeSection === "hero" ? "Close" : "Edit"}
-                        </Button>
-                      </div>
-                      {activeSection === "hero" && (
-                        <div className="mt-4 space-y-3">
-                          <Input
-                            placeholder="Title"
-                            value={siteContent?.heroTitle || ""}
-                            onChange={(e) => setSiteContent((prev) => (prev ? { ...prev, heroTitle: e.target.value } : prev))}
-                          />
-                          <Input
-                            placeholder="Highlight"
-                            value={siteContent?.heroHighlight || ""}
-                            onChange={(e) =>
-                              setSiteContent((prev) => (prev ? { ...prev, heroHighlight: e.target.value } : prev))
-                            }
-                          />
-                          <Textarea
-                            placeholder="Subtitle"
-                            value={siteContent?.heroSubtitle || ""}
-                            onChange={(e) =>
-                              setSiteContent((prev) => (prev ? { ...prev, heroSubtitle: e.target.value } : prev))
-                            }
-                          />
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                            <Input
-                              placeholder="Primary text"
-                              value={siteContent?.heroPrimaryText || ""}
-                              onChange={(e) =>
-                                setSiteContent((prev) => (prev ? { ...prev, heroPrimaryText: e.target.value } : prev))
-                              }
-                            />
-                            <Input
-                              placeholder="Primary link"
-                              value={siteContent?.heroPrimaryLink || ""}
-                              onChange={(e) =>
-                                setSiteContent((prev) => (prev ? { ...prev, heroPrimaryLink: e.target.value } : prev))
-                              }
-                            />
-                            <Input
-                              placeholder="Secondary text"
-                              value={siteContent?.heroSecondaryText || ""}
-                              onChange={(e) =>
-                                setSiteContent((prev) => (prev ? { ...prev, heroSecondaryText: e.target.value } : prev))
-                              }
-                            />
-                            <Input
-                              placeholder="Secondary link"
-                              value={siteContent?.heroSecondaryLink || ""}
-                              onChange={(e) =>
-                                setSiteContent((prev) => (prev ? { ...prev, heroSecondaryLink: e.target.value } : prev))
-                              }
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-
-                  <Card className="border border-border/70 bg-background/60">
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between">
-                        <h3 className="font-semibold text-lg text-foreground">About</h3>
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => setActiveSection(activeSection === "about" ? null : "about")}
-                        >
-                          {activeSection === "about" ? "Close" : "Edit"}
-                        </Button>
-                      </div>
-                      {activeSection === "about" && (
-                        <div className="mt-4 space-y-3">
-                          <Input
-                            placeholder="Badge"
-                            value={siteContent?.aboutBadge || ""}
-                            onChange={(e) => setSiteContent((prev) => (prev ? { ...prev, aboutBadge: e.target.value } : prev))}
-                          />
-                          <Input
-                            placeholder="Title"
-                            value={siteContent?.aboutTitle || ""}
-                            onChange={(e) => setSiteContent((prev) => (prev ? { ...prev, aboutTitle: e.target.value } : prev))}
-                          />
-                          <Textarea
-                            placeholder="Description paragraphs (one per line)"
-                            value={(siteContent?.aboutDescription || []).join("\n")}
-                            onChange={(e) =>
-                              setSiteContent((prev) =>
-                                prev ? { ...prev, aboutDescription: e.target.value.split("\n").filter(Boolean) } : prev,
-                              )
-                            }
-                          />
-                        <Input
-                          placeholder="Image URL"
-                          value={siteContent?.aboutImageUrl || ""}
-                          onChange={(e) =>
-                            setSiteContent((prev) => (prev ? { ...prev, aboutImageUrl: e.target.value } : prev))
-                          }
-                        />
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setSiteContent((prev) => (prev ? { ...prev, aboutImageUrl: "" } : prev))}
-                        >
-                          Remove image
-                        </Button>
-                          <Input
-                            type="file"
-                            accept="image/*"
-                            onChange={async (e) => {
-                              const file = e.target.files?.[0];
-                              if (!file) return;
-                              try {
-                                const formData = new FormData();
-                                formData.append("file", file);
-                                const res = await apiFetch<{ url: string }>("/admin/upload", {
-                                  method: "POST",
-                                  body: formData,
-                                });
-                                setSiteContent((prev) => (prev ? { ...prev, aboutImageUrl: res.url } : prev));
-                                toast({ title: "About image uploaded" });
-                                fetchMedia();
-                              } catch (err: unknown) {
-                                toast({ title: "Upload failed", description: getErrorMessage(err), variant: "destructive" });
-                              }
-                            }}
-                          />
-                          <Input
-                            placeholder="Job title"
-                            value={siteContent?.aboutJobTitle || ""}
-                            onChange={(e) =>
-                              setSiteContent((prev) => (prev ? { ...prev, aboutJobTitle: e.target.value } : prev))
-                            }
-                          />
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-
-                  <Card className="border border-border/70 bg-background/60">
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between">
-                        <h3 className="font-semibold text-lg text-foreground">CTA section</h3>
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => setActiveSection(activeSection === "cta" ? null : "cta")}
-                        >
-                          {activeSection === "cta" ? "Close" : "Edit"}
-                        </Button>
-                      </div>
-                      {activeSection === "cta" && (
-                        <div className="mt-4 space-y-3">
-                          <Input
-                            placeholder="CTA title"
-                            value={siteContent?.ctaTitle || ""}
-                            onChange={(e) => setSiteContent((prev) => (prev ? { ...prev, ctaTitle: e.target.value } : prev))}
-                          />
-                          <Textarea
-                            placeholder="CTA subtitle"
-                            value={siteContent?.ctaSubtitle || ""}
-                            onChange={(e) => setSiteContent((prev) => (prev ? { ...prev, ctaSubtitle: e.target.value } : prev))}
-                          />
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                            <Input
-                              placeholder="Primary text"
-                              value={siteContent?.ctaPrimaryText || ""}
-                              onChange={(e) =>
-                                setSiteContent((prev) => (prev ? { ...prev, ctaPrimaryText: e.target.value } : prev))
-                              }
-                            />
-                            <Input
-                              placeholder="Primary link"
-                              value={siteContent?.ctaPrimaryLink || ""}
-                              onChange={(e) =>
-                                setSiteContent((prev) => (prev ? { ...prev, ctaPrimaryLink: e.target.value } : prev))
-                              }
-                            />
-                            <Input
-                              placeholder="Secondary text"
-                              value={siteContent?.ctaSecondaryText || ""}
-                              onChange={(e) =>
-                                setSiteContent((prev) => (prev ? { ...prev, ctaSecondaryText: e.target.value } : prev))
-                              }
-                            />
-                            <Input
-                              placeholder="Secondary link"
-                              value={siteContent?.ctaSecondaryLink || ""}
-                              onChange={(e) =>
-                                setSiteContent((prev) => (prev ? { ...prev, ctaSecondaryLink: e.target.value } : prev))
-                              }
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-
-                  <Card className="border border-border/70 bg-background/60">
-                    <CardContent className="p-4 space-y-4">
-                      <div className="flex items-center justify-between">
-                        <h3 className="font-semibold text-lg text-foreground">Services</h3>
-                        <div className="flex items-center gap-2">
-                          <Button
-                            size="sm"
-                            onClick={() =>
-                              saveService({
-                                id: 0,
-                                title: "New service",
-                                description: "Description",
-                                icon: "mail",
-                                order: (servicesList?.length || 0) + 1,
-                                published: true,
-                              })
-                            }
-                          >
-                            Add service
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => setActiveSection(activeSection === "services" ? null : "services")}
-                          >
-                            {activeSection === "services" ? "Close" : "Edit"}
-                          </Button>
-                        </div>
-                      </div>
-                      {activeSection === "services" && (
-                        <div className="space-y-3">
-                          {servicesList.map((s) => (
-                            <div
-                              key={s.id}
-                              className="rounded-lg border border-border/60 p-3 grid md:grid-cols-2 gap-3 bg-background/60"
-                            >
-                              <div className="space-y-2">
-                                <Input
-                                  value={s.title}
-                                  onChange={(e) =>
-                                    setServicesList((prev) =>
-                                      prev.map((x) => (x.id === s.id ? { ...x, title: e.target.value } : x)),
-                                    )
-                                  }
-                                />
-                                <Textarea
-                                  value={s.description}
-                                  onChange={(e) =>
-                                    setServicesList((prev) =>
-                                      prev.map((x) => (x.id === s.id ? { ...x, description: e.target.value } : x)),
-                                    )
-                                  }
-                                />
-                              </div>
-                              <div className="space-y-2">
-                                <Input
-                                  placeholder="Icon (mail/database/workflow/code)"
-                                  value={s.icon || ""}
-                                  onChange={(e) =>
-                                    setServicesList((prev) =>
-                                      prev.map((x) => (x.id === s.id ? { ...x, icon: e.target.value } : x)),
-                                    )
-                                  }
-                                />
-                                <div className="flex items-center gap-2">
-                                  <Input
-                                    type="number"
-                                    placeholder="Order"
-                                    value={s.order ?? 0}
-                                    onChange={(e) =>
-                                      setServicesList((prev) =>
-                                        prev.map((x) => (x.id === s.id ? { ...x, order: Number(e.target.value) } : x)),
-                                      )
-                                    }
-                                  />
-                                  <div className="flex items-center gap-2">
-                                    <Switch
-                                      checked={s.published ?? true}
-                                      onCheckedChange={(checked) =>
-                                        setServicesList((prev) =>
-                                          prev.map((x) => (x.id === s.id ? { ...x, published: checked } : x)),
-                                        )
-                                      }
-                                    />
-                                    <span className="text-sm text-muted-foreground">Published</span>
-                                  </div>
-                                </div>
-                                <div className="flex gap-2">
-                                  <Button size="sm" onClick={() => saveService(s)}>
-                                    Save
-                                  </Button>
-                                  <Button size="sm" variant="destructive" onClick={() => deleteService(s.id)}>
-                                    Delete
-                                  </Button>
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-
-                  <Card className="border border-border/70 bg-background/60">
-                    <CardContent className="p-4 space-y-4">
-                      <div className="flex items-center justify-between">
-                        <h3 className="font-semibold text-lg text-foreground">Journey</h3>
-                        <div className="flex items-center gap-2">
-                          <Button
-                            size="sm"
-                            onClick={() =>
-                              saveJourneyItem({
-                                id: 0,
-                                title: "New milestone",
-                                description: "Description",
-                                category: "Step",
-                                order: (journeyList?.length || 0) + 1,
-                                published: true,
-                              })
-                            }
-                          >
-                            Add milestone
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            onClick={() => setActiveSection(activeSection === "journey" ? null : "journey")}
-                          >
-                            {activeSection === "journey" ? "Close" : "Edit"}
-                          </Button>
-                        </div>
-                      </div>
-                      {activeSection === "journey" && (
-                        <div className="space-y-3">
-                          {journeyList.map((j) => (
-                            <div
-                              key={j.id}
-                              className="rounded-lg border border-border/60 p-3 grid md:grid-cols-2 gap-3 bg-background/60"
-                            >
-                              <div className="space-y-2">
-                                <Input
-                                  placeholder="Category"
-                                  value={j.category || ""}
-                                  onChange={(e) =>
-                                    setJourneyList((prev) =>
-                                      prev.map((x) => (x.id === j.id ? { ...x, category: e.target.value } : x)),
-                                    )
-                                  }
-                                />
-                                <Input
-                                  placeholder="Title"
-                                  value={j.title}
-                                  onChange={(e) =>
-                                    setJourneyList((prev) => prev.map((x) => (x.id === j.id ? { ...x, title: e.target.value } : x)))
-                                  }
-                                />
-                                <Textarea
-                                  placeholder="Description"
-                                  value={j.description || ""}
-                                  onChange={(e) =>
-                                    setJourneyList((prev) =>
-                                      prev.map((x) => (x.id === j.id ? { ...x, description: e.target.value } : x)),
-                                    )
-                                  }
-                                />
-                              </div>
-                              <div className="space-y-2">
-                                <div className="flex items-center gap-2">
-                                  <Input
-                                    type="number"
-                                    placeholder="Order"
-                                    value={j.order ?? 0}
-                                    onChange={(e) =>
-                                      setJourneyList((prev) =>
-                                        prev.map((x) => (x.id === j.id ? { ...x, order: Number(e.target.value) } : x)),
-                                      )
-                                    }
-                                  />
-                                  <div className="flex items-center gap-2">
-                                    <Switch
-                                      checked={j.published ?? true}
-                                      onCheckedChange={(checked) =>
-                                        setJourneyList((prev) =>
-                                          prev.map((x) => (x.id === j.id ? { ...x, published: checked } : x)),
-                                        )
-                                      }
-                                    />
-                                    <span className="text-sm text-muted-foreground">Published</span>
-                                  </div>
-                                </div>
-                                <div className="flex gap-2">
-                                  <Button size="sm" onClick={() => saveJourneyItem(j)}>
-                                    Save
-                                  </Button>
-                                  <Button size="sm" variant="destructive" onClick={() => deleteJourneyItem(j.id)}>
-                                    Delete
-                                  </Button>
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
-                </div>
-              </CardContent>
-            </Card>
-          )}
+          {activeView === "landing" && <LandingEditor />}
 
           {activeView === "contacts" && (
             <Card className="border-border bg-card admin-surface">

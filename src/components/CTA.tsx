@@ -33,15 +33,15 @@ const CTA = ({
               {subtitle}
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Button asChild variant="hero" size="xl">
+              {primaryLink && <Button asChild variant="hero" size="xl">
                 <a href={primaryLink}>
                   {primaryText}
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </a>
-              </Button>
-              <Button asChild variant="heroOutline" size="xl">
+              </Button>}
+              {secondaryLink && <Button asChild variant="heroOutline" size="xl">
                 <a href={secondaryLink}>{secondaryText}</a>
-              </Button>
+              </Button>}
             </div>
           </div>
         </div>

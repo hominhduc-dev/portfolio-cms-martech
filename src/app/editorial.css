@@ -1,0 +1,105 @@
+/* A portrait-led cover and a consistent editorial scale for the portfolio. */
+.intro-grid {
+  display:grid;
+  grid-template-columns: 53% 39%;
+  justify-content:space-between;
+  align-items:center;
+  padding: clamp(140px,11vw,182px) 3% 82px 0;
+}
+.intro h1 {
+  font-size:clamp(76px,9.5vw,136px);
+  letter-spacing:-.066em;
+  line-height:1;
+  margin:16px 0 22px -.045em;
+}
+.intro h1 em,.portfolio h2 em {
+  font:italic 1.07em/.95 Georgia,serif;
+  color:hsl(var(--primary));
+  letter-spacing:-.065em;
+}
+.disciplines {
+  font-size:clamp(23px,2.4vw,35px);
+  line-height:1.12;
+  font-weight:600;
+  letter-spacing:-.055em;
+}
+.disciplines span { color:hsl(var(--primary)); margin:0 .1em; }
+.intro .hero-copy p { margin:22px 0 30px; max-width:465px; }
+.profile-actions,.profile-links {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:22px;
+  font-size:15px;
+  letter-spacing:-.025em;
+  font-weight:600;
+}
+.profile-actions .action { border-radius:100px; padding:17px 24px; }
+.profile-actions a + a,.profile-links a { border-bottom:1px solid currentColor; padding:4px 0; }
+.profile-actions a + a:hover,.profile-links a:hover { color:hsl(var(--primary)); }
+.profile-links { margin-top:24px; }
+.portrait { position:relative; isolation:isolate; }
+.portrait-frame {
+  overflow:hidden;
+  background:#3254ec;
+  border-radius: 50% 50% 4px 4px;
+  aspect-ratio:1;
+}
+.portrait-frame img { width:100%; height:100%; object-fit:cover; }
+.portrait::before {
+  content:"";
+  position:absolute;
+  inset:6% -5% 4% 52%;
+  background:radial-gradient(hsl(var(--primary)/.5) 1px,transparent 1.4px) 0 0/11px 11px;
+  z-index:-1;
+}
+.orbit { position:absolute; inset:0; width:100%; overflow:visible; color:hsl(var(--primary)); pointer-events:none; }
+.portrait figcaption,.system-figure figcaption,.service-card::after {
+  font:600 11px/1.5 Consolas,monospace;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  color:hsl(var(--muted-foreground));
+}
+.portrait figcaption { display:flex; justify-content:space-between; margin-top:14px; }
+.portrait figcaption span:first-child { color:hsl(var(--primary)); }
+.portfolio h2 { font-size:clamp(36px,4.2vw,62px); line-height:1.06; letter-spacing:-.06em; }
+.portfolio #about,.portfolio #journey,.portfolio #contact { background:none; }
+.system-figure { text-align:center; background:radial-gradient(ellipse,#dce7ff,transparent 68%); }
+.dark .system-figure { background:radial-gradient(ellipse,#a0c4ff,transparent 69%); }
+.service-card { position:relative; }
+.service-card::after { content:"/ " attr(data-number); position:absolute; top:32px; right:32px; }
+.portfolio #services,.portfolio #journey { border-block-start:1px solid hsl(var(--border)); }
+.portfolio .campaign { border-radius:6px; }
+.notes { counter-reset:note; }
+.notes a:not(:last-child)::before { counter-increment:note; content:counter(note,decimal-leading-zero); font:14px Consolas,monospace; color:hsl(var(--primary)); }
+.notes a span { margin-left:auto; }
+@media(min-width:960px) {
+  #contact .container { max-width:1152px; display:grid; grid-template-columns:36% 56%; justify-content:space-between; }
+  #contact .container > :first-child { text-align:left; padding-top:32px; }
+  #services .container { display:grid; grid-template-columns:30% 65%; justify-content:space-between; align-items:start; }
+  #services .container > :first-child { position:sticky; top:118px; }
+  #services .service-card { padding:26px; }
+}
+@media(max-width:900px) {
+  .intro-grid { padding:126px 2% 58px 0; grid-template-columns:55% 40%; }
+  .profile-actions { gap:14px; font-size:14px; }
+  .profile-actions .action { padding:14px 16px; }
+  .intro .hero-copy p { font-size:16px; }
+  .portrait figcaption { font-size:9px; }
+}
+@media(max-width:740px) {
+  .intro-grid { grid-template-columns:1fr; padding:114px 0 48px; gap:42px; }
+  .portrait { width:min(88%,390px); margin:auto; }
+  .intro h1 { font-size:min(20vw,102px); margin:10px 0 15px; }
+  .intro .hero-copy p { margin:16px 0 22px; }
+  .profile-actions { font-size:clamp(12px,3.6vw,15px); }
+  .profile-actions .action { padding:14px 12px; }
+  .profile-links { font-size:14px; }
+  .notes a { gap:12px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .orbit path:first-child { stroke-dasharray:1000; animation:ink 1.3s ease-out both; }
+  .orbit g:last-child { transform-origin:421px 63px; animation:open-star .85s ease-out both; }
+  @keyframes ink { from { stroke-dashoffset:1000; } to { stroke-dashoffset:0; } }
+  @keyframes open-star { from { rotate:-65deg; scale:.3; } to { rotate:0deg; scale:1; } }
+}

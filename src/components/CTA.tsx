@@ -20,8 +20,8 @@ const CTA = ({
 }: CTAProps) => {
   return (
     <section className="py-16 sm:py-24 px-4 sm:px-6">
-      <div className="container mx-auto max-w-4xl">
-        <div className="relative p-8 sm:p-12 md:p-16 rounded-3xl bg-gradient-card border border-border overflow-hidden">
+      <div className="container mx-auto max-w-6xl">
+        <div className="relative p-8 sm:p-12 md:p-16 rounded-3xl campaign border border-border overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/10" />
           <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
 

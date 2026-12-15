@@ -1,5 +1,7 @@
+"use client";
 import { Button } from "@/components/ui/button";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   Sheet,
@@ -13,123 +15,51 @@ import {
 import { Menu } from "lucide-react";
 
 const Header = () => {
-  const location = useLocation();
-  const isHomePage = location.pathname === "/";
-  const navigate = useNavigate();
-
-  const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const header = document.querySelector("header");
-    const offset = header ? header.getBoundingClientRect().height + 16 : 120;
-    const top = el.getBoundingClientRect().top + window.scrollY - offset;
-    window.scrollTo({ top, behavior: "smooth" });
-  };
-
-  const handleContactClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    if (isHomePage) {
-      scrollToSection("contact");
-    } else {
-      navigate("/", { replace: false });
-      setTimeout(() => scrollToSection("contact"), 150);
-    }
-  };
-
-  const handleHomeClick = (e: React.MouseEvent) => {
-    e.preventDefault();
-    if (isHomePage) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-    navigate("/", { replace: false });
-    setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 150);
-  };
-
-  const handleMobileNavigate = (target: "home" | "contact" | "blog" | "section", sectionId?: string) => {
-    const delay = 140;
-    if (target === "home") {
-      if (isHomePage) {
-        setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), delay);
-      } else {
-        navigate("/", { replace: false });
-        setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), delay);
-      }
-      return;
-    }
-
-    if (target === "contact") {
-      if (isHomePage) {
-        setTimeout(() => scrollToSection("contact"), delay);
-      } else {
-        navigate("/", { replace: false });
-        setTimeout(() => scrollToSection("contact"), delay);
-      }
-      return;
-    }
-
-    if (target === "section" && sectionId) {
-      if (isHomePage) {
-        setTimeout(() => scrollToSection(sectionId), delay);
-      } else {
-        navigate("/", { replace: false });
-        setTimeout(() => scrollToSection(sectionId), delay);
-      }
-    }
-  };
-
-  const handleSectionClick = (id: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    if (isHomePage) {
-      scrollToSection(id);
-    } else {
-      navigate("/", { replace: false });
-      setTimeout(() => scrollToSection(id), 150);
-    }
-  };
+  const pathname = usePathname();
+  const handleContactClick = () => { window.location.href = "/#contact"; };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-primary/10 via-background/95 to-primary/10 backdrop-blur-md border-b border-primary/30 shadow-elevated ring-1 ring-primary/15">
+    <header className="fixed top-0 left-0 right-0 z-50 masthead bg-background/95 backdrop-blur-md border-b">
       <div className="container mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
-        <Link to="/" className="font-display text-xl font-semibold text-gradient">
+        <Link href="/" className="brand">
           Nhan Ho
         </Link>
         
-        <nav className="hidden md:flex items-center gap-8">
-          <Link to="/" onClick={handleHomeClick} className="text-foreground hover:text-primary transition-colors text-sm">
+        <nav className="hidden lg:flex items-center gap-8">
+          <Link href="/" className="text-foreground hover:text-primary transition-colors text-sm">
             Home
           </Link>
-          <a href="/#about" onClick={handleSectionClick("about")} className="text-foreground hover:text-primary transition-colors text-sm">
+          <a href="/#about" className="text-foreground hover:text-primary transition-colors text-sm">
             About
           </a>
-          <a href="/#services" onClick={handleSectionClick("services")} className="text-foreground hover:text-primary transition-colors text-sm">
+          <a href="/#services" className="text-foreground hover:text-primary transition-colors text-sm">
             Services
           </a>
-          <a href="/#journey" onClick={handleSectionClick("journey")} className="text-foreground hover:text-primary transition-colors text-sm">
+          <a href="/#journey" className="text-foreground hover:text-primary transition-colors text-sm">
             Journey
           </a>
           <Link
-            to="/projects"
-            className={`transition-colors text-sm ${location.pathname === "/projects" ? "text-primary" : "text-foreground hover:text-primary"}`}
+            href="/projects"
+            className={`transition-colors text-sm ${pathname === "/projects" ? "text-primary" : "text-foreground hover:text-primary"}`}
           >
-            Projects
+            Work
           </Link>
           <Link 
-            to="/blog" 
-            className={`transition-colors text-sm ${location.pathname === "/blog" ? "text-primary" : "text-foreground hover:text-primary"}`}
+            href="/blog"
+            className={`transition-colors text-sm ${pathname === "/blog" ? "text-primary" : "text-foreground hover:text-primary"}`}
           >
-            Blog
+            Insights
           </Link>
         </nav>
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Button variant="heroOutline" size="sm" onClick={handleContactClick} className="hidden md:inline-flex">
-            Work With Me
+          <Button variant="default" size="sm" onClick={handleContactClick} className="hidden lg:inline-flex">
+            Let’s talk ↗
           </Button>
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="outline" size="icon" className="md:hidden">
+              <Button aria-label="Menu" variant="outline" size="icon" className="lg:hidden">
                 <Menu className="h-4 w-4" />
               </Button>
             </SheetTrigger>
@@ -141,8 +71,7 @@ const Header = () => {
               <div className="mt-6 space-y-4">
                 <SheetClose asChild>
                   <Link
-                    to="/"
-                    onClick={() => handleMobileNavigate("home")}
+                    href="/"
                     className="block text-base font-medium text-foreground"
                   >
                     Home
@@ -151,7 +80,6 @@ const Header = () => {
                 <SheetClose asChild>
                   <a
                     href="/#about"
-                    onClick={() => handleMobileNavigate("section", "about")}
                     className="block text-base font-medium text-foreground"
                   >
                     About
@@ -160,7 +88,6 @@ const Header = () => {
                 <SheetClose asChild>
                   <a
                     href="/#services"
-                    onClick={() => handleMobileNavigate("section", "services")}
                     className="block text-base font-medium text-foreground"
                   >
                     Services
@@ -169,20 +96,19 @@ const Header = () => {
                 <SheetClose asChild>
                   <a
                     href="/#journey"
-                    onClick={() => handleMobileNavigate("section", "journey")}
                     className="block text-base font-medium text-foreground"
                   >
                     Journey
                   </a>
                 </SheetClose>
                 <SheetClose asChild>
-                  <Link to="/projects" className="block text-base font-medium text-foreground">
-                    Projects
+                  <Link href="/projects" className="block text-base font-medium text-foreground">
+                    Work
                   </Link>
                 </SheetClose>
                 <SheetClose asChild>
-                  <Link to="/blog" className="block text-base font-medium text-foreground">
-                    Blog
+                  <Link href="/blog"className="block text-base font-medium text-foreground">
+                    Insights
                   </Link>
                 </SheetClose>
                 <SheetClose asChild>
@@ -190,9 +116,9 @@ const Header = () => {
                     variant="hero"
                     size="lg"
                     className="w-full"
-                    onClick={() => handleMobileNavigate("contact")}
+                    onClick={handleContactClick}
                   >
-                    Work With Me
+                    Let’s talk ↗
                   </Button>
                 </SheetClose>
               </div>
@@ -200,7 +126,7 @@ const Header = () => {
           </Sheet>
         </div>
       </div>
-      <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent" />
+      <div aria-hidden="true" className="scroll-progress" />
     </header>
   );
 };

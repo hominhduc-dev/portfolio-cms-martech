@@ -1,3 +1,4 @@
+"use client";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,9 +34,9 @@ const Contact = () => {
       <div className="container mx-auto max-w-4xl">
         <div className="text-center mb-12">
           <span className="inline-block text-primary text-sm font-medium tracking-wider uppercase mb-3">Contact</span>
-          <h2 className="font-display text-3xl md:text-4xl font-semibold text-foreground mb-3">Let's Work Together</h2>
+          <h2 className="font-display text-3xl md:text-4xl font-semibold text-foreground mb-3">Let’s <em>talk.</em></h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
-            Share a few details and I'll get back to you quickly. Or drop a direct note using this form.
+            Have a role in mind or a project you’d like to build? Tell me about your team and what you need.
           </p>
         </div>
 

@@ -2,9 +2,9 @@
 PORT= 4000
 CORS_ORIGIN= 
 JWT_SECRET= 
-VITE_API_URL=
+API_URL=http://localhost:4000/api
 SITE_URL=
-VITE_SITE_URL=
+
 
 # Database (PostgreSQL)
 # format: postgres://USER:PASSWORD@HOST:PORT/DB

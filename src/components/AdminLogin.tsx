@@ -1,5 +1,6 @@
+"use client";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,10 +9,9 @@ import { useToast } from "@/components/ui/use-toast";
 import { apiFetch } from "@/lib/api";
 import { setToken } from "@/lib/auth";
 import { getErrorMessage } from "@/lib/errors";
-import Seo from "@/components/Seo";
 
 const AdminLogin = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { toast } = useToast();
   const [username, setUsername] = useState("admin");
   const [password, setPassword] = useState("");
@@ -27,7 +27,7 @@ const AdminLogin = () => {
       });
       setToken(res.token);
       toast({ title: "Signed in successfully" });
-      navigate("/admin");
+      router.push("/admin");
     } catch (err: unknown) {
       toast({
         title: "Sign in failed",
@@ -40,16 +40,12 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-12">
-      <Seo
-        title="Admin Login | Nhan Ho"
-        description="Admin access to manage blog and site content."
-        canonicalPath="/admin/login"
-        noIndex
-      />
+    <div className="studio min-h-screen bg-background flex items-center justify-center px-4 py-12">
+      
       <Card className="w-full max-w-md border-border bg-card">
         <CardHeader>
-          <CardTitle className="font-display text-2xl">Admin Login</CardTitle>
+          <a href="/" className="brand mb-6">Nhan Ho</a>
+          <CardTitle className="font-display text-2xl">Sign in to your workspace</CardTitle>
         </CardHeader>
         <CardContent>
           <form className="space-y-4" onSubmit={handleSubmit}>

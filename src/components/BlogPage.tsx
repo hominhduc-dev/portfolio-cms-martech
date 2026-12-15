@@ -1,5 +1,6 @@
+"use client";
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -7,14 +8,12 @@ import { ArrowRight, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { apiFetch } from "@/lib/api";
-import Seo from "@/components/Seo";
 
 interface Post {
   id: number;
   title: string;
   slug: string;
   excerpt?: string | null;
-  body: string;
   tags: string[];
   heroImageUrl?: string | null;
   status: "DRAFT" | "PUBLISHED";
@@ -23,7 +22,7 @@ interface Post {
   createdAt: string;
 }
 
-interface PostsResponse {
+export interface PostsResponse {
   data: Post[];
   meta: {
     page: number;
@@ -34,17 +33,19 @@ interface PostsResponse {
 
 const formatDate = (value?: string | null) => {
   if (!value) return "";
-  return new Date(value).toLocaleDateString("vi-VN", {
-    year: "numeric",
+  return new Date(value).toLocaleDateString("en-US", {
+    timeZone: "UTC", year: "numeric",
     month: "short",
     day: "numeric",
   });
 };
 
-const Blog = () => {
+const Blog = ({ initial }: { initial: PostsResponse }) => {
   const [search, setSearch] = useState("");
 
   const { data, isLoading, isError } = useQuery<PostsResponse>({
+    initialData: search ? undefined : initial,
+    staleTime: 60000,
     queryKey: ["posts", search],
     queryFn: () => apiFetch<PostsResponse>(`/posts${search ? `?q=${encodeURIComponent(search)}` : ""}`),
   });
@@ -56,15 +57,12 @@ const Blog = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Seo
-        title="Blog | Nhan Ho"
-        description="Guides on marketing operations, CRM systems, automation, and growth engineering."
-        canonicalPath="/blog"
-      />
+      
       <Header />
       <main className="pt-28 sm:pt-32 pb-16 sm:pb-20">
         <div className="container mx-auto px-4 sm:px-6">
-          <div className="max-w-3xl mx-auto text-center mb-12">
+          <div className="page-title">
+            <span className="kicker">Field notes</span>
             <h1 className="font-display text-4xl md:text-5xl font-semibold text-foreground mb-4">
               Guides & <span className="text-primary">Insights</span>
             </h1>
@@ -73,11 +71,11 @@ const Blog = () => {
             </p>
           </div>
 
-          <div className="max-w-xl mx-auto mb-12">
+          <div className="max-w-xl mb-12">
             <div className="relative">
               <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search articles..."
+                aria-label="Search articles" placeholder="Search articles..."
                 className="pl-9 bg-secondary/40 border-border"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -87,13 +85,13 @@ const Blog = () => {
 
           {isLoading && <p className="text-muted-foreground text-center">Loading articles...</p>}
           {isError && <p className="text-destructive text-center">Unable to load articles.</p>}
-          {!isLoading && !posts.length && (
+          {!isLoading && !isError && !posts.length && (
             <p className="text-muted-foreground text-center">No articles yet.</p>
           )}
 
           {/* Featured Post */}
           {featuredPost && (
-            <article className="grid md:grid-cols-2 gap-6 mb-12">
+            <article className="feature grid md:grid-cols-2 gap-8 mb-12">
               <div className="aspect-[4/3] rounded-2xl bg-primary/10 flex items-center justify-center overflow-hidden">
                 {featuredPost.heroImageUrl ? (
                   <img
@@ -120,11 +118,11 @@ const Blog = () => {
                   )}
                 </div>
                 <h2 className="font-display text-2xl md:text-3xl font-semibold text-foreground mb-3 hover:text-primary transition-colors">
-                  <Link to={`/blog/${featuredPost.slug}`}>{featuredPost.title}</Link>
+                  <Link href={`/blog/${featuredPost.slug}`}>{featuredPost.title}</Link>
                 </h2>
                 {featuredPost.excerpt && <p className="text-muted-foreground mb-6">{featuredPost.excerpt}</p>}
                 <Link
-                  to={`/blog/${featuredPost.slug}`}
+                  href={`/blog/${featuredPost.slug}`}
                   className="inline-flex items-center gap-2 text-primary hover:gap-3 transition-all text-sm font-medium"
                 >
                   Read more
@@ -163,7 +161,7 @@ const Blog = () => {
                   )}
                 </div>
                 <h3 className="font-display text-lg font-semibold text-foreground mb-2 group-hover:text-primary transition-colors">
-                  <Link to={`/blog/${post.slug}`}>{post.title}</Link>
+                  <Link href={`/blog/${post.slug}`}>{post.title}</Link>
                 </h3>
                 {post.excerpt && <p className="text-muted-foreground text-sm line-clamp-3">{post.excerpt}</p>}
               </article>

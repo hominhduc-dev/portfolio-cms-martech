@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 500" role="img" aria-label="Email, CRM and analytics connected by automation">
+<style>
+@media(prefers-reduced-motion:no-preference){
+  .base, .core, .cap, .nodes { animation: assemble .68s cubic-bezier(.22,1,.36,1) backwards; }
+  .core { animation-delay: .12s; }
+  .cap { animation-delay: .24s; }
+  .nodes { animation-delay: .38s; }
+  @keyframes assemble { from { opacity: 0; translate: 0 -34px; } to { opacity: 1; translate: 0 0; } }
+.trace{stroke-dasharray:4 14;animation:run 3s linear infinite}@keyframes run{to{stroke-dashoffset:-72}}}</style><defs>
+<pattern id="d" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#b2c5ed"/></pattern>
+<linearGradient id="b" x2="1" y2="1"><stop stop-color="#92caff"/><stop offset=".55" stop-color="#3562ff"/><stop offset="1" stop-color="#1227d7"/></linearGradient>
+<linearGradient id="w" x2=".75" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#ccdfff"/></linearGradient>
+<filter id="s" x="-50%" y="-50%" width="200%" height="240%"><feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#1a46bd" flood-opacity=".21"/></filter>
+<path id="tile" d="M-136 -7 L-13 -74 Q0 -81 13 -74 L136 -7 Q149 0 136 7 L13 74 Q0 81 -13 74 L-136 7 Q-149 0 -136 -7"/>
+<g id="layer" filter="url(#s)"><use href="#tile" y="13" fill="#93b4ff" stroke="#6d95ff"/><use href="#tile" fill="url(#w)" stroke="white" stroke-width="2"/></g>
+<g id="chip" filter="url(#s)"><rect x="-34" y="-34" width="68" height="68" rx="17" fill="white" stroke="#dce6ff"/></g>
+</defs>
+<rect x="8" y="8" width="524" height="484" fill="url(#d)" opacity=".7"/>
+<g fill="none" stroke="#5282ff" stroke-width="2"><path d="M70 125V210L245 308M470 116V197L310 290M70 380V342L178 282M470 385V332L365 274" opacity=".25"/><path class="trace" d="M70 125V210L245 308M470 116V197L310 290M70 380V342L178 282M470 385V332L365 274"/></g>
+<g class="base" transform="translate(270 315)"><use href="#layer"/><use href="#tile" transform="scale(.8)" fill="none" stroke="#80a4ff"/></g>
+<g class="core" transform="translate(270 245)" filter="url(#s)"><use href="#tile" y="16" fill="#1635cc"/><use href="#tile" fill="url(#b)" stroke="#80ceff" stroke-width="2"/><use href="#tile" transform="scale(.83)" stroke="#b9ecff" fill="none"/></g>
+<g class="cap"><use href="#layer" x="270" y="174" />
+<g transform="translate(270 168) scale(1 .71) rotate(-30)" stroke="#2854ff" stroke-width="8" fill="white"><path d="M-53 -3H-10Q0 -3 0 -15V-26H46M0 -8V24H46" fill="none"/><circle cx="-53" cy="-3" r="12"/><circle cx="46" cy="-26" r="12"/><circle cx="46" cy="24" r="12"/></g>
+</g><g class="nodes" stroke="#254fff" stroke-width="3" fill="none" stroke-linejoin="round">
+<g transform="translate(70 125)"><use href="#chip"/><rect x="-17" y="-12" width="34" height="24" rx="4"/><path d="M-16 -10L0 2L16 -10"/></g>
+<g transform="translate(470 116)"><use href="#chip"/><ellipse cy="-11" rx="14" ry="6"/><path d="M-14 -11V11A14 6 0 0 0 14 11V-11M-14 0A14 6 0 0 0 14 0"/></g>
+<g transform="translate(70 380)"><use href="#chip"/><path d="M-18 0L-7 -11M-18 0L-7 11M18 0L7 -11M18 0L7 11M4 -16L-4 16"/></g>
+<g transform="translate(470 385)"><use href="#chip"/><path stroke-width="7" d="M-12 15V3M0 15V-6M12 15V-16"/></g></g>
+<g text-anchor="middle" font-family="Consolas" font-size="14" fill="#354f82"><text x="70" y="76">Email</text><text x="470" y="67">CRM</text><text x="70" y="439">API</text><text x="470" y="444">Analytics</text></g></svg>

@@ -1,4 +1,5 @@
 import { Mail, Database, Workflow, Code } from "lucide-react";
+import SectionFlow from "./SectionFlow";
 
 type ServiceItem = {
   id?: number;
@@ -51,16 +52,16 @@ const Services = ({ items }: ServicesProps) => {
   }));
 
   return (
-    <section id="services" className="py-16 sm:py-24 px-4 sm:px-6">
+    <SectionFlow id="services">
       <div className="container mx-auto max-w-6xl">
-        <div className="text-center mb-16">
-          <span className="inline-block text-primary text-sm font-medium tracking-wider uppercase mb-4">
+        <div className="service-heading mb-10">
+          <span className="kicker mb-4">
             Services
           </span>
           <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-semibold mb-4">
-            How I Can Help
+            How I can <em>help.</em>
           </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
+          <p className="text-muted-foreground max-w-2xl">
             From email infrastructure to full automation systems, I help you build the technical foundation your business needs.
           </p>
         </div>
@@ -69,7 +70,8 @@ const Services = ({ items }: ServicesProps) => {
           {services.map((service, index) => (
             <div
               key={service.title}
-              className="group p-8 rounded-2xl bg-gradient-card border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-glow"
+              data-number={String(index + 1).padStart(2, "0")}
+              className="service-card group p-8 rounded-2xl bg-gradient-card border border-border hover:border-primary/30 transition-shadow duration-300 hover:shadow-glow"
             >
               <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-colors">
                 {(() => {
@@ -87,7 +89,7 @@ const Services = ({ items }: ServicesProps) => {
           ))}
         </div>
       </div>
-    </section>
+    </SectionFlow>
   );
 };
 

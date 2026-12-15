@@ -1,3 +1,5 @@
+import SectionFlow from "./SectionFlow";
+
 type JourneyItem = {
   id?: number;
   category?: string | null;
@@ -36,7 +38,7 @@ const Journey = ({ items }: JourneyProps) => {
   const milestones = items && items.length ? items : defaultJourney;
 
   return (
-    <section id="journey" className="py-16 sm:py-24 px-4 sm:px-6 bg-gradient-subtle">
+    <SectionFlow id="journey">
       <div className="container mx-auto max-w-4xl">
         <div className="text-center mb-16">
           <span className="inline-block text-primary text-sm font-medium tracking-wider uppercase mb-4">
@@ -50,18 +52,18 @@ const Journey = ({ items }: JourneyProps) => {
           </p>
         </div>
 
-        <div className="relative">
-          <div className="absolute left-5 sm:left-8 top-0 bottom-0 w-px bg-border md:left-1/2 md:-translate-x-px" />
+        <div className="relative milestones">
+          <div aria-hidden="true" className="journey-track absolute left-5 sm:left-8 top-0 bottom-0 w-0.5 bg-border md:left-1/2 -translate-x-1/2" />
           
           <div className="space-y-12">
             {milestones.map((milestone, index) => (
-              <div key={milestone.title} className="relative pl-20 md:pl-0">
+              <div key={milestone.title} className="journey-step relative pl-20 md:pl-0">
                 <div className={`md:w-1/2 ${index % 2 === 0 ? 'md:pr-16' : 'md:ml-auto md:pl-16'}`}>
-                  <div className="absolute left-6 w-4 h-4 rounded-full bg-primary border-4 border-background md:left-1/2 md:-translate-x-1/2" />
+                  <div aria-hidden="true" className="journey-dot absolute left-5 sm:left-8 top-6 w-4 h-4 rounded-full bg-primary border-4 border-background md:left-1/2 -translate-x-1/2" />
                   
-                  <div className="p-6 rounded-xl bg-gradient-card border border-border">
+                  <div className="journey-card p-6 rounded-xl bg-gradient-card border border-border">
                     <span className="text-primary text-sm font-semibold tracking-wider uppercase">
-                      {milestone.year}
+                      {milestone.category}
                     </span>
                     <h3 className="font-display text-lg font-semibold mt-2 mb-2 text-foreground">
                       {milestone.title}
@@ -76,7 +78,7 @@ const Journey = ({ items }: JourneyProps) => {
           </div>
         </div>
       </div>
-    </section>
+    </SectionFlow>
   );
 };
 

@@ -1,18 +1,18 @@
 # Jenny Blog – Dev & Test Guide
 
-Landing page + blog with admin, built on Vite/React (TS) and an Express API (PostgreSQL via Prisma).
+Landing page + blog with admin, built on Next.js/React (TS) and an Express API (PostgreSQL via Prisma).
 
 ## Stack
-- Frontend: Vite, React 18, TypeScript, Tailwind CSS, shadcn/ui, React Router, TanStack Query, Tiptap.
+- Frontend: Next.js App Router, React 19, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query, Tiptap.
 - Backend: Node.js, Express, Prisma, PostgreSQL, Zod validation, JWT auth, Supabase Storage (uploads), Nodemailer (contact email).
 
 ## Requirements
-- Node.js 18+ and npm.
+- Node.js 22.14+ and npm.
 - PostgreSQL reachable at your `DATABASE_URL` (default dev: `postgresql://postgres:06062005@localhost:5432/jenny_blog`).
 
 ## Setup
 1) Install deps: `npm install`
-2) Copy env: `cp .env.example .env` and set values (DB, JWT_SECRET, Supabase, SMTP).
+2) Copy env: `cp example_env.txt .env` and set values (DB, JWT_SECRET, Supabase, SMTP).
 3) Prisma:
    - Generate client: `npm run prisma:generate`
    - Migrate: `npm run prisma:migrate -- --name init` (or your migration name)
@@ -21,12 +21,12 @@ Landing page + blog with admin, built on Vite/React (TS) and an Express API (Pos
 ## Running locally
 - Backend API (port 4000): `npm run dev:server`
   - Health check: `GET http://localhost:4000/api/health`
-- Frontend (port 8080): `npm run dev`
-  - API base defaults to `http://localhost:4000/api`; override via `VITE_API_URL` if needed.
+- Frontend (port 3000): `npm run dev`
+  - API base defaults to `http://localhost:4000/api`; override via `API_URL` if needed.
 - Run both: open two terminals (one for API, one for frontend).
 
 ## Admin & Blog
-- Admin UI: `http://localhost:8080/admin/login`
+- Admin UI: `http://localhost:3000/admin/login`
 - Default admin (from `.env.example`): `admin / 06062005`
 - Blog: `/blog`, detail `/blog/:slug` (public, published posts only).
 
@@ -44,7 +44,7 @@ Landing page + blog with admin, built on Vite/React (TS) and an Express API (Pos
 - `PORT` - API port (default 4000)
 - `CORS_ORIGIN` - allowed origins (comma-separated)
 - `SITE_URL` - public site URL (used for sitemap links)
-- `VITE_SITE_URL` - frontend base URL for canonical tags
+- `API_URL` - Express endpoint including `/api`. Next.js forwards browser requests to this URL.
 - Supabase uploads: `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_BUCKET`
 - SMTP (optional): `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, `EMAIL_TO`
 - Admin seed: `ADMIN_USERNAME`, `ADMIN_PASSWORD`
@@ -57,4 +57,5 @@ Landing page + blog with admin, built on Vite/React (TS) and an Express API (Pos
 ## Deployment notes (VPS)
 - Keep `.env` outside VCS; set `DATABASE_URL`, `JWT_SECRET`, Supabase, SMTP.
 - Run migrations on deploy: `npm run prisma:migrate -- --name deploy` (or `prisma migrate deploy` in CI).
-- Start API with a process manager (pm2/systemd); serve frontend as static build from `npm run build` via nginx/cdn.***
+- Start Express before building. Set `SITE_URL` to the public frontend origin for canonical URLs and sitemap links. Set `API_URL` to the reachable Express endpoint.
+- Run `npm run build` then `npm start` behind the reverse proxy on port 3000. The home page, post list, projects and sitemap revalidate after 60 seconds.

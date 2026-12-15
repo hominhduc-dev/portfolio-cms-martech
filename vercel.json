@@ -1,6 +1,0 @@
-{
-  "rewrites": [
-    { "source": "/sitemap.xml", "destination": "https://api.hohoangnhan.cv/sitemap.xml" },
-    { "source": "/(.*)", "destination": "/" }
-  ]
-}

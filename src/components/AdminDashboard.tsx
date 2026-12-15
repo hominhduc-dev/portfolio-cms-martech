@@ -1,5 +1,7 @@
+"use client";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,7 +19,6 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import RichTextEditor, { getHtmlFromJson } from "@/components/RichTextEditor";
 import { JSONContent } from "@tiptap/react";
 import { Textarea } from "@/components/ui/textarea";
-import Seo from "@/components/Seo";
 
 type PostStatus = "DRAFT" | "PUBLISHED";
 
@@ -142,7 +143,7 @@ const emptyProject: ProjectFormState = {
 };
 
 const AdminDashboard = () => {
-  const navigate = useNavigate();
+  const router = useRouter();
   const { toast } = useToast();
 
   const [posts, setPosts] = useState<Post[]>([]);
@@ -261,14 +262,14 @@ const AdminDashboard = () => {
       const message = getErrorMessage(err);
       if (message.toLowerCase().includes("unauthorized")) {
         clearToken();
-        navigate("/admin/login");
+        router.push("/admin/login");
       } else {
         toast({ title: "Failed to load posts", description: message, variant: "destructive" });
       }
     } finally {
       setLoading(false);
     }
-  }, [navigate, toast, search, statusFilter, tagFilter, meta.page, meta.pageSize]);
+  }, [router, toast, search, statusFilter, tagFilter, meta.page, meta.pageSize]);
 
   const fetchMedia = useCallback(async () => {
     setMediaLoading(true);
@@ -326,12 +327,12 @@ const AdminDashboard = () => {
 
   useEffect(() => {
     if (!token) {
-      navigate("/admin/login");
+      router.push("/admin/login");
       return;
     }
     fetchPosts();
     setEditorReady(true);
-  }, [token, fetchPosts, navigate]);
+  }, [token, fetchPosts, router]);
 
   useEffect(() => {
     if (activeView === "landing" && !siteContent && !landingLoading) {
@@ -634,7 +635,7 @@ const AdminDashboard = () => {
 
   const handleLogout = () => {
     clearToken();
-    navigate("/admin/login");
+    router.push("/admin/login");
   };
 
   const totalPages = Math.max(1, Math.ceil(meta.total / meta.pageSize));
@@ -712,21 +713,16 @@ const AdminDashboard = () => {
   return (
     <>
     <div className="min-h-screen bg-gradient-subtle text-foreground pb-16 admin-shell">
-      <Seo
-        title="Admin Panel | Nhan Ho"
-        description="Manage blog posts, projects, and landing content."
-        canonicalPath="/admin"
-        noIndex
-      />
+      
       <header className="sticky top-0 z-40 border-b border-border/50 bg-background/80 backdrop-blur">
         <div className="container mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <p className="font-display text-xl">Admin Panel</p>
+            <p className="brand">Content studio</p>
             <p className="text-sm text-muted-foreground">Manage blog & content</p>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             <ThemeToggle />
-            <Button variant="outline" size="sm" onClick={() => navigate("/")}>
+            <Button variant="outline" size="sm" onClick={() => router.push("/")}>
               Back to site
             </Button>
             <Button variant="destructive" size="sm" onClick={handleLogout}>
@@ -740,7 +736,7 @@ const AdminDashboard = () => {
         <aside className="w-full lg:w-64 shrink-0 lg:sticky lg:top-24">
           <Card className="border-border bg-card admin-surface">
             <CardHeader>
-              <CardTitle className="font-display text-lg">Menu</CardTitle>
+              <CardTitle className="font-display text-lg">Workspace</CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-2 gap-2 lg:flex lg:flex-col">
               <Button
@@ -1114,7 +1110,7 @@ const AdminDashboard = () => {
                         </div>
                         <div className="flex items-center gap-3">
                           <Button variant="secondary" size="sm" disabled={!post.slug} asChild>
-                            <Link to={post.slug ? `/blog/${post.slug}` : "#"} target="_blank" rel="noreferrer">
+                            <Link href={post.slug ? `/blog/${post.slug}` : "#"} target="_blank" rel="noreferrer">
                               View
                             </Link>
                           </Button>

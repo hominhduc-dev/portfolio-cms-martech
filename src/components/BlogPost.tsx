@@ -1,19 +1,16 @@
-import { Link, useParams, useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
-import { JSONContent } from "@tiptap/react";
-import { getHtmlFromJson } from "@/components/RichTextEditor";
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import type { TocItem } from "@/lib/render-post";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { apiFetch } from "@/lib/api";
-import Seo from "@/components/Seo";
-import { toAbsoluteUrl } from "@/lib/seo";
 
-interface Post {
+
+
+export interface Post {
   id: number;
   title: string;
   slug: string;
@@ -29,132 +26,18 @@ interface Post {
 const formatDate = (value?: string | null) => {
   if (!value) return "";
   return new Date(value).toLocaleDateString("en-US", {
-    year: "numeric",
+    timeZone: "UTC", year: "numeric",
     month: "short",
     day: "numeric",
   });
 };
 
-const nodeText = (node?: JSONContent): string => {
-  if (!node) return "";
-  if (typeof node.text === "string") return node.text;
-  if (Array.isArray(node.content)) return node.content.map((child) => nodeText(child)).join("");
-  return "";
-};
-
-const stripHeroImages = (node: JSONContent, heroImageUrl?: string | null): JSONContent | null => {
-  if (
-    node.type === "image" &&
-    heroImageUrl &&
-    (node as { attrs?: { src?: string } }).attrs?.src === heroImageUrl
-  ) {
-    return null;
-  }
-  if (Array.isArray(node.content)) {
-    const nextContent = node.content
-      .map((child) => stripHeroImages(child as JSONContent, heroImageUrl))
-      .filter(Boolean) as JSONContent[];
-    return { ...node, content: nextContent };
-  }
-  return node;
-};
-
-const stripMetaFromDoc = (doc: JSONContent, heroImageUrl?: string | null) => {
-  const content = Array.isArray(doc.content) ? [...doc.content] : [];
-  let skipped = 0;
-  const cleaned: JSONContent[] = [];
-
-  for (const node of content) {
-    const text = nodeText(node).trim();
-    if (text.length > 0 && skipped < 2) {
-      skipped += 1; // skip title + excerpt blocks in body rendering
-      continue;
-    }
-
-    const maybeCleaned = stripHeroImages(node, heroImageUrl);
-    if (maybeCleaned) cleaned.push(maybeCleaned);
-  }
-
-  return { ...doc, content: cleaned };
-};
-
-type TocItem = { id: string; text: string; level: 2 | 3 };
-
-const slugify = (value: string, used: Set<string>, index: number) => {
-  const base = value
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-");
-  const safeBase = base || `section-${index + 1}`;
-  let slug = safeBase;
-  let count = 1;
-  while (used.has(slug)) {
-    count += 1;
-    slug = `${safeBase}-${count}`;
-  }
-  used.add(slug);
-  return slug;
-};
-
-const buildTocFromHtml = (html: string) => {
-  if (typeof window === "undefined" || !html) {
-    return { html, toc: [] as TocItem[] };
-  }
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(html, "text/html");
-  const headings = Array.from(doc.querySelectorAll("h2, h3"));
-  const used = new Set<string>();
-  const toc: TocItem[] = [];
-
-  headings.forEach((heading, index) => {
-    const text = heading.textContent?.trim();
-    if (!text) return;
-    const level = heading.tagName === "H3" ? 3 : 2;
-    const id = slugify(text, used, index);
-    heading.setAttribute("id", id);
-    toc.push({ id, text, level });
-  });
-
-  return { html: doc.body.innerHTML, toc };
-};
-
-const BlogPost = () => {
-  const params = useParams<{ slug: string }>();
-  const navigate = useNavigate();
-  const slug = params.slug || "";
+const BlogPost = ({ data, toc, children }: { data: Omit<Post,"body">; toc: TocItem[]; children: React.ReactNode }) => {
+  const router = useRouter();
   const [activeTocId, setActiveTocId] = useState("");
   const tocDesktopRef = useRef<HTMLDivElement | null>(null);
   const tocMobileRef = useRef<HTMLDivElement | null>(null);
   const tocMobileDetailsRef = useRef<HTMLDetailsElement | null>(null);
-
-  const { data, isLoading, isError } = useQuery<Post>({
-    queryKey: ["post", slug],
-    queryFn: () => apiFetch<Post>(`/posts/${slug}`),
-    enabled: Boolean(slug),
-  });
-
-  const { bodyHtml, bodyFallback, toc } = useMemo(() => {
-    if (!data?.body) return { bodyHtml: "", bodyFallback: null, toc: [] as TocItem[] };
-    try {
-      const parsed = JSON.parse(data.body) as JSONContent;
-      const cleaned = stripMetaFromDoc(parsed, data.heroImageUrl);
-      const { html, toc } = buildTocFromHtml(getHtmlFromJson(cleaned));
-      return { bodyHtml: html, bodyFallback: null, toc };
-    } catch {
-      const bodyIsHtml = /<[^>]+>/.test(data.body || "");
-      if (bodyIsHtml) {
-        const { html, toc } = buildTocFromHtml(data.body);
-        return { bodyHtml: html, bodyFallback: null, toc };
-      }
-      return {
-        bodyHtml: "",
-        bodyFallback: <ReactMarkdown remarkPlugins={[remarkGfm]}>{data.body}</ReactMarkdown>,
-        toc: [],
-      };
-    }
-  }, [data?.body, data?.heroImageUrl]);
 
   useEffect(() => {
     if (!toc.length) return;
@@ -178,7 +61,7 @@ const BlogPost = () => {
 
     headings.forEach((heading) => observer.observe(heading));
     return () => observer.disconnect();
-  }, [toc, bodyHtml]);
+  }, [toc]);
 
   useEffect(() => {
     if (!activeTocId) return;
@@ -214,32 +97,7 @@ const BlogPost = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Seo
-        title={data?.title ? `${data.title} | Nhan Ho` : "Blog | Nhan Ho"}
-        description={data?.excerpt || "Read the latest insights on marketing operations and growth systems."}
-        canonicalPath={slug ? `/blog/${slug}` : "/blog"}
-        image={data?.heroImageUrl || undefined}
-        type="article"
-        publishedTime={data?.publishedAt || undefined}
-        jsonLd={
-          data
-            ? {
-                "@context": "https://schema.org",
-                "@type": "BlogPosting",
-                headline: data.title,
-                description: data.excerpt || undefined,
-                datePublished: data.publishedAt || undefined,
-                dateModified: data.updatedAt || data.publishedAt || undefined,
-                image: data.heroImageUrl ? [toAbsoluteUrl(data.heroImageUrl)] : undefined,
-                author: {
-                  "@type": "Person",
-                  name: "Nhan Ho",
-                },
-                mainEntityOfPage: toAbsoluteUrl(`/blog/${data.slug}`),
-              }
-            : undefined
-        }
-      />
+      
       <Header />
       <main className="pt-24 sm:pt-28 pb-16">
         <div className="container mx-auto px-4 sm:px-6">
@@ -247,7 +105,7 @@ const BlogPost = () => {
             <div className="grid gap-10 lg:grid-cols-[240px_minmax(0,1fr)]">
               {toc.length > 0 && (
                 <aside className="hidden lg:block">
-                  <div className="sticky top-28 max-h-[calc(100vh-30rem)] overflow-y-auto rounded-xl border border-border/60 bg-primary/20 dark:bg-primary/10 dark:border-primary/30 dark:ring-1 dark:ring-primary/30 p-5 shadow-card">
+                  <div className="sticky top-28 max-h-[70vh] overflow-y-auto rounded-xl border border-border/60 bg-card dark:bg-primary/10 dark:border-primary/30 dark:ring-1 dark:ring-primary/30 p-5 shadow-card">
                     <p className="text-sm font-semibold text-foreground">On this page</p>
                     <nav ref={tocDesktopRef} className="mt-3 space-y-2 text-sm pr-1">
                       {toc.map((item) => (
@@ -276,13 +134,11 @@ const BlogPost = () => {
               <div className="min-w-0">
                 <div className="mx-auto w-full max-w-3xl">
                   <div className="mb-6">
-                    <Button variant="outline" onClick={() => navigate(-1)} size="sm">
+                    <Button variant="outline" onClick={() => router.back()} size="sm">
                       {"< Back"}
                     </Button>
                   </div>
 
-                  {isLoading && <p className="text-muted-foreground">Loading article...</p>}
-                  {isError && <p className="text-destructive">Article not found.</p>}
 
                   {data && (
                     <>
@@ -306,7 +162,7 @@ const BlogPost = () => {
                       {toc.length > 0 && (
                         <details
                           ref={tocMobileDetailsRef}
-                          className="lg:hidden rounded-xl border border-border/60 bg-primary/20 dark:bg-primary/10 dark:border-primary/30 dark:ring-1 dark:ring-primary/30 p-4 shadow-card"
+                          className="lg:hidden rounded-xl border border-border/60 bg-card dark:bg-primary/10 dark:border-primary/30 dark:ring-1 dark:ring-primary/30 p-4 shadow-card"
                         >
                           <summary className="cursor-pointer text-sm font-semibold text-foreground">
                             On this page
@@ -334,13 +190,12 @@ const BlogPost = () => {
                         </details>
                       )}
 
-                      <div className="prose prose-lg max-w-none text-foreground">
-                        {bodyFallback}
-                        {bodyHtml && <div dangerouslySetInnerHTML={{ __html: bodyHtml }} />}
+                      <div className="prose prose-lg max-w-none text-foreground reading">
+                        {children}
                       </div>
 
                       <div className="mt-10 flex items-center justify-between text-sm text-muted-foreground">
-                        <Link to="/blog" className="text-primary hover:underline">
+                        <Link href="/blog" className="text-primary hover:underline">
                           {"< More articles"}
                         </Link>
                         <span>Nhan Ho Blog</span>

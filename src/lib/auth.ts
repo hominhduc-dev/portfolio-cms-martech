@@ -39,3 +39,11 @@ export async function logout() {
     // Already signed out or offline: the login page is still the right place.
   }
 }
+
+/** Changes the password; every other session is signed out, this one stays. */
+export async function changePassword(currentPassword: string, newPassword: string) {
+  await apiFetch("/auth/password", {
+    method: "POST",
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+}

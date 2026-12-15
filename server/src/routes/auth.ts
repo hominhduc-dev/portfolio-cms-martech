@@ -70,6 +70,76 @@ router.get("/me", requireAuth, (req: AuthRequest, res) => {
   res.json({ user: { id: req.user!.sub, username: req.user!.username } });
 });
 
+export const MIN_PASSWORD_LENGTH = 10;
+// bcrypt ignores everything after the first 72 bytes, so a longer password
+// would silently match any password that shares its first 72 bytes.
+export const MAX_PASSWORD_BYTES = 72;
+
+/** Returns why a new password is refused, or null when it is acceptable. */
+export function newPasswordProblem(next: string, current: string, username: string): string | null {
+  if (next.length < MIN_PASSWORD_LENGTH) return `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
+  if (Buffer.byteLength(next, "utf8") > MAX_PASSWORD_BYTES) return `Use at most ${MAX_PASSWORD_BYTES} bytes (about 72 Latin characters).`;
+  if (next.trim() !== next) return "Remove the spaces at the start or end.";
+  if (next === current) return "Choose a password different from the current one.";
+  if (next.toLowerCase().includes(username.toLowerCase())) return "Do not include the username.";
+  if (new Set(next).size < 4) return "Use a less repetitive password.";
+  return null;
+}
+
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1).max(200),
+  newPassword: z.string().max(200),
+});
+
+// Wrong current passwords per account: a stolen, still-open session cannot be
+// used to guess the password itself.
+const passwordLimiter = createAttemptLimiter({ max: 5, windowMs: WINDOW_MS });
+
+// Changing the password signs out every other session (all browsers and
+// devices) and keeps this one signed in with a fresh cookie.
+router.post("/password", requireAuth, async (req: AuthRequest, res) => {
+  const parsed = changePasswordSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: "Invalid payload" });
+  }
+  const { currentPassword, newPassword } = parsed.data;
+  const userId = Number(req.user!.sub);
+  const key = String(userId);
+
+  const retryAfter = passwordLimiter.retryAfter(key);
+  if (retryAfter > 0) {
+    res.setHeader("Retry-After", String(retryAfter));
+    return res.status(429).json({
+      error: `Too many wrong passwords. Try again in ${Math.ceil(retryAfter / 60)} minute(s).`,
+    });
+  }
+
+  const user = await prisma.adminUser.findUnique({ where: { id: userId } });
+  if (!user) {
+    clearSessionCookie(res);
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+
+  // Answered as 400, not 401: the session is fine, only this field is wrong.
+  if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
+    passwordLimiter.fail(key);
+    return res.status(400).json({ error: "The current password is incorrect.", field: "currentPassword" });
+  }
+  passwordLimiter.reset(key);
+
+  const problem = newPasswordProblem(newPassword, currentPassword, user.username);
+  if (problem) {
+    return res.status(400).json({ error: problem, field: "newPassword" });
+  }
+
+  const updated = await prisma.adminUser.update({
+    where: { id: user.id },
+    data: { passwordHash: await bcrypt.hash(newPassword, 12), tokenVersion: { increment: 1 } },
+  });
+  setSessionCookie(res, signToken(updated));
+  return res.json({ success: true });
+});
+
 // Signing out revokes every session of this account (all browsers and devices).
 // It always clears the cookie, even when the session has already expired.
 router.post("/logout", async (req, res) => {

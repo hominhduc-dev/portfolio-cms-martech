@@ -21,6 +21,7 @@ const { sniffImageType } = await import("../server/src/image-type.ts");
 const { createRequireAuth, parseCookies, signToken, SESSION_COOKIE } = await import("../server/src/auth.ts");
 const { publiclyVisiblePostWhere } = await import("../server/src/routes/posts.ts");
 const { default: uploadRouter } = await import("../server/src/routes/upload.ts");
+const { newPasswordProblem } = await import("../server/src/routes/auth.ts");
 
 async function serve(app: express.Express) {
   const server = app.listen(0);
@@ -162,4 +163,17 @@ test("public posts are those published with a publish date not in the future", (
     status: "PUBLISHED",
     OR: [{ publishedAt: null }, { publishedAt: { lte: now } }],
   });
+});
+
+test("new passwords must be long, distinct and fit bcrypt's 72-byte limit", () => {
+  const ok = (next: string) => newPasswordProblem(next, "old-password-1", "admin");
+  assert.equal(ok("correct horse battery"), null);
+  assert.match(ok("short1") ?? "", /at least 10/);
+  assert.match(ok("old-password-1") ?? "", /different/);
+  assert.match(ok("my-admin-password") ?? "", /username/);
+  assert.match(ok(" padded-password") ?? "", /spaces/);
+  assert.match(ok("aaaaaaaaaaaa") ?? "", /repetitive/);
+  // 30 Vietnamese characters of 3 bytes each pass the length rule but not the byte limit.
+  assert.match(ok("ệ".repeat(15) + "ố".repeat(15)) ?? "", /72 bytes/);
+  assert.equal(ok("ệ".repeat(12) + "abcd"), null);
 });

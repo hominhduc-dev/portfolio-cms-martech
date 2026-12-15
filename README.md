@@ -26,7 +26,7 @@ Landing page + blog with admin, built on Next.js/React (TS) and an Express API (
 - Run both: open two terminals (one for API, one for frontend).
 
 ## Admin & Blog
-- Admin UI: `http://localhost:3000/admin/login`, then `/admin/posts`, `/admin/posts/new`, `/admin/posts/:id`, `/admin/tags`, `/admin/projects`, `/admin/landing`, `/admin/media`, `/admin/contacts`.
+- Admin UI: `http://localhost:3000/admin/login`, then `/admin/posts`, `/admin/posts/new`, `/admin/posts/:id`, `/admin/tags`, `/admin/projects`, `/admin/landing`, `/admin/media`, `/admin/contacts`, `/admin/account`.
 - The post editor autosaves unsaved edits to the server (restored on the next visit, from any device), keeps the last 50 saved versions (History), and has its own SEO fields (meta title, meta description, OG image, canonical URL). Changing the slug of a post that was public keeps the old URL working with a 308 redirect.
 - Default admin (from `.env.example`): `admin / 06062005`
 - Blog: `/blog`, detail `/blog/:slug` (public, published posts only).
@@ -34,7 +34,7 @@ Landing page + blog with admin, built on Next.js/React (TS) and an Express API (
 ### Key API routes
 - Auth: `POST /api/auth/login` → JWT
 - Public blog: `GET /api/posts`, `GET /api/posts/:slug`
-- Admin session: `POST /api/auth/login` sets the httpOnly `admin_session` cookie; `GET /api/auth/me`; `POST /api/auth/logout` (signs out every session of the account)
+- Admin session: `POST /api/auth/login` sets the httpOnly `admin_session` cookie; `GET /api/auth/me`; `POST /api/auth/logout` (signs out every session of the account); `POST /api/auth/password` (`{ currentPassword, newPassword }`; at least 10 characters, at most 72 bytes; signs out every other session). In the studio: **Account** page. A forgotten password is reset with `npm run prisma:seed` and a new `ADMIN_PASSWORD`
 - Admin blog (session cookie): `GET/POST/PUT/DELETE /api/admin/posts`, `GET /api/admin/posts/:id`. Cookie-authenticated writes must send `X-Requested-With`.
 - Public posts include only `PUBLISHED` posts whose `publishedAt` has been reached, so a future `publishedAt` schedules a post.
 - Admin posts, more: `POST /api/admin/posts/bulk` (`publish`, `unpublish`, `delete`, `addTags`, `removeTags`), `GET/PUT/DELETE /api/admin/posts/autosave/:id|new`, `GET /api/admin/posts/:id/revisions[/:revisionId]`. `PUT` with `baseUpdatedAt` answers 409 when the post changed since.

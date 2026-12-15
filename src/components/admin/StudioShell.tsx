@@ -6,6 +6,7 @@ import {
   ExternalLink,
   FileText,
   Image as ImageIcon,
+  KeyRound,
   LayoutTemplate,
   LogOut,
   Mail,
@@ -46,6 +47,7 @@ const NAV = [
   { href: "/admin/landing", label: "Landing studio", icon: LayoutTemplate },
   { href: "/admin/media", label: "Media library", icon: ImageIcon },
   { href: "/admin/contacts", label: "Contacts", icon: Mail },
+  { href: "/admin/account", label: "Account", icon: KeyRound },
 ] as const;
 
 /** Providers every admin page needs: session check, unsaved-changes guard, media picker. */

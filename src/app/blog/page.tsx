@@ -1,6 +1,6 @@
 import Blog, { type PostsResponse } from "@/components/BlogPage";
 import { content } from "@/lib/content";
-import { estimatePostReadingMinutes } from "@/lib/render-post";
+import { estimatePostReadingMinutes } from "@/lib/reading-time";
 import { metadataFor } from "@/lib/seo";
 
 export const metadata = metadataFor(
@@ -16,7 +16,7 @@ export default async function BlogPage() {
       initial={{
         ...posts,
         data: posts.data.map(
-          ({ id, title, slug, excerpt, body, tags, heroImageUrl, status, featured, publishedAt, createdAt }) => ({
+          ({ id, title, slug, excerpt, body, readingMinutes, tags, heroImageUrl, status, featured, publishedAt, createdAt }) => ({
             id,
             title,
             slug,
@@ -27,7 +27,8 @@ export default async function BlogPage() {
             featured,
             publishedAt,
             createdAt,
-            readingMinutes: estimatePostReadingMinutes(body || ""),
+            // The API sends readingMinutes; an older API sends the body instead.
+            readingMinutes: readingMinutes ?? estimatePostReadingMinutes(body || ""),
           }),
         ),
       }}

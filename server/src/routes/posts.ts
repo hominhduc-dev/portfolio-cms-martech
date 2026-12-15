@@ -2,6 +2,7 @@ import { Router } from "express";
 import { PostStatus, type Post, type Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "../db";
+import { estimatePostReadingMinutes } from "../../../src/lib/reading-time.ts";
 import { deleteFromSupabase } from "../storage";
 
 const postsRouter = Router();
@@ -214,18 +215,29 @@ postsRouter.get("/", async (req, res) => {
     ...(tags.length ? { tags: { hasSome: tags } } : undefined),
   };
 
+  const orderBy: Prisma.PostOrderByWithRelationInput[] = [
+    { featured: "desc" },
+    { publishedAt: "desc" },
+    { createdAt: "desc" },
+  ];
+  const range = { skip: (page - 1) * pageSize, take: pageSize };
+
+  if (req.query.summary === "1") {
+    const [posts, total] = await Promise.all([
+      prisma.post.findMany({ where, orderBy, ...range, select: { title: true, slug: true } }),
+      prisma.post.count({ where }),
+    ]);
+    return res.json({ data: posts, meta: { page, pageSize, total } });
+  }
+
   const [posts, total] = await Promise.all([
-    prisma.post.findMany({
-      where,
-      orderBy: [{ featured: "desc" }, { publishedAt: "desc" }, { createdAt: "desc" }],
-      ...(req.query.summary === "1" ? { select: { title: true, slug: true } } : {}),
-      skip: (page - 1) * pageSize,
-      take: pageSize,
-    }),
+    prisma.post.findMany({ where, orderBy, ...range }),
     prisma.post.count({ where }),
   ]);
-
-  res.json({ data: posts, meta: { page, pageSize, total } });
+  // Lists show cards, not articles: send the reading time instead of the body,
+  // which keeps the response small (Next caches fetch responses only up to 2 MB).
+  const cards = posts.map(({ body, ...post }) => ({ ...post, readingMinutes: estimatePostReadingMinutes(body) }));
+  res.json({ data: cards, meta: { page, pageSize, total } });
 });
 
 postsRouter.get("/:slug", async (req, res) => {

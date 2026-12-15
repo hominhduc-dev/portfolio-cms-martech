@@ -15,6 +15,7 @@ import TextAlign from "@tiptap/extension-text-align";
 import TextStyle from "@tiptap/extension-text-style";
 import Color from "@tiptap/extension-color";
 import Highlight from "@tiptap/extension-highlight";
+import { estimatePostReadingMinutes, readingMinutesForText } from "./reading-time";
 
 const PostImage = Image.extend({
   addAttributes() {
@@ -108,24 +109,9 @@ const slugify = (value: string, used: Set<string>, index: number) => {
   return slug;
 };
 
-const calcReadingMinutes = (text: string) => {
-  const words = text.trim().split(/\s+/).filter(Boolean).length;
-  return words > 0 ? Math.max(1, Math.ceil(words / 200)) : 0;
-};
+const calcReadingMinutes = readingMinutesForText;
 
-export function estimatePostReadingMinutes(body: string) {
-  if (!body) return 0;
-  try {
-    const parsed = JSON.parse(body) as JSONContent;
-    if (parsed?.type === "doc") {
-      return calcReadingMinutes(nodeText(parsed));
-    }
-  } catch {
-    // Fall back to plain text / HTML stripping
-  }
-  const plain = body.replace(/<[^>]+>/g, " ");
-  return calcReadingMinutes(plain);
-}
+export { estimatePostReadingMinutes };
 
 export function renderPost(body: string, hero?: string, title?: string | null, excerpt?: string | null) {
   let html = body;

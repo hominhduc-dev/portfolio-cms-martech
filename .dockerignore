@@ -16,6 +16,7 @@ src/*
 !src/lib
 src/lib/*
 !src/lib/landing.ts
+!src/lib/reading-time.ts
 public
 *.md
 bun.lockb

@@ -112,3 +112,17 @@ test("editor form round-trips a post and builds the save payload", () => {
   const local = utils.toLocalInputValue("2027-01-01T08:00:00.000Z");
   assert.equal(utils.fromLocalInputValue(local), "2027-01-01T08:00:00.000Z");
 });
+
+test("reading time counts the words of Tiptap, HTML and Markdown bodies", async () => {
+  const { estimatePostReadingMinutes } = await import("../src/lib/reading-time.ts");
+  const words = (n: number) => Array.from({ length: n }, (_, i) => "word" + i).join(" ");
+  const doc = (text: string) =>
+    JSON.stringify({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text }] }] });
+  assert.equal(estimatePostReadingMinutes(""), 0);
+  assert.equal(estimatePostReadingMinutes(null), 0);
+  assert.equal(estimatePostReadingMinutes(doc(words(10))), 1);
+  assert.equal(estimatePostReadingMinutes(doc(words(401))), 3);
+  // Markup and JSON keys are not counted as words.
+  assert.equal(estimatePostReadingMinutes("<p>" + words(200) + "</p><img src=x>"), 1);
+  assert.equal(estimatePostReadingMinutes("# Title\n\n" + words(250)), 2);
+});

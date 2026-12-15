@@ -19,6 +19,7 @@ ENV NODE_ENV=production
 
 COPY --chown=node:node server ./server
 COPY --chown=node:node src/lib/landing.ts ./src/lib/landing.ts
+COPY --chown=node:node src/lib/reading-time.ts ./src/lib/reading-time.ts
 
 EXPOSE 4000
 

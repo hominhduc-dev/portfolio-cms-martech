@@ -3,12 +3,12 @@ import remarkGfm from "remark-gfm";
 import BlogPost, { type Post, type RelatedPost } from "@/components/BlogPost";
 import JsonLd from "@/components/JsonLd";
 import { metadataFor, toAbsoluteUrl } from "@/lib/seo";
-import { content, postBySlug } from "@/lib/content";
+import { content, postBySlug, publishedSlugs } from "@/lib/content";
 import { estimatePostReadingMinutes, renderPost } from "@/lib/render-post";
 
 type Props = { params: Promise<{ slug: string }> };
 type PostsListResponse = {
-  data: (Omit<Post, "body"> & { body?: string; createdAt?: string })[];
+  data: (Omit<Post, "body"> & { body?: string; readingMinutes?: number; createdAt?: string })[];
 };
 
 type PostWithSeo = Post & {
@@ -17,6 +17,14 @@ type PostWithSeo = Post & {
   ogImageUrl?: string | null;
   canonicalUrl?: string | null;
 };
+
+// Without generateStaticParams this dynamic route renders on every request.
+// With it, published posts are prerendered at build, and any other slug is
+// rendered on its first visit and then served from the cache (ISR); the fetch
+// revalidate times and the admin's on-demand revalidation keep them fresh.
+export async function generateStaticParams() {
+  return (await publishedSlugs()).map((slug) => ({ slug }));
+}
 
 const post = async (params: Props["params"]) => postBySlug<PostWithSeo>((await params).slug);
 
@@ -56,7 +64,7 @@ export default async function Article({ params }: Props) {
       tags: item.tags,
       heroImageUrl: item.heroImageUrl,
       publishedAt: item.publishedAt,
-      readingMinutes: item.body ? estimatePostReadingMinutes(item.body) : undefined,
+      readingMinutes: item.readingMinutes ?? (item.body ? estimatePostReadingMinutes(item.body) : undefined),
       score: item.tags.reduce((acc, tag) => acc + (currentTags.has(tag.toLowerCase()) ? 1 : 0), 0),
     }))
     .sort((a, b) => b.score - a.score)

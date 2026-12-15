@@ -26,3 +26,24 @@ export const postBySlug = cache(async <T,>(slug: string): Promise<T> => {
   if (!res.ok) throw new Error("Content API returned " + res.status);
   return res.json();
 });
+
+/**
+ * Slugs of every published post, for prerendering. Answers [] when the API is
+ * unreachable, so a build never fails on it: the pages then render on their
+ * first visit and are cached from there.
+ */
+export async function publishedSlugs(): Promise<string[]> {
+  const slugs: string[] = [];
+  try {
+    for (let page = 1; page <= 40; page++) {
+      const res = await fetch(base + "/posts?summary=1&pageSize=50&page=" + page, { next: { revalidate: 60 } });
+      if (!res.ok) break;
+      const { data, meta } = (await res.json()) as { data: { slug: string }[]; meta: { total: number } };
+      slugs.push(...data.map((post) => post.slug));
+      if (!data.length || page * 50 >= meta.total) break;
+    }
+  } catch {
+    // Offline build: no prerendered posts.
+  }
+  return slugs;
+}

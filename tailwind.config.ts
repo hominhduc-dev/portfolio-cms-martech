@@ -14,8 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ['Inter', 'Arial', 'sans-serif'],
-        body: ['Inter', 'sans-serif'],
+        display: ['var(--font-inter)', 'Arial', 'sans-serif'],
+        body: ['var(--font-inter)', 'Arial', 'sans-serif'],
       },
       colors: {
         border: "hsl(var(--border))",

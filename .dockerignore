@@ -12,7 +12,10 @@ server/dist
 .env.*
 !.env.backend.example
 
-src
+src/*
+!src/lib
+src/lib/*
+!src/lib/landing.ts
 public
 *.md
 bun.lockb

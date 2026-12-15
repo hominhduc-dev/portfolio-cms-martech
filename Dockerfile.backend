@@ -18,6 +18,7 @@ RUN npm ci --include=dev --no-audit --no-fund \
 ENV NODE_ENV=production
 
 COPY --chown=node:node server ./server
+COPY --chown=node:node src/lib/landing.ts ./src/lib/landing.ts
 
 EXPOSE 4000
 

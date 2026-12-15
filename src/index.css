@@ -213,45 +213,67 @@
   }
 
   .prose h2 {
-    margin-top: 2.25rem;
-    margin-bottom: 1rem;
-    font-size: clamp(1.75rem, 2.2vw, 2.25rem);
-    color: #111;
+    margin-top: 2.5rem;
+    margin-bottom: 0.9rem;
+    font-size: clamp(1.375rem, 2vw, 1.85rem);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    color: hsl(var(--foreground));
     scroll-margin-top: 110px;
   }
 
   .prose h3 {
-    margin-top: 1.75rem;
-    margin-bottom: 0.75rem;
-    font-size: clamp(1.35rem, 1.7vw, 1.75rem);
-    color: #111;
+    margin-top: 1.9rem;
+    margin-bottom: 0.65rem;
+    font-size: clamp(1.15rem, 1.5vw, 1.4rem);
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    font-weight: 600;
+    color: hsl(var(--foreground));
     scroll-margin-top: 110px;
   }
 
   .prose h4 {
     margin-top: 1.5rem;
     margin-bottom: 0.5rem;
-    font-size: clamp(1.15rem, 1.4vw, 1.5rem);
-    color: #111;
+    font-size: clamp(1.05rem, 1.3vw, 1.2rem);
+    font-weight: 600;
+    color: hsl(var(--foreground));
     scroll-margin-top: 110px;
+  }
+
+  .prose a {
+    color: hsl(var(--primary));
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 500;
+  }
+
+  .prose a:hover {
+    opacity: 0.85;
   }
 
   .prose blockquote {
     border-left: 4px solid hsl(var(--primary));
-    background: hsl(var(--primary) / 0.05);
-    padding: 1.25rem 1.5rem;
+    background: hsl(var(--primary) / 0.06);
+    padding: 1rem 1.25rem;
+    border-radius: 0 0.75rem 0.75rem 0;
     margin: 1.5rem 0;
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     line-height: 1.7;
   }
 
   .prose code {
     font-family: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    background: #f4f4f4;
-    color: #222;
-    padding: 2px 6px;
+    background: hsl(var(--primary) / 0.08);
+    border: 1px solid hsl(var(--border));
+    color: hsl(var(--foreground));
+    padding: 0.12em 0.42em;
     border-radius: 6px;
-    font-size: 0.95em;
+    font-size: 0.875em;
+    overflow-wrap: break-word;
+    word-break: normal;
   }
 
   .prose pre {
@@ -259,17 +281,88 @@
     background: #0f172a;
     color: #e2e8f0;
     padding: 14px 16px;
-    border-radius: 8px;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
     overflow-x: auto;
-    margin: 1.25rem 0;
-    font-size: 0.95rem;
-    line-height: 1.6;
+    margin: 1.5rem 0;
+    font-size: 0.9rem;
+    line-height: 1.65;
   }
+
+  .prose pre.code-block-pre {
+    padding-top: 0;
+  }
+
+  .code-pre-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+
+  .code-pre-lang {
+    color: #94a3b8;
+    font-weight: 600;
+    user-select: none;
+  }
+
+  .code-copy-btn {
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+    border-radius: 6px;
+    padding: 2px 10px;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+
+  .code-copy-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .code-copy-btn[data-copied="true"] {
+    border-color: #34d399;
+    color: #6ee7b7;
+  }
+
+  .hljs-comment,
+  .hljs-quote { color: #94a3b8; font-style: italic; }
+  .hljs-keyword,
+  .hljs-selector-tag,
+  .hljs-subst { color: #c084fc; }
+  .hljs-number,
+  .hljs-literal,
+  .hljs-variable,
+  .hljs-template-variable,
+  .hljs-tag .hljs-attr { color: #f59e0b; }
+  .hljs-string,
+  .hljs-doctag { color: #34d399; }
+  .hljs-title,
+  .hljs-section,
+  .hljs-selector-id { color: #60a5fa; font-weight: 600; }
+  .hljs-type,
+  .hljs-class .hljs-title,
+  .hljs-built_in { color: #38bdf8; }
+  .hljs-attr,
+  .hljs-attribute,
+  .hljs-property { color: #93c5fd; }
+  .hljs-addition { color: #4ade80; }
+  .hljs-deletion { color: #f87171; }
 
   .prose pre code {
     background: transparent;
+    border: none;
     padding: 0;
+    font-size: inherit;
     color: inherit;
+    white-space: pre;
   }
 
   .prose img {
@@ -299,6 +392,32 @@
 
   .prose li + li {
     margin-top: 0.5rem;
+  }
+
+  .prose li > ul,
+  .prose li > ol {
+    margin: 0.45rem 0 0.6rem;
+  }
+
+  .prose table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+    font-size: 0.95rem;
+    display: block;
+    overflow-x: auto;
+  }
+
+  .prose th,
+  .prose td {
+    border: 1px solid hsl(var(--border));
+    padding: 0.6rem 0.85rem;
+    text-align: left;
+  }
+
+  .prose th {
+    background: hsl(var(--muted) / 0.6);
+    font-weight: 600;
   }
 
   .prose figcaption {
@@ -340,7 +459,8 @@
   }
 
   .dark .prose code {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.14);
     color: #f9fafb;
   }
 
@@ -656,7 +776,133 @@ h1,h2,h3 { letter-spacing: -.045em; overflow-wrap:anywhere; }
 .feature,.studio>div,.admin-shell .admin-surface { padding:clamp(16px,2.5vw,36px); border:1px solid hsl(var(--border)); background:hsl(var(--card)); border-radius:22px; box-shadow:0 12px 44px #193a780a; }
 .admin-shell .admin-surface { padding:0; }
 .studio { background-image:radial-gradient(hsl(var(--border)) 1px,transparent 1px); background-size:20px 20px; }
-.reading { max-width:760px; overflow-wrap:anywhere; line-height:1.8; }
+.reading { max-width:760px; overflow-wrap:break-word; line-height:1.8; }
+
+/* Novel editor placeholders, Notion-like spacing & task list */
+.novel-editor-shell .ProseMirror {
+  padding: 0;
+}
+
+.novel-editor-shell .ProseMirror.novel-prose p {
+  margin-top: 0.45rem;
+  margin-bottom: 0.45rem;
+  line-height: 1.7;
+  font-size: 1.0625rem;
+}
+
+.novel-editor-shell .ProseMirror.novel-prose h1 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.6rem;
+  font-size: 1.875rem;
+  font-weight: 700;
+}
+
+.novel-editor-shell .ProseMirror.novel-prose h2 {
+  margin-top: 1.4rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
+}
+
+.novel-editor-shell .ProseMirror.novel-prose h3 {
+  margin-top: 1.15rem;
+  margin-bottom: 0.4rem;
+  font-size: 1.25rem;
+}
+
+.novel-editor-shell .ProseMirror .is-empty::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: hsl(var(--muted-foreground) / 0.55);
+  pointer-events: none;
+  height: 0;
+}
+
+.novel-editor-shell .ProseMirror ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0.25rem;
+}
+
+.novel-editor-shell .ProseMirror ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.novel-editor-shell .ProseMirror ul[data-type="taskList"] li > label {
+  margin-top: 0.3rem;
+  user-select: none;
+}
+
+.novel-editor-shell .ProseMirror ul[data-type="taskList"] li > div {
+  flex: 1;
+}
+
+/* Novel GlobalDragHandle & upload placeholder */
+.drag-handle {
+  position: fixed;
+  opacity: 1;
+  transition: opacity ease-in 0.2s;
+  border-radius: 0.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' style='fill: rgba(100, 116, 139, 0.7)'%3E%3Cpath d='M3,2 C2.44771525,2 2,1.55228475 2,1 C2,0.44771525 2.44771525,0 3,0 C3.55228475,0 4,0.44771525 4,1 C4,1.55228475 3.55228475,2 3,2 Z M3,6 C2.44771525,6 2,5.55228475 2,5 C2,4.44771525 2.44771525,4 3,4 C3.55228475,4 4,4.44771525 4,5 C4,5.55228475 3.55228475,6 3,6 Z M3,10 C2.44771525,10 2,9.55228475 2,9 C2,8.44771525 2.44771525,8 3,8 C3.55228475,8 4,8.44771525 4,9 C4,9.55228475 3.55228475,10 3,10 Z M7,2 C6.44771525,2 6,1.55228475 6,1 C6,0.44771525 6.44771525,0 7,0 C7.55228475,0 8,0.44771525 8,1 C8,1.55228475 7.55228475,2 7,2 Z M7,6 C6.44771525,6 6,5.55228475 6,5 C6,4.44771525 6.44771525,4 7,4 C7.55228475,4 8,4.44771525 8,5 C8,5.55228475 7.55228475,6 7,6 Z M7,10 C6.44771525,10 6,9.55228475 6,9 C6,8.44771525 6.44771525,8 7,8 C7.55228475,8 8,8.44771525 8,9 C8,9.55228475 7.55228475,10 7,10 Z'%3E%3C/path%3E%3C/svg%3E");
+  background-size: calc(0.5em + 0.375rem) calc(0.5em + 0.375rem);
+  background-repeat: no-repeat;
+  background-position: center;
+  width: 1.25rem;
+  height: 1.5rem;
+  z-index: 40;
+  cursor: grab;
+}
+
+.drag-handle:hover {
+  background-color: hsl(var(--muted));
+}
+
+.drag-handle:active {
+  background-color: hsl(var(--accent));
+  cursor: grabbing;
+}
+
+.drag-handle.hide {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media screen and (max-width: 600px) {
+  .drag-handle {
+    display: none;
+    pointer-events: none;
+  }
+}
+
+.novel-editor-shell .ProseMirror img.ProseMirror-selectednode {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+}
+
+.img-placeholder {
+  position: relative;
+}
+
+.img-placeholder::before {
+  content: "";
+  box-sizing: border-box;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid hsl(var(--primary) / 0.25);
+  border-top-color: hsl(var(--primary));
+  transform: translate(-50%, -50%);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
 @media(max-width:900px){
   .intro h1,.page-title h1 { font-size:clamp(39px,10.5vw,62px); }
   .intro p { font-size:16px; }

@@ -159,7 +159,13 @@ function Controls({
   );
 }
 
-export default function LandingEditor() {
+export default function LandingEditor({
+  onDirtyChange,
+  onOpenMediaPicker,
+}: {
+  onDirtyChange?: (dirty: boolean) => void;
+  onOpenMediaPicker?: (onPick: (url: string) => void) => void;
+} = {}) {
   const [draft, setDraft] = useState<Draft>();
   const [saved, setSaved] = useState<Draft>();
   const [error, setError] = useState("");
@@ -170,6 +176,7 @@ export default function LandingEditor() {
   const [preview, setPreview] = useState<Landing>();
   const dialog = useRef<HTMLDialogElement>(null);
   const drag = useRef<number | null>(null);
+  const saveRef = useRef<() => void>(() => {});
 
   async function load() {
     setBusy(true);
@@ -212,6 +219,24 @@ export default function LandingEditor() {
     };
   }, [preview]);
   const dirty = !!draft && JSON.stringify(draft) !== JSON.stringify(saved);
+  useEffect(() => {
+    onDirtyChange?.(dirty);
+  }, [dirty, onDirtyChange]);
+  useEffect(() => {
+    return () => {
+      onDirtyChange?.(false);
+    };
+  }, [onDirtyChange]);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        saveRef.current();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
   useEffect(() => {
     if (!draft || !saved) return;
     try {
@@ -300,6 +325,13 @@ export default function LandingEditor() {
       setBusy(false);
     }
   }
+  saveRef.current = () => {
+    if (!busy && dirty) {
+      void publish();
+    } else if (!busy && !dirty) {
+      setNotice("No unpublished changes.");
+    }
+  };
   async function upload(key: Field, file: File) {
     const body = new FormData();
     body.append("file", file);
@@ -350,16 +382,32 @@ export default function LandingEditor() {
                 )}
               </label>
               {key.endsWith("Url") && (
-                <input
-                  className="text-xs max-w-full mt-2"
-                  type="file"
-                  accept="image/*"
-                  aria-label={"Upload " + key}
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) void upload(key, f);
-                  }}
-                />
+                <div className="flex flex-wrap items-center gap-2 mt-2">
+                  <input
+                    className="text-xs max-w-full"
+                    type="file"
+                    accept="image/*"
+                    aria-label={"Upload " + key}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void upload(key, f);
+                    }}
+                  />
+                  {onOpenMediaPicker && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        onOpenMediaPicker((url) =>
+                          change({ content: { ...content, [key]: url } }),
+                        )
+                      }
+                    >
+                      Media library
+                    </Button>
+                  )}
+                </div>
               )}
             </div>
           );

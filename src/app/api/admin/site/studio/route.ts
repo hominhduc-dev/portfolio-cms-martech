@@ -1,12 +1,7 @@
-import { revalidatePath } from "next/cache";
+import { getBackendApiBase, revalidateTargets } from "@/lib/server-api";
 
 async function proxy(request: Request) {
-  const api = (
-    process.env.API_URL ||
-    process.env.VITE_API_URL ||
-    "http://localhost:4000/api"
-  ).replace(/\/$/, "");
-  const response = await fetch(api + "/admin/site/studio", {
+  const response = await fetch(`${getBackendApiBase()}/admin/site/studio`, {
     method: request.method,
     headers: {
       "Content-Type": "application/json",
@@ -15,7 +10,9 @@ async function proxy(request: Request) {
     body: request.method === "PUT" ? await request.text() : undefined,
     cache: "no-store",
   });
-  if (request.method === "PUT" && response.ok) revalidatePath("/");
+  if (request.method === "PUT" && response.ok) {
+    revalidateTargets(["home", "blog", "projects"]);
+  }
   return new Response(response.body, {
     status: response.status,
     headers: {

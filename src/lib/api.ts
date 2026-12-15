@@ -1,6 +1,7 @@
 import { getToken } from "./auth";
 
 export const API_BASE = "/api";
+export const PREVIEW_DRAFT_STORAGE_KEY = "preview_draft_post";
 
 type ApiOptions = RequestInit & {
   token?: string;

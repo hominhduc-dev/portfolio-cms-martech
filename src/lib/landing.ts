@@ -208,6 +208,8 @@ const card = z.object({
   title: required,
   published: z.boolean(),
 });
+export const themeSchema = z.enum(["light", "dark", "system"]);
+
 export const landingSchema = z.object({
   content: z.object(shape) as unknown as z.ZodType<typeof defaultContent>,
   services: z
@@ -237,6 +239,7 @@ export const landingSchema = z.object({
     motion: z.boolean(),
     light: color,
     dark: color,
+    defaultTheme: themeSchema.default("light"),
     showHeader: z.boolean(),
     showFooter: z.boolean(),
     menu: links,
@@ -263,6 +266,7 @@ export const initialDesign: Landing["design"] = {
   motion: true,
   light: "#2556f8",
   dark: "#80aaff",
+  defaultTheme: "light",
   showHeader: true,
   showFooter: true,
   menu: [

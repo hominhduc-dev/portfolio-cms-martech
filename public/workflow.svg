@@ -1,5 +1,26 @@
 <svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 500" role="img" aria-label="Email, CRM and analytics connected by automation">
 <style>svg:target *{animation:none!important}
+/* The embedding page passes its active color-scheme to this SVG. */
+@media (prefers-color-scheme: dark) {
+  #d circle { fill: #564634; }
+  #b stop:first-child { stop-color: #ffda9f; }
+  #b stop:nth-child(2) { stop-color: #ee9b42; }
+  #b stop:last-child { stop-color: #a74d16; }
+  #w stop:first-child { stop-color: #423930; }
+  #w stop:last-child { stop-color: #1d1a18; }
+  #s feDropShadow { flood-color: #080604; flood-opacity: .65; }
+  #layer use:first-child { fill: #181411; stroke: #795637; }
+  #layer use:last-child { stroke: #a57b50; }
+  #chip rect { fill: #211d19; stroke: #60482f; }
+  .connections { stroke: #efa652; }
+  .base use:last-child { stroke: #846242; }
+  .core use:first-child { fill: #803c14; }
+  .core use:nth-child(2) { stroke: #ffcb87; }
+  .core use:last-child { stroke: #ffe1b1; }
+  .cap g { stroke: #ffbb6b; fill: #29231d; }
+  .nodes { stroke: #ffbb6b; }
+  .labels { fill: #d4c4b2; }
+}
 @media(prefers-reduced-motion:no-preference){
   .base, .core, .cap, .nodes { animation: assemble .68s cubic-bezier(.22,1,.36,1) backwards; }
   .core { animation-delay: .12s; }
@@ -16,7 +37,7 @@
 <g id="chip" filter="url(#s)"><rect x="-34" y="-34" width="68" height="68" rx="17" fill="white" stroke="#dce6ff"/></g>
 </defs>
 <rect x="8" y="8" width="524" height="484" fill="url(#d)" opacity=".7"/>
-<g fill="none" stroke="#5282ff" stroke-width="2"><path d="M70 125V210L245 308M470 116V197L310 290M70 380V342L178 282M470 385V332L365 274" opacity=".25"/><path class="trace" d="M70 125V210L245 308M470 116V197L310 290M70 380V342L178 282M470 385V332L365 274"/></g>
+<g class="connections" fill="none" stroke="#5282ff" stroke-width="2"><path d="M70 125V210L245 308M470 116V197L310 290M70 380V342L178 282M470 385V332L365 274" opacity=".25"/><path class="trace" d="M70 125V210L245 308M470 116V197L310 290M70 380V342L178 282M470 385V332L365 274"/></g>
 <g class="base" transform="translate(270 315)"><use href="#layer"/><use href="#tile" transform="scale(.8)" fill="none" stroke="#80a4ff"/></g>
 <g class="core" transform="translate(270 245)" filter="url(#s)"><use href="#tile" y="16" fill="#1635cc"/><use href="#tile" fill="url(#b)" stroke="#80ceff" stroke-width="2"/><use href="#tile" transform="scale(.83)" stroke="#b9ecff" fill="none"/></g>
 <g class="cap"><use href="#layer" x="270" y="174" />
@@ -26,4 +47,4 @@
 <g transform="translate(470 116)"><use href="#chip"/><ellipse cy="-11" rx="14" ry="6"/><path d="M-14 -11V11A14 6 0 0 0 14 11V-11M-14 0A14 6 0 0 0 14 0"/></g>
 <g transform="translate(70 380)"><use href="#chip"/><path d="M-18 0L-7 -11M-18 0L-7 11M18 0L7 -11M18 0L7 11M4 -16L-4 16"/></g>
 <g transform="translate(470 385)"><use href="#chip"/><path stroke-width="7" d="M-12 15V3M0 15V-6M12 15V-16"/></g></g>
-<g text-anchor="middle" font-family="Consolas" font-size="14" fill="#354f82"><text x="70" y="76">Email</text><text x="470" y="67">CRM</text><text x="70" y="439">API</text><text x="470" y="444">Analytics</text></g></svg>
+<g class="labels" text-anchor="middle" font-family="Consolas" font-size="14" fill="#354f82"><text x="70" y="76">Email</text><text x="470" y="67">CRM</text><text x="70" y="439">API</text><text x="470" y="444">Analytics</text></g></svg>

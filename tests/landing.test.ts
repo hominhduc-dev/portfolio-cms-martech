@@ -15,6 +15,17 @@ test("legacy cards are editable, but an intentionally empty section stays empty"
   assert.equal(normalizeLanding({ ...legacy, journey: [] }).journey.length, 0);
 });
 
+test("default theme supports legacy settings and device preferences", () => {
+  const data = normalizeLanding({});
+  assert.equal(data.design.defaultTheme, "light");
+  const parse = (defaultTheme: unknown) => landingSchema.safeParse({
+    ...data, design: { ...data.design, defaultTheme },
+  });
+  assert.equal(parse(undefined).data?.design.defaultTheme, "light");
+  assert.equal(parse("system").data?.design.defaultTheme, "system");
+  assert.equal(parse("other").success, false);
+});
+
 test("validate section order, links and colors", () => {
   const data = normalizeLanding({});
   assert.ok(landingSchema.safeParse(data).success);
@@ -94,11 +105,13 @@ test("studio routes publish in a single transaction and reject a stale revision"
   const first = await get();
   const data = { ...normalizeLanding(first), revision: first.revision };
   data.content.firstName = "Example";
+  data.design.defaultTheme = "dark";
   data.design.order.reverse();
   data.design.hidden.push("about");
   assert.equal((await put({ ...data, services: null })).status, 400);
   assert.equal((await put(data)).status, 200);
   const after = await get();
+  assert.equal(after.design.defaultTheme, "dark");
   assert.equal(after.content.firstName, "Example");
   assert.deepEqual(after.design.order, data.design.order);
   assert.equal(after.services.length, 4);

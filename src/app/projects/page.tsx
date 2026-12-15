@@ -47,7 +47,7 @@ const Projects = async () => {
       : undefined;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="public-site min-h-screen bg-background">
       
       {jsonLd && <JsonLd value={jsonLd} />}
       <Header />

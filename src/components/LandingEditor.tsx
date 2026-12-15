@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, GripVertical, Trash2, X } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import {
   landingSchema,
+  themeSchema,
   names,
   normalizeLanding,
   tools,
@@ -193,7 +194,7 @@ export default function LandingEditor({
       if (local) {
         const value = JSON.parse(local);
         if (value.revision === next.revision) {
-          setDraft(value);
+          setDraft({ ...value, design: { ...next.design, ...value.design } });
           setNotice("Restored your unpublished changes from this tab.");
         } else
           setNotice(
@@ -304,7 +305,7 @@ export default function LandingEditor({
     if (
       !payload ||
       !confirm(
-        "Publish all changes, including removed cards, to the live homepage?",
+        "Publish all changes, including removed cards, to the live site?",
       )
     )
       return;
@@ -604,6 +605,23 @@ export default function LandingEditor({
           <summary className="cursor-pointer font-semibold">
             Appearance & navigation
           </summary>
+          <div className="mt-5 space-y-2">
+            <label htmlFor="default-theme" className="block font-medium">Default theme</label>
+            <select
+              id="default-theme"
+              className="w-full max-w-xs rounded-md border border-input bg-background px-3 py-2 text-foreground"
+              value={design.defaultTheme}
+              onChange={(e) => layout({ defaultTheme: themeSchema.parse(e.target.value) })}
+              aria-describedby="theme-hint"
+            >
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="system">System (match device)</option>
+            </select>
+            <p id="theme-hint" className="text-xs text-muted-foreground">
+              Applies across the site after publishing. Visitors who chose a theme keep their preference.
+            </p>
+          </div>
           <div className="flex flex-wrap gap-5 my-5 items-center">
             {(["light", "dark"] as const).map((k) => (
               <label key={k} className="flex items-center gap-2">

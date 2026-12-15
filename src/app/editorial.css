@@ -65,7 +65,7 @@
 .portfolio h2 { font-size:clamp(36px,4.2vw,62px); line-height:1.06; letter-spacing:-.06em; }
 .portfolio #about,.portfolio #journey,.portfolio #contact { background:none; }
 .system-figure { text-align:center; background:radial-gradient(ellipse,#dce7ff,transparent 68%); }
-.dark .system-figure { background:radial-gradient(ellipse,#a0c4ff,transparent 69%); }
+
 .service-card { position:relative; }
 .service-card::after { content:"/ " attr(data-number); position:absolute; top:32px; right:32px; }
 .portfolio #services,.portfolio #journey { border-block-start:1px solid hsl(var(--border)); }
@@ -105,7 +105,7 @@
 }
 
 .landing { --primary: var(--day); --ring: var(--day); }
-.dark .landing { --primary: var(--night); --ring: var(--night); }
+
 .landing [data-block] { scroll-margin-top: 76px; }
 .landing [data-block="hero"]:not(:first-child) .intro-grid { padding-top: 60px; }
 .landing .masthead nav { flex-wrap: wrap; gap: 8px 24px; }
@@ -114,3 +114,35 @@
 .landing .profile-actions a:only-child { margin-left: 0; }
 .landing [data-block] p { overflow-wrap:anywhere; }
 .landing [data-block] .portrait figcaption { gap: 12px; flex-wrap: wrap; }
+
+.dark .landing { --primary: var(--night); --ring: var(--night); }
+.dark .public-site .campaign {
+  --primary: var(--night);
+  --primary-foreground: var(--background);
+  --muted-foreground: 36 2.65% 62.94%;
+  background: hsl(var(--card));
+}
+.dark .public-site .portrait-frame { background: hsl(var(--card)); }
+.dark .public-site .system-figure {
+  background: radial-gradient(ellipse, hsl(var(--primary) / .18), transparent 69%);
+}
+.dark .public-site .service-card:hover { border-color: hsl(var(--primary) / .5); }
+.dark .public-site .reading,
+.dark .public-site .reading p,
+.dark .public-site .code-pre-lang { color: hsl(var(--muted-foreground)); }
+.dark .public-site .reading :is(h2,h3,h4,th) { color: white; }
+.dark .public-site .reading strong { color: #f7f5f2; }
+.dark .public-site .reading :is(pre,blockquote) {
+  color: hsl(var(--foreground));
+  background: hsl(var(--card));
+  border-color: hsl(var(--border));
+}
+.dark .public-site .reading blockquote { border-left-color: hsl(var(--primary)); }
+.dark .public-site .reading :not(pre) > code,
+.dark .public-site .code-copy-btn {
+  color: hsl(var(--foreground));
+  background: rgb(255 255 255 / .05);
+  border-color: hsl(var(--border));
+}
+.dark .public-site .code-copy-btn:hover { background: rgb(255 255 255 / .1); }
+.dark .public-site .code-copy-btn[data-copied="true"] { color: hsl(var(--primary)); }

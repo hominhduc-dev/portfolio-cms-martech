@@ -1,13 +1,13 @@
 "use client";
+import { Geist_Mono } from "next/font/google";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Calendar, Check, ChevronDown, Clock, Copy, Share2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Link2 } from "lucide-react";
 import type { TocItem } from "@/lib/render-post";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--article-mono" });
 
 export interface Post {
   id: number;
@@ -43,9 +43,20 @@ const formatDate = (value?: string | null) => {
   });
 };
 
+function TocTitle() {
+  return (
+    <span className="flex items-center gap-2 text-sm font-semibold text-foreground/85">
+      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
+        <path d="M2 2.5h8M2 6h3.5M2 9.5h8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+      On this page
+    </span>
+  );
+}
+
 const BlogPost = ({
   data,
-  toc,
+  toc: allHeadings,
   readingMinutes = 0,
   relatedPosts = [],
   children,
@@ -56,7 +67,7 @@ const BlogPost = ({
   relatedPosts?: RelatedPost[];
   children: React.ReactNode;
 }) => {
-  const router = useRouter();
+  const toc = useMemo(() => allHeadings.filter((item) => item.level === 2), [allHeadings]);
   const [activeTocId, setActiveTocId] = useState(toc[0]?.id || "");
   const [progress, setProgress] = useState(0);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -64,11 +75,52 @@ const BlogPost = ({
   const tocDesktopRef = useRef<HTMLElement | null>(null);
   const tocMobileRef = useRef<HTMLElement | null>(null);
   const tocMobileDetailsRef = useRef<HTMLDetailsElement | null>(null);
+  const galleryRef = useRef<HTMLElement>(null);
+  const viewerRef = useRef<HTMLDialogElement>(null);
   const articleBodyRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setShareUrl(window.location.href);
   }, [data.slug]);
+
+  useEffect(() => {
+    const article = galleryRef.current;
+    const dialog = viewerRef.current;
+    const preview = dialog?.querySelector("img");
+    if (!article || !dialog || !preview) return;
+
+    const images = Array.from(article.querySelectorAll("img")).filter(
+      (image) => !image.closest("a, button"),
+    );
+    const open = (event: Event) => {
+      const image = event.currentTarget as HTMLImageElement;
+      preview.src = image.currentSrc || image.src;
+      preview.alt = image.alt;
+      dialog.showModal();
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        open(event);
+      }
+    };
+    for (const image of images) {
+      image.tabIndex = 0;
+      image.setAttribute("role", "button");
+      image.setAttribute("aria-label", image.alt ? "Enlarge image: " + image.alt : "Enlarge image");
+      image.addEventListener("click", open);
+      image.addEventListener("keydown", onKey);
+    }
+    return () => {
+      for (const image of images) {
+        image.removeEventListener("click", open);
+        image.removeEventListener("keydown", onKey);
+        image.removeAttribute("tabindex");
+        image.removeAttribute("role");
+        image.removeAttribute("aria-label");
+      }
+    };
+  }, [children, data.heroImageUrl]);
 
   // Enhance <pre> code blocks with language label + Copy button
   useEffect(() => {
@@ -232,7 +284,10 @@ const BlogPost = ({
         `[data-toc-id="${activeTocId}"][aria-current="location"]`,
       );
       if (!active) return;
-      active.scrollIntoView({ block: "nearest" });
+      const bounds = container.getBoundingClientRect();
+      const item = active.getBoundingClientRect();
+      if (item.top < bounds.top) container.scrollTop += item.top - bounds.top;
+      else if (item.bottom > bounds.bottom) container.scrollTop += item.bottom - bounds.bottom;
     };
     scrollIntoView(tocDesktopRef.current);
     scrollIntoView(tocMobileRef.current);
@@ -273,7 +328,7 @@ const BlogPost = ({
     <nav
       ref={refObj}
       aria-label="On this page"
-      className={`mt-3 space-y-1 text-sm pr-1 border-l-2 border-border/60 ${maxHeightClass}`}
+      className={`mt-0.5 text-sm pr-1 ${maxHeightClass}`}
     >
       {toc.map((item) => {
         const isActive = activeTocId === item.id;
@@ -284,14 +339,10 @@ const BlogPost = ({
             onClick={handleTocClick(item.id)}
             data-toc-id={item.id}
             aria-current={isActive ? "location" : undefined}
-            className={`-ml-[2px] block border-l-[3px] py-1.5 pr-2.5 leading-snug rounded-r-md transition-colors hover:text-primary ${
-              item.level === 3 ? "pl-5 text-[13px]" : "pl-3"
-            } ${
+            className={`block border-l py-1 pl-4 leading-6 transition-colors [overflow-wrap:anywhere] ${
               isActive
-                ? "border-primary bg-primary/10 text-primary font-semibold"
-                : item.level === 3
-                  ? "border-transparent text-foreground/75"
-                  : "border-transparent text-foreground/90"
+                ? "border-primary text-primary font-medium"
+                : "border-foreground/10 text-foreground/65 dark:text-muted-foreground hover:text-foreground dark:hover:text-foreground"
             }`}
           >
             {item.text}
@@ -302,7 +353,7 @@ const BlogPost = ({
   );
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="public-site min-h-screen bg-background">
       <div
         aria-hidden="true"
         className="fixed top-0 left-0 right-0 z-[55] h-[3px] bg-transparent pointer-events-none"
@@ -314,224 +365,147 @@ const BlogPost = ({
       </div>
 
       <Header />
-      <main className="pt-24 sm:pt-28 pb-16 sm:pb-20">
-        <div className="container mx-auto px-4 sm:px-6">
-          <div className="mx-auto w-full max-w-6xl">
-            <div className={toc.length > 0 ? "grid gap-10 lg:grid-cols-[250px_minmax(0,1fr)]" : "block"}>
-              {toc.length > 0 && (
-                <aside className="hidden lg:block">
-                  <div className="sticky top-28 max-h-[72vh] overflow-y-auto rounded-2xl border border-border/70 bg-card/85 p-5 shadow-card">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      On this page
-                    </p>
-                    {renderTocLinks(tocDesktopRef, "")}
-                  </div>
-                </aside>
-              )}
-
-              <div className="min-w-0">
-                <div className="mx-auto w-full max-w-3xl">
-                  <div className="mb-6">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="gap-1.5"
-                      onClick={() => {
-                        if (window.history.length > 1) router.back();
-                        else router.push("/blog");
-                      }}
-                    >
-                      <ArrowLeft className="h-3.5 w-3.5" />
-                      Back
-                    </Button>
-                  </div>
-
-                  {data && (
-                    <>
-                      <header className="space-y-4 pb-8 mb-8 border-b border-border/70">
-                        <div className="flex items-center gap-2.5 flex-wrap">
-                          {data.tags.map((tag) => (
-                            <Badge key={tag} variant="outline" className="uppercase text-[11px] tracking-wider">
-                              {tag}
-                            </Badge>
-                          ))}
-                          {data.publishedAt && (
-                            <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                              <Calendar className="h-3.5 w-3.5" />
-                              {formatDate(data.publishedAt)}
-                            </span>
-                          )}
-                          {readingMinutes > 0 && (
-                            <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-                              <Clock className="h-3.5 w-3.5" />
-                              {readingMinutes} min read
-                            </span>
-                          )}
-                        </div>
-                        <h1 className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold leading-[1.12] tracking-tight text-foreground">
-                          {data.title}
-                        </h1>
-                        {data.excerpt && (
-                          <p className="text-base sm:text-lg leading-relaxed text-muted-foreground">
-                            {data.excerpt}
-                          </p>
-                        )}
-                        {data.heroImageUrl && (
-                          <div className="pt-2">
-                            <div className="overflow-hidden rounded-2xl border border-border/70 bg-muted/30 shadow-card">
-                              <img
-                                src={data.heroImageUrl}
-                                alt={data.title}
-                                className="w-full max-h-[420px] object-cover"
-                              />
-                            </div>
-                          </div>
-                        )}
-                      </header>
-
-                      {toc.length > 0 && (
-                        <details
-                          ref={tocMobileDetailsRef}
-                          className="lg:hidden mb-8 rounded-2xl border border-border/70 bg-card/85 p-4 shadow-card group"
-                        >
-                          <summary className="cursor-pointer list-none flex items-center justify-between text-sm font-semibold text-foreground">
-                            <span>On this page</span>
-                            <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" />
-                          </summary>
-                          {renderTocLinks(tocMobileRef, "max-h-56 overflow-y-auto")}
-                        </details>
-                      )}
-
-                      <div ref={articleBodyRef} className="prose prose-lg max-w-none text-foreground reading">
-                        {children}
-                      </div>
-
-                      {/* Share & Author Card */}
-                      <section className="mt-12 pt-8 border-t border-border/70 space-y-6">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <div className="inline-flex items-center gap-2 text-sm font-medium text-foreground">
-                            <Share2 className="h-4 w-4 text-primary" />
-                            Share this article
-                          </div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              className="gap-1.5"
-                              onClick={() => void handleCopyShareLink()}
-                            >
-                              {linkCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                              {linkCopied ? "Link copied" : "Copy link"}
-                            </Button>
-                            {shareUrl && (
-                              <>
-                                <Button variant="outline" size="sm" asChild>
-                                  <a
-                                    href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(data.title)}&url=${encodeURIComponent(shareUrl)}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                  >
-                                    Share on X
-                                  </a>
-                                </Button>
-                                <Button variant="outline" size="sm" asChild>
-                                  <a
-                                    href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                  >
-                                    LinkedIn
-                                  </a>
-                                </Button>
-                              </>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="rounded-2xl border border-border/70 bg-card/80 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                          <div className="space-y-1.5">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                              Written by
-                            </p>
-                            <h2 className="font-display text-lg font-semibold text-foreground">Nhan Ho</h2>
-                            <p className="text-sm text-muted-foreground max-w-xl">
-                              Martech & Automation Engineer — building CRM pipelines, email systems, and scalable web workflows.
-                            </p>
-                          </div>
-                          <div className="flex flex-wrap items-center gap-2 shrink-0">
-                            <Button variant="outline" size="sm" asChild>
-                              <Link href="/#about">About me</Link>
-                            </Button>
-                            <Button size="sm" asChild>
-                              <Link href="/projects">View projects</Link>
-                            </Button>
-                          </div>
-                        </div>
-                      </section>
-
-                      {/* Related Posts */}
-                      {relatedPosts.length > 0 && (
-                        <section className="mt-12 pt-8 border-t border-border/70">
-                          <div className="flex items-center justify-between gap-3 mb-5">
-                            <h2 className="font-display text-xl sm:text-2xl font-semibold text-foreground">
-                              Related articles
-                            </h2>
-                            <Link
-                              href="/blog"
-                              className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
-                            >
-                              All articles
-                              <ArrowRight className="h-3.5 w-3.5" />
-                            </Link>
-                          </div>
-                          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                            {relatedPosts.map((item) => (
-                              <Link
-                                key={item.id}
-                                href={`/blog/${item.slug}`}
-                                className="group flex flex-col rounded-xl border border-border/70 bg-card/70 p-4 hover:border-primary/40 hover:shadow-card transition-all"
-                              >
-                                <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground mb-2">
-                                  <span>{formatDate(item.publishedAt) || "Article"}</span>
-                                  {item.readingMinutes ? <span>{item.readingMinutes} min read</span> : null}
-                                </div>
-                                <h3 className="font-display text-base font-semibold leading-snug text-foreground group-hover:text-primary transition-colors line-clamp-2 mb-1.5">
-                                  {item.title}
-                                </h3>
-                                {item.excerpt && (
-                                  <p className="text-xs text-muted-foreground line-clamp-2 mt-auto">
-                                    {item.excerpt}
-                                  </p>
-                                )}
-                              </Link>
-                            ))}
-                          </div>
-                        </section>
-                      )}
-
-                      <div className="mt-10 pt-6 border-t border-border/50 flex flex-wrap items-center justify-between gap-4 text-sm">
-                        <Link
-                          href="/blog"
-                          className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
-                        >
-                          <ArrowLeft className="h-4 w-4" />
-                          More articles
-                        </Link>
-                        <Link
-                          href="/#contact"
-                          className="text-muted-foreground hover:text-primary transition-colors"
-                        >
-                          Want to discuss this topic? Get in touch →
-                        </Link>
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
+      <main className={`${mono.variable} mx-auto max-w-[1280px] px-5 sm:px-6 lg:px-4 pt-28 lg:pt-36 pb-20`}>
+        <header className="border-b border-border/70 pb-8 lg:pb-12 mb-6 lg:mb-10 max-lg:max-w-[680px] max-lg:mx-auto">
+          <Link href="/blog" className="inline-flex items-center gap-2.5 font-medium text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="size-[18px] rounded-full bg-foreground text-background p-0.5" />
+            All articles
+          </Link>
+          <div className="mt-8 lg:mt-12 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-wide text-muted-foreground">
+            <span className="text-primary">{data.tags.join(" · ") || "Blog"}</span>
+            {data.publishedAt && (
+              <>
+                <span aria-hidden="true" className="text-border">/</span>
+                <time dateTime={data.publishedAt}>{formatDate(data.publishedAt)}</time>
+              </>
+            )}
           </div>
+          <h1 className="mt-4 lg:mt-5 max-w-[760px] text-[32px] sm:text-[44px] font-semibold leading-[1.15] tracking-[-0.04em] text-foreground">
+            {data.title}
+          </h1>
+          {readingMinutes > 0 && (
+            <p className="mt-5 lg:mt-6 font-mono text-xs uppercase tracking-wide text-muted-foreground">
+              {readingMinutes} {readingMinutes === 1 ? "minute" : "minutes"} read
+            </p>
+          )}
+        </header>
+
+        <div className="grid grid-cols-1 gap-y-6 max-lg:max-w-[680px] max-lg:mx-auto lg:grid-cols-[16%_minmax(0,1fr)_19.25%] lg:gap-x-[clamp(24px,calc(16vw-140.8px),64px)] lg:items-start">
+          <aside className="flex flex-wrap items-center justify-between gap-5 lg:block lg:sticky lg:top-28">
+            <Link href="/#about" className="flex items-center gap-3 text-sm hover:text-primary">
+              <img src="/profile_image.jpg" alt="" width={48} height={48} className="size-12 rounded-full object-cover" />
+              <span className="font-medium">
+                Nhan Ho
+                <span className="block font-normal text-muted-foreground">Martech &amp; Automation Engineer</span>
+              </span>
+            </Link>
+            <p className="hidden lg:block mt-7 mb-3 font-mono text-xs uppercase tracking-wide text-muted-foreground">
+              Share this article
+            </p>
+            <div className="flex gap-2 text-muted-foreground [&>*]:grid [&>*]:size-8 [&>*]:place-items-center [&>*]:rounded-full [&>*]:bg-muted [&>*:hover]:text-foreground">
+              {shareUrl && (
+                <>
+                  <a aria-label="Share on LinkedIn" className="font-bold" target="_blank" rel="noreferrer"
+                    href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`}>in</a>
+                  <a aria-label="Share on X" target="_blank" rel="noreferrer"
+                    href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(data.title)}&url=${encodeURIComponent(shareUrl)}`}>𝕏</a>
+                </>
+              )}
+              <button type="button" aria-label={linkCopied ? "Link copied" : "Copy link"} onClick={handleCopyShareLink}>
+                {linkCopied ? <Check size={16} /> : <Link2 size={16} />}
+              </button>
+            </div>
+          </aside>
+
+          {toc.length > 0 && (
+            <details ref={tocMobileDetailsRef} className="lg:hidden group">
+              <summary className="cursor-pointer list-none flex items-center justify-between text-sm font-semibold">
+                <TocTitle />
+                <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
+              </summary>
+              {renderTocLinks(tocMobileRef, "max-h-56 overflow-y-auto")}
+            </details>
+          )}
+
+          <article ref={galleryRef} className="post-content min-w-0">
+            {data.heroImageUrl && (
+              <img src={data.heroImageUrl} alt={data.title} className="w-full h-auto rounded-[20px] mb-6 lg:mb-10" />
+            )}
+            {data.excerpt && <p className="mb-4 lg:mb-5 text-[17px] lg:text-[19px] leading-[1.7] text-muted-foreground">{data.excerpt}</p>}
+            <div ref={articleBodyRef} className="prose max-w-none text-foreground reading">
+              {children}
+            </div>
+          </article>
+
+          {toc.length > 0 && (
+            <aside className="hidden lg:block sticky top-28">
+              <TocTitle />
+              {renderTocLinks(tocDesktopRef, "max-h-[calc(100dvh-10rem)] overflow-y-auto")}
+            </aside>
+          )}
         </div>
+
+        {/* Related Posts */}
+        {relatedPosts.length > 0 && (
+          <section className="mt-12 pt-8 border-t border-border/70">
+            <div className="flex items-center justify-between gap-3 mb-5">
+              <h2 className="font-display text-xl sm:text-2xl font-semibold text-foreground">
+                Related articles
+              </h2>
+              <Link
+                href="/blog"
+                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+              >
+                All articles
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {relatedPosts.map((item) => (
+                <Link
+                  key={item.id}
+                  href={`/blog/${item.slug}`}
+                  className="group flex flex-col rounded-xl border border-border/70 bg-card/70 p-4 hover:border-primary/40 hover:shadow-card transition-all"
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground mb-2">
+                    <span>{formatDate(item.publishedAt) || "Article"}</span>
+                    {item.readingMinutes ? <span>{item.readingMinutes} min read</span> : null}
+                  </div>
+                  <h3 className="font-display text-base font-semibold leading-snug text-foreground group-hover:text-primary transition-colors line-clamp-2 mb-1.5">
+                    {item.title}
+                  </h3>
+                  {item.excerpt && (
+                    <p className="text-xs text-muted-foreground line-clamp-2 mt-auto">
+                      {item.excerpt}
+                    </p>
+                  )}
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <div className="mt-10 pt-6 border-t border-border/50 flex flex-wrap items-center justify-between gap-4 text-sm">
+          <Link
+            href="/blog"
+            className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            More articles
+          </Link>
+          <Link
+            href="/#contact"
+            className="text-muted-foreground hover:text-primary transition-colors"
+          >
+            Want to discuss this topic? Get in touch →
+          </Link>
+        </div>
+        <dialog ref={viewerRef} aria-label="Enlarged image" className="post-viewer">
+          <button type="button" aria-label="Close image" onClick={() => viewerRef.current?.close()}>
+            <img alt="" />
+            <span aria-hidden="true">×</span>
+          </button>
+        </dialog>
       </main>
       <Footer />
     </div>

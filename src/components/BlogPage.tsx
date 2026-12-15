@@ -92,7 +92,7 @@ const Blog = ({ initial }: { initial: PostsResponse }) => {
     post.readingMinutes ?? estimateClientReadingMinutes(post.body);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="public-site min-h-screen bg-background">
       <Header />
       <main className="pt-28 sm:pt-32 pb-16 sm:pb-20">
         <div className="container mx-auto px-4 sm:px-6">

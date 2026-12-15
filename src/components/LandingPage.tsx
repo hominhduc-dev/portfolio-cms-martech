@@ -108,12 +108,12 @@ export default function LandingPage({
   };
   return (
     <div
-      className="landing min-h-screen bg-background"
+      className="landing public-site min-h-screen bg-background"
       data-static={!d.motion}
       style={
         {
           "--day": channels(d.light),
-          "--night": channels(d.dark),
+          "--night": d.dark.toLowerCase() === "#80aaff" ? "var(--public-accent)" : channels(d.dark),
         } as React.CSSProperties
       }
     >

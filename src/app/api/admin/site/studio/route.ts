@@ -1,4 +1,5 @@
-import { forwardAuthHeaders, getBackendApiBase, revalidateTargets } from "@/lib/server-api";
+import { revalidatePath } from "next/cache";
+import { forwardAuthHeaders, getBackendApiBase } from "@/lib/server-api";
 
 async function proxy(request: Request) {
   const response = await fetch(`${getBackendApiBase()}/admin/site/studio`, {
@@ -11,7 +12,7 @@ async function proxy(request: Request) {
     cache: "no-store",
   });
   if (request.method === "PUT" && response.ok) {
-    revalidateTargets(["home", "blog", "projects"]);
+    revalidatePath("/", "layout");
   }
   return new Response(response.body, {
     status: response.status,

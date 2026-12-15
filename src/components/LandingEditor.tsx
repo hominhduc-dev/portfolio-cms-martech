@@ -386,7 +386,7 @@ export default function LandingEditor({
                   <input
                     className="text-xs max-w-full"
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/gif,image/webp,image/avif"
                     aria-label={"Upload " + key}
                     onChange={(e) => {
                       const f = e.target.files?.[0];

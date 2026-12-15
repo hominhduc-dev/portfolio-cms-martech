@@ -17,13 +17,29 @@ import sitemapRouter from "./routes/sitemap.ts";
 // dotenv.config()
 const app = express();
 
-const corsOrigins = env.CORS_ORIGIN.split(",")
-  .map((o) => o.trim())
+if (env.TRUST_PROXY) {
+  const hops = Number(env.TRUST_PROXY);
+  app.set("trust proxy", Number.isInteger(hops) ? hops : env.TRUST_PROXY);
+}
+
+const isProduction = process.env.NODE_ENV === "production";
+const corsEntries = env.CORS_ORIGIN.split(",")
+  .map((o) => o.trim().replace(/\/$/, ""))
   .filter(Boolean);
+const corsOrigins = corsEntries.filter((o) => o !== "*");
+
+if (corsEntries.includes("*")) {
+  console.warn('CORS_ORIGIN "*" is ignored: list the allowed origins explicitly.');
+}
+if (!corsOrigins.length && isProduction) {
+  console.warn("CORS_ORIGIN is empty: browsers on other origins cannot call this API.");
+}
 
 app.use(
   cors({
-    origin: corsOrigins.length ? corsOrigins : "*",
+    // No list: allow any origin in development, none (same-origin only) in production.
+    origin: corsOrigins.length ? corsOrigins : !isProduction,
+    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
   }),
 );
 app.use(helmet());

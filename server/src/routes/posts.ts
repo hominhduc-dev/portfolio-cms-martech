@@ -63,6 +63,17 @@ async function generateUniqueSlug(title: string, provided?: string, excludeId?: 
   }
 }
 
+/**
+ * A post is publicly visible only when it is PUBLISHED and its publish date has
+ * been reached. A future publishedAt therefore schedules the post.
+ */
+export function publiclyVisiblePostWhere(now = new Date()): Prisma.PostWhereInput {
+  return {
+    status: PostStatus.PUBLISHED,
+    OR: [{ publishedAt: null }, { publishedAt: { lte: now } }],
+  };
+}
+
 function firstString(value: unknown) {
   const first = Array.isArray(value) ? value[0] : value;
   return typeof first === "string" ? first : "";
@@ -89,7 +100,7 @@ postsRouter.get("/", async (req, res) => {
   const tags = tagsSchema.parse(req.query.tags || req.query.tag);
 
   const where: Prisma.PostWhereInput = {
-    status: PostStatus.PUBLISHED,
+    AND: [publiclyVisiblePostWhere()],
     ...(q
       ? {
           OR: [
@@ -119,11 +130,11 @@ postsRouter.get("/", async (req, res) => {
 postsRouter.get("/:slug", async (req, res) => {
   const slug = req.params.slug;
 
-  const post = await prisma.post.findUnique({
-    where: { slug },
+  const post = await prisma.post.findFirst({
+    where: { slug, ...publiclyVisiblePostWhere() },
   });
 
-  if (!post || post.status !== PostStatus.PUBLISHED) {
+  if (!post) {
     return res.status(404).json({ error: "Post not found" });
   }
 

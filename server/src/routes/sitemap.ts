@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { prisma } from "../db";
 import { env } from "../env";
+import { publiclyVisiblePostWhere } from "./posts";
 
 const sitemapRouter = Router();
 
@@ -22,7 +23,7 @@ sitemapRouter.get("/", async (req, res) => {
 
   const [posts, projects] = await Promise.all([
     prisma.post.findMany({
-      where: { status: "PUBLISHED" },
+      where: publiclyVisiblePostWhere(),
       select: { slug: true, updatedAt: true, publishedAt: true },
     }),
     prisma.project.findMany({

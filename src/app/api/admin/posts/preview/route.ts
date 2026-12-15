@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { renderPost } from "@/lib/render-post";
-import { getBackendApiBase, verifyAdminAuth } from "@/lib/server-api";
+import { forwardAuthHeaders, getBackendApiBase, verifyAdminAuth } from "@/lib/server-api";
 
 const draftPreviewSchema = z.object({
   body: z.string(),
@@ -17,13 +17,8 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Missing post id" }, { status: 400 });
   }
 
-  const authorization = request.headers.get("authorization") || "";
-  if (!authorization) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
   const response = await fetch(`${getBackendApiBase()}/admin/posts/${encodeURIComponent(id)}`, {
-    headers: { Authorization: authorization },
+    headers: forwardAuthHeaders(request),
     cache: "no-store",
   });
 

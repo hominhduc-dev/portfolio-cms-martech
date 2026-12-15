@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import BlogPost, { type Post } from "@/components/BlogPost";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { apiFetch, PREVIEW_DRAFT_STORAGE_KEY } from "@/lib/api";
-import { clearToken, getToken } from "@/lib/auth";
+import { apiFetch, isUnauthorized, PREVIEW_DRAFT_STORAGE_KEY } from "@/lib/api";
+import { getSession } from "@/lib/auth";
 import { getErrorMessage } from "@/lib/errors";
 import type { TocItem } from "@/lib/render-post";
 
@@ -35,7 +35,6 @@ type DraftStorageData = {
 
 export default function AdminPostPreviewPage() {
   const params = useParams<{ id: string }>();
-  const router = useRouter();
   const id = params?.id || "";
 
   const [data, setData] = useState<PreviewPayload | null>(null);
@@ -43,18 +42,13 @@ export default function AdminPostPreviewPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = getToken();
-    if (!token) {
-      router.replace("/admin/login");
-      return;
-    }
-
     let cancelled = false;
 
     async function loadPreview() {
       setLoading(true);
       setError("");
       try {
+        await getSession();
         if (id === "draft") {
           const raw = localStorage.getItem(PREVIEW_DRAFT_STORAGE_KEY);
           if (!raw) {
@@ -102,13 +96,9 @@ export default function AdminPostPreviewPage() {
         setData(result);
       } catch (err: unknown) {
         if (cancelled) return;
-        const message = getErrorMessage(err);
-        if (message.toLowerCase().includes("unauthorized")) {
-          clearToken();
-          router.replace("/admin/login");
-          return;
-        }
-        setError(message);
+        // A 401 already sent the browser to the login page (see apiFetch).
+        if (isUnauthorized(err)) return;
+        setError(getErrorMessage(err));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -118,7 +108,7 @@ export default function AdminPostPreviewPage() {
     return () => {
       cancelled = true;
     };
-  }, [id, router]);
+  }, [id]);
 
   if (loading) {
     return (

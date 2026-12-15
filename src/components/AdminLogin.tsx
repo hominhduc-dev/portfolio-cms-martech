@@ -6,8 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
-import { apiFetch } from "@/lib/api";
-import { setToken } from "@/lib/auth";
+import { login } from "@/lib/auth";
 import { getErrorMessage } from "@/lib/errors";
 
 const AdminLogin = () => {
@@ -21,11 +20,7 @@ const AdminLogin = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await apiFetch<{ token: string }>("/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ username, password }),
-      });
-      setToken(res.token);
+      await login(username, password);
       toast({ title: "Signed in successfully" });
       router.push("/admin");
     } catch (err: unknown) {

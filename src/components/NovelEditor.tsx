@@ -743,7 +743,7 @@ export default function NovelEditor({
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/gif,image/webp,image/avif"
         className="sr-only"
         onChange={(e) => {
           const file = e.target.files?.[0];

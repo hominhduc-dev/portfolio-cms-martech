@@ -11,6 +11,7 @@
     "start:prod": "NODE_ENV=production tsx server/src/index.ts",
     "build": "next build",
     "lint": "eslint .",
+    "test": "tsx --test tests/*.test.ts",
     "preview": "npm start",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",

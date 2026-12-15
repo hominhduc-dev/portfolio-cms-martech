@@ -16,6 +16,8 @@ model AdminUser {
   id           Int      @id @default(autoincrement())
   username     String   @unique
   passwordHash String
+  // Part of every session token; incrementing it signs out all sessions.
+  tokenVersion Int      @default(0)
   createdAt    DateTime @default(now())
 }
 

@@ -52,8 +52,8 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { Switch } from "@/components/ui/switch";
-import { apiFetch, PREVIEW_DRAFT_STORAGE_KEY } from "@/lib/api";
-import { clearToken, getToken } from "@/lib/auth";
+import { apiFetch, isUnauthorized, PREVIEW_DRAFT_STORAGE_KEY } from "@/lib/api";
+import { getSession, logout } from "@/lib/auth";
 import { getErrorMessage } from "@/lib/errors";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import type { EditorInstance, JSONContent } from "novel";
@@ -216,7 +216,7 @@ const AdminDashboard = () => {
   const [contactsFetched, setContactsFetched] = useState(false);
   const shortcutSaveRef = useRef<() => void>(() => {});
 
-  const token = getToken();
+  const [sessionReady, setSessionReady] = useState(false);
   const draftKey = editingId ? `draft_edit_${editingId}` : "draft_new";
   const emptyDoc: JSONContent = { type: "doc", content: [{ type: "paragraph", content: [] }] };
 
@@ -319,17 +319,14 @@ const AdminDashboard = () => {
       setPosts(res.data);
       setMeta(res.meta);
     } catch (err: unknown) {
-      const message = getErrorMessage(err);
-      if (message.toLowerCase().includes("unauthorized")) {
-        clearToken();
-        router.push("/admin/login");
-      } else {
-        toast({ title: "Failed to load posts", description: message, variant: "destructive" });
+      // A 401 already sent the browser to the login page (see apiFetch).
+      if (!isUnauthorized(err)) {
+        toast({ title: "Failed to load posts", description: getErrorMessage(err), variant: "destructive" });
       }
     } finally {
       setLoading(false);
     }
-  }, [router, toast, search, statusFilter, tagFilter, meta.page, meta.pageSize]);
+  }, [toast, search, statusFilter, tagFilter, meta.page, meta.pageSize]);
 
   const fetchMedia = useCallback(async () => {
     setMediaLoading(true);
@@ -373,13 +370,23 @@ const AdminDashboard = () => {
   }, [toast]);
 
   useEffect(() => {
-    if (!token) {
-      router.push("/admin/login");
-      return;
-    }
+    let cancelled = false;
+    // A missing or expired session redirects to the login page inside apiFetch.
+    getSession()
+      .then(() => {
+        if (!cancelled) setSessionReady(true);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!sessionReady) return;
     fetchPosts();
     setEditorReady(true);
-  }, [token, fetchPosts, router]);
+  }, [sessionReady, fetchPosts]);
 
   useEffect(() => {
     if (activeView === "projects" && !projectsFetched && !projectsLoading) {
@@ -466,7 +473,8 @@ const AdminDashboard = () => {
         heroImageUrl: form.heroImageUrl.trim() || undefined,
         heroImagePath: form.heroImagePath || undefined,
         featured: form.featured,
-        publishedAt: targetStatus === "PUBLISHED" ? new Date().toISOString() : undefined,
+        // publishedAt is set by the server the first time a post is published;
+        // sending "now" on every save would bump old posts back to the top.
       };
 
       const nowTime = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
@@ -572,10 +580,7 @@ const AdminDashboard = () => {
     try {
       const updated = await apiFetch<Post>(`/admin/posts/${post.id}`, {
         method: "PUT",
-        body: JSON.stringify({
-          status: nextStatus,
-          publishedAt: nextStatus === "PUBLISHED" ? new Date().toISOString() : undefined,
-        }),
+        body: JSON.stringify({ status: nextStatus }),
       });
       setPosts((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
       if (editingId === updated.id) {
@@ -783,9 +788,9 @@ const AdminDashboard = () => {
     return Array.from(all);
   }, [posts]);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     sessionStorage.removeItem(storageKey);
-    clearToken();
+    await logout();
     router.push("/admin/login");
   };
 
@@ -963,7 +968,7 @@ const AdminDashboard = () => {
                       <input
                         ref={coverInputRef}
                         type="file"
-                        accept="image/*"
+                        accept="image/jpeg,image/png,image/gif,image/webp,image/avif"
                         className="sr-only"
                         onChange={(e) => {
                           const file = e.target.files?.[0];

@@ -1,22 +1,54 @@
-import { Router } from "express";
+import { Router, type NextFunction, type Request, type Response } from "express";
 import multer from "multer";
-import { uploadImageToSupabase } from "../storage";
+import { uploadImageToSupabase, deleteFromSupabase } from "../storage";
 import { prisma } from "../db";
-import { deleteFromSupabase } from "../storage";
+import { ALLOWED_IMAGE_TYPES, isAllowedImageType, sniffImageType } from "../image-type";
 
 const router = Router();
+const MAX_UPLOAD_MB = 8;
+const ALLOWED_LIST = "JPEG, PNG, GIF, WebP, AVIF";
+
+class UploadRejected extends Error {}
+
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 8 * 1024 * 1024 },
+  limits: { fileSize: MAX_UPLOAD_MB * 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, cb) => {
+    if (isAllowedImageType(file.mimetype)) return cb(null, true);
+    cb(new UploadRejected(`Unsupported file type. Allowed: ${ALLOWED_LIST}.`));
+  },
 });
 
-router.post("/", upload.single("file"), async (req, res) => {
+// Turns multer's errors into 400/413 JSON answers instead of a generic 500.
+function receiveSingleFile(req: Request, res: Response, next: NextFunction) {
+  upload.single("file")(req, res, (err: unknown) => {
+    if (!err) return next();
+    if (err instanceof UploadRejected) return res.status(400).json({ error: err.message });
+    if (err instanceof multer.MulterError) {
+      if (err.code === "LIMIT_FILE_SIZE") {
+        return res.status(413).json({ error: `File is too large (max ${MAX_UPLOAD_MB} MB).` });
+      }
+      return res.status(400).json({ error: err.message });
+    }
+    next(err);
+  });
+}
+
+router.post("/", receiveSingleFile, async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: "No file uploaded" });
   }
 
+  // The declared type is only a hint: check the actual bytes.
+  const detected = sniffImageType(req.file.buffer);
+  if (!detected) {
+    return res.status(400).json({ error: `File is not a valid image. Allowed: ${ALLOWED_LIST}.` });
+  }
+  const baseName = req.file.originalname.replace(/\.[^.]*$/, "") || "image";
+  const filename = `${baseName}.${ALLOWED_IMAGE_TYPES[detected]}`;
+
   try {
-    const { url, path } = await uploadImageToSupabase(req.file.buffer, req.file.originalname, req.file.mimetype);
+    const { url, path } = await uploadImageToSupabase(req.file.buffer, filename, detected);
     const media = await prisma.media.create({
       data: {
         url,

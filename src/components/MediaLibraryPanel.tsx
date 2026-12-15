@@ -114,7 +114,7 @@ export default function MediaLibraryPanel({
           <label className="inline-flex">
             <input
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/gif,image/webp,image/avif"
               className="sr-only"
               disabled={uploading}
               onChange={(e) => {

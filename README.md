@@ -33,8 +33,10 @@ Landing page + blog with admin, built on Next.js/React (TS) and an Express API (
 ### Key API routes
 - Auth: `POST /api/auth/login` → JWT
 - Public blog: `GET /api/posts`, `GET /api/posts/:slug`
-- Admin blog (Bearer): `GET/POST/PUT/DELETE /api/admin/posts`, `GET /api/admin/posts/:id`
-- Upload (Supabase): `POST /api/admin/upload` (form-data `file`) → `{ url, path, mediaId }`
+- Admin session: `POST /api/auth/login` sets the httpOnly `admin_session` cookie; `GET /api/auth/me`; `POST /api/auth/logout` (signs out every session of the account)
+- Admin blog (session cookie): `GET/POST/PUT/DELETE /api/admin/posts`, `GET /api/admin/posts/:id`. Cookie-authenticated writes must send `X-Requested-With`.
+- Public posts include only `PUBLISHED` posts whose `publishedAt` has been reached, so a future `publishedAt` schedules a post.
+- Upload (Supabase): `POST /api/admin/upload` (form-data `file`) → `{ url, path, mediaId }`. JPEG, PNG, GIF, WebP or AVIF up to 8 MB, checked by file content (no SVG).
 - Site assets: `GET /api/site/assets`, `PUT /api/admin/site/assets/:key`
 - Contact form: `POST /api/contact` (stores DB, emails if SMTP set)
 
@@ -42,7 +44,9 @@ Landing page + blog with admin, built on Next.js/React (TS) and an Express API (
 - `DATABASE_URL` - Postgres connection
 - `JWT_SECRET` - strong secret for admin JWT
 - `PORT` - API port (default 4000)
-- `CORS_ORIGIN` - allowed origins (comma-separated)
+- `CORS_ORIGIN` - origins allowed to call the API from a browser (comma-separated). Empty: any origin in development, same-origin only in production. `*` is ignored.
+- `TRUST_PROXY` - Express `trust proxy` value (e.g. `1` or `loopback`) so login rate limiting sees client IPs behind a reverse proxy
+- `COOKIE_SECURE` - send the session cookie only over HTTPS (default: on when `NODE_ENV=production`)
 - `SITE_URL` - public site URL (used for sitemap links)
 - `API_URL` - Express endpoint including `/api`. Next.js forwards browser requests to this URL.
 - Supabase uploads: `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_BUCKET`
@@ -50,8 +54,8 @@ Landing page + blog with admin, built on Next.js/React (TS) and an Express API (
 - Admin seed: `ADMIN_USERNAME`, `ADMIN_PASSWORD`
 
 ## Testing quickstart (Postman/curl)
-- Login: `POST http://localhost:4000/api/auth/login` with `{"username":"username1","password":"12345"}`
-- Use returned token as `Authorization: Bearer <token>` for admin routes.
+- Login: `POST http://localhost:4000/api/auth/login` with `{"username":"username1","password":"12345"}`. Postman keeps the returned `admin_session` cookie; add `X-Requested-With: postman` to admin POST/PUT/DELETE requests.
+- Five wrong passwords for one account (or twenty from one IP) block sign-in for 15 minutes; restarting the backend clears the counters.
 - Contact form: `POST http://localhost:4000/api/contact` with `{"name":"Tester","email":"me@example.com","message":"Hi"}`.
 
 ## Deployment notes (VPS)

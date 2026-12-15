@@ -10,22 +10,41 @@ export function getBackendApiBase() {
   ).replace(/\/$/, "");
 }
 
+/**
+ * Headers that carry the admin's credentials from an incoming request on to the
+ * backend: the session cookie (or a bearer token) plus the CSRF header.
+ */
+export function forwardAuthHeaders(request: Request): Record<string, string> {
+  const headers: Record<string, string> = {};
+  for (const name of ["authorization", "cookie", "x-requested-with"]) {
+    const value = request.headers.get(name);
+    if (value) headers[name] = value;
+  }
+  return headers;
+}
+
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
 export async function verifyAdminAuth(request: Request) {
-  const authorization = request.headers.get("authorization") || "";
-  if (!authorization) {
-    return { ok: false as const, status: 401, authorization: "" };
+  const headers = forwardAuthHeaders(request);
+  if (!headers.authorization && !headers.cookie) {
+    return { ok: false as const, status: 401 };
+  }
+  // Same CSRF rule as the backend: a cookie-authenticated write needs the header.
+  if (!headers.authorization && !SAFE_METHODS.has(request.method) && !headers["x-requested-with"]) {
+    return { ok: false as const, status: 403 };
   }
 
-  const response = await fetch(`${getBackendApiBase()}/admin/posts?pageSize=1`, {
-    headers: { Authorization: authorization },
+  const response = await fetch(`${getBackendApiBase()}/auth/me`, {
+    headers,
     cache: "no-store",
   });
 
   if (!response.ok) {
-    return { ok: false as const, status: response.status, authorization };
+    return { ok: false as const, status: response.status };
   }
 
-  return { ok: true as const, status: 200, authorization };
+  return { ok: true as const, status: 200 };
 }
 
 export function revalidateTargets(targets: RevalidateTarget[], slug?: string) {

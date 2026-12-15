@@ -16,7 +16,8 @@ async function main() {
 
   await prisma.adminUser.upsert({
     where: { username },
-    update: { passwordHash },
+    // A password reset also signs out every existing session.
+    update: { passwordHash, tokenVersion: { increment: 1 } },
     create: { username, passwordHash },
   });
 

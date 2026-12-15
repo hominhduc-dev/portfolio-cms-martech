@@ -1,11 +1,11 @@
-import { getBackendApiBase, revalidateTargets } from "@/lib/server-api";
+import { forwardAuthHeaders, getBackendApiBase, revalidateTargets } from "@/lib/server-api";
 
 async function proxy(request: Request) {
   const response = await fetch(`${getBackendApiBase()}/admin/site/studio`, {
     method: request.method,
     headers: {
+      ...forwardAuthHeaders(request),
       "Content-Type": "application/json",
-      Authorization: request.headers.get("authorization") || "",
     },
     body: request.method === "PUT" ? await request.text() : undefined,
     cache: "no-store",

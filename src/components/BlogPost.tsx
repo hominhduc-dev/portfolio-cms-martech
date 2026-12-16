@@ -605,6 +605,7 @@ const BlogPost = ({
                 <img
                   src={data.heroImageUrl}
                   alt={data.title}
+                  fetchPriority="high"
                   className="w-full h-auto rounded-2xl border border-border/75 shadow-card"
                 />
               </figure>

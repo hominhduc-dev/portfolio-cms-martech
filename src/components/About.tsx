@@ -6,6 +6,7 @@ type AboutProps = {
   title?: string;
   description?: string[];
   photo: string;
+  photoAlt?: string;
   role?: string;
   primaryText?: string;
   primaryLink?: string;
@@ -26,6 +27,7 @@ const About = ({
   secondaryText = "Explore guides",
   secondaryLink = "/blog",
   photo,
+  photoAlt = "",
   role = "Marketing Ops & Engineer",
 }: AboutProps) => {
   return (
@@ -63,7 +65,7 @@ const About = ({
             <img
               className="about-photo"
               src={portraitUrl(photo)}
-              alt=""
+              alt={photoAlt}
               width={384}
               height={384}
               loading="lazy"

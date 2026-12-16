@@ -1,4 +1,5 @@
-import { metadataFor } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
+import { graph, metadataFor, personSchema, socialProfiles, websiteSchema } from "@/lib/seo";
 import { content } from "@/lib/content";
 import { normalizeLanding, type Landing } from "@/lib/landing";
 import LandingPage, { type Highlight } from "@/components/LandingPage";
@@ -7,12 +8,14 @@ const site = () => content<Landing>("/site");
 
 export async function generateMetadata() {
   const { content: a } = await site();
-  return metadataFor(
-    [a.heroTitle, a.heroHighlight, "|", a.brand].join(" "),
-    a.seoDescription || a.heroSubtitle,
-    "/",
-    a.aboutImageUrl,
-  );
+  return metadataFor({
+    title: [a.heroTitle, a.heroHighlight].join(" "),
+    description: a.seoDescription || a.heroSubtitle,
+    path: "/",
+    image: a.aboutImageUrl,
+    imageAlt: a.brand,
+    brand: a.brand,
+  });
 }
 
 export default async function Index() {
@@ -22,7 +25,23 @@ export default async function Index() {
       () => null,
     ),
   ]);
+  const data = normalizeLanding(raw);
+  const { content: a, design, services } = data;
+  const schema = graph(
+    websiteSchema({ name: a.brand, description: a.seoDescription || a.heroSubtitle }),
+    personSchema({
+      name: a.brand,
+      jobTitle: a.aboutJobTitle,
+      description: a.aboutDescription.join(" "),
+      image: a.aboutImageUrl,
+      sameAs: socialProfiles([...design.menu, ...design.footer]),
+      knowsAbout: services.map((service) => service.title),
+    }),
+  );
   return (
-    <LandingPage data={normalizeLanding(raw)} posts={highlights?.data ?? []} />
+    <>
+      <JsonLd value={schema} />
+      <LandingPage data={data} posts={highlights?.data ?? []} />
+    </>
   );
 }

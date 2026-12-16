@@ -55,6 +55,7 @@ export function revalidateTargets(targets: RevalidateTarget[], slugs: string | s
     } else if (target === "blog") {
       revalidatePath("/blog");
       revalidatePath("/blog/[slug]", "page");
+      revalidatePath("/feed.xml");
       for (const slug of slugList) {
         if (slug) revalidatePath(`/blog/${slug}`);
       }

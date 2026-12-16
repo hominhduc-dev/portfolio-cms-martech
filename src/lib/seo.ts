@@ -1,20 +1,160 @@
 import type { Metadata } from "next";
 
+export const SITE_NAME = "Nhan Ho";
+export const AUTHOR_NAME = "Nhan Ho";
+export const SITE_LOCALE = "en_US";
+export const DEFAULT_OG_IMAGE = "/og-image.jpg";
+export const FEED_PATH = "/feed.xml";
+/** RSS discovery link. Metadata merges shallowly, so every page that sets alternates repeats it. */
+export const feedAlternates = { "application/rss+xml": [{ url: FEED_PATH, title: `${SITE_NAME} — Insights` }] };
+/** Google truncates meta descriptions at roughly 155–160 characters. */
+const DESCRIPTION_LIMIT = 160;
+
 export const getSiteUrl = () => (process.env.SITE_URL || process.env.VITE_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 export const toAbsoluteUrl = (path: string) => new URL(path, getSiteUrl()).href;
 
-export function metadataFor(
-  title: string,
-  description: string,
-  path: string,
-  image?: string | null,
-  publishedTime?: string | null,
-  canonical?: string | null,
-): Metadata {
-  const images = [toAbsoluteUrl(image || "/og-image.jpg")];
+/**
+ * Whether search engines may index this deployment. Set SITE_NOINDEX=true on a
+ * staging server; Vercel preview deployments are never indexed.
+ */
+export const isIndexable = () =>
+  !/^(1|true|yes)$/i.test(process.env.SITE_NOINDEX || "") &&
+  (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production");
+
+/** One line of plain text, cut at a word boundary to fit a meta description. */
+export function toDescription(text: string | null | undefined, limit = DESCRIPTION_LIMIT): string {
+  const clean = (text || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  if (clean.length <= limit) return clean;
+  const cut = clean.slice(0, limit - 1);
+  const space = cut.lastIndexOf(" ");
+  return (space > limit * 0.6 ? cut.slice(0, space) : cut).replace(/[\s.,;:!?–—-]+$/, "") + "…";
+}
+
+/** "Title | Nhan Ho", without repeating the brand when the title has it already. */
+export const withBrand = (title: string, brand = SITE_NAME) =>
+  title.toLowerCase().includes(brand.toLowerCase()) ? title : `${title} | ${brand}`;
+
+type MetadataInput = {
+  /** Page title; the brand is appended unless it is already in it. */
+  title: string;
+  /** Use the title exactly as given, e.g. an SEO title written in the editor. */
+  exactTitle?: boolean;
+  description?: string | null;
+  /** Path of the page, such as /blog/my-post. */
+  path: string;
+  image?: string | null;
+  imageAlt?: string;
+  /** An absolute URL that overrides the page's own URL as canonical. */
+  canonical?: string | null;
+  brand?: string;
+  article?: {
+    publishedTime?: string | null;
+    modifiedTime?: string | null;
+    tags?: string[];
+  };
+};
+
+export function metadataFor({ title, exactTitle, description, path, image, imageAlt, canonical, brand, article }: MetadataInput): Metadata {
+  const fullTitle = exactTitle ? title : withBrand(title, brand);
+  const desc = toDescription(description) || undefined;
+  const url = canonical || toAbsoluteUrl(path);
+  const images = [{ url: toAbsoluteUrl(image || DEFAULT_OG_IMAGE), alt: imageAlt || title }];
   return {
-    title, description, alternates: { canonical: canonical || path },
-    openGraph: { title, description, url: path, images, ...(path.startsWith("/blog/") ? { type: "article", publishedTime: publishedTime ?? undefined } : { type: "website" }) },
-    twitter: { card: "summary_large_image", title, description, images },
+    // absolute: the layout's title template must not add the brand again.
+    title: { absolute: fullTitle },
+    description: desc,
+    alternates: { canonical: url, types: feedAlternates },
+    openGraph: {
+      title: fullTitle,
+      description: desc,
+      url,
+      siteName: brand || SITE_NAME,
+      locale: SITE_LOCALE,
+      images,
+      ...(article
+        ? {
+            type: "article",
+            publishedTime: article.publishedTime ?? undefined,
+            modifiedTime: article.modifiedTime ?? article.publishedTime ?? undefined,
+            authors: [toAbsoluteUrl("/")],
+            tags: article.tags?.length ? article.tags : undefined,
+          }
+        : { type: "website" }),
+    },
+    twitter: { card: "summary_large_image", title: fullTitle, description: desc, images: images.map((i) => i.url) },
   };
 }
+
+// ---------------------------------------------------------------------------
+// Structured data (schema.org JSON-LD)
+// ---------------------------------------------------------------------------
+
+export const personId = () => toAbsoluteUrl("/#person");
+export const websiteId = () => toAbsoluteUrl("/#website");
+
+const SOCIAL_HOSTS =
+  /(^|\.)(linkedin\.com|github\.com|x\.com|twitter\.com|facebook\.com|instagram\.com|youtube\.com|tiktok\.com|threads\.net|medium\.com|substack\.com|behance\.net|dribbble\.com|upwork\.com)$/i;
+
+/** Profile links (LinkedIn, GitHub…) among the site's menu and footer links. */
+export function socialProfiles(links: { href?: string }[]): string[] {
+  const urls = links
+    .map(({ href }) => {
+      if (!href) return null;
+      try {
+        const url = new URL(href);
+        return /^https?:$/.test(url.protocol) && SOCIAL_HOSTS.test(url.hostname) ? url.href : null;
+      } catch {
+        return null;
+      }
+    })
+    .filter((url): url is string => Boolean(url));
+  return [...new Set(urls)];
+}
+
+export function personSchema(input: {
+  name: string;
+  jobTitle?: string;
+  description?: string;
+  image?: string | null;
+  sameAs?: string[];
+  knowsAbout?: string[];
+}) {
+  return {
+    "@type": "Person",
+    "@id": personId(),
+    name: input.name,
+    url: toAbsoluteUrl("/"),
+    jobTitle: input.jobTitle || undefined,
+    description: toDescription(input.description, 300) || undefined,
+    image: input.image ? toAbsoluteUrl(input.image) : undefined,
+    sameAs: input.sameAs?.length ? input.sameAs : undefined,
+    knowsAbout: input.knowsAbout?.length ? input.knowsAbout : undefined,
+  };
+}
+
+export function websiteSchema(input: { name: string; description?: string }) {
+  return {
+    "@type": "WebSite",
+    "@id": websiteId(),
+    name: input.name,
+    url: toAbsoluteUrl("/"),
+    description: toDescription(input.description) || undefined,
+    inLanguage: "en",
+    publisher: { "@id": personId() },
+  };
+}
+
+export function breadcrumbSchema(items: { name: string; path: string }[]) {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: toAbsoluteUrl(item.path),
+    })),
+  };
+}
+
+/** Several schema.org nodes in one JSON-LD script. */
+export const graph = (...nodes: object[]) => ({ "@context": "https://schema.org", "@graph": nodes });

@@ -62,7 +62,7 @@ const Blog = ({ initial }: { initial: PostsResponse }) => {
     initialData: search ? undefined : initial,
     staleTime: 60000,
     queryKey: ["posts", search],
-    queryFn: () => apiFetch<PostsResponse>(`/posts${search ? `?q=${encodeURIComponent(search)}` : ""}`),
+    queryFn: () => apiFetch<PostsResponse>(`/posts?pageSize=50${search ? `&q=${encodeURIComponent(search)}` : ""}`),
   });
 
   const allPosts = useMemo(() => data?.data ?? [], [data]);
@@ -167,7 +167,7 @@ const Blog = ({ initial }: { initial: PostsResponse }) => {
                     src={featuredPost.heroImageUrl}
                     alt={featuredPost.title}
                     className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                    loading="lazy"
+                    fetchPriority="high"
                   />
                 ) : (
                   <div className="w-full h-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">

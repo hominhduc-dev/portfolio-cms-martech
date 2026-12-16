@@ -2,7 +2,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import BlogPost, { type Post, type RelatedPost } from "@/components/BlogPost";
 import JsonLd from "@/components/JsonLd";
-import { metadataFor, toAbsoluteUrl } from "@/lib/seo";
+import { AUTHOR_NAME, breadcrumbSchema, graph, metadataFor, personId, toAbsoluteUrl, toDescription } from "@/lib/seo";
 import { content, postBySlug, publishedSlugs } from "@/lib/content";
 import { estimatePostReadingMinutes, renderPost } from "@/lib/render-post";
 
@@ -30,14 +30,16 @@ const post = async (params: Props["params"]) => postBySlug<PostWithSeo>((await p
 
 export async function generateMetadata({ params }: Props) {
   const data = await post(params);
-  return metadataFor(
-    data.seoTitle || data.title + " | Nhan Ho",
-    data.seoDescription || data.excerpt || data.title,
-    "/blog/" + data.slug,
-    data.ogImageUrl || data.heroImageUrl,
-    data.publishedAt,
-    data.canonicalUrl,
-  );
+  return metadataFor({
+    title: data.seoTitle || data.title,
+    exactTitle: Boolean(data.seoTitle),
+    description: data.seoDescription || data.excerpt || data.title,
+    path: "/blog/" + data.slug,
+    image: data.ogImageUrl || data.heroImageUrl,
+    imageAlt: data.title,
+    canonical: data.canonicalUrl,
+    article: { publishedTime: data.publishedAt, modifiedTime: data.updatedAt, tags: data.tags },
+  });
 }
 
 export default async function Article({ params }: Props) {
@@ -71,20 +73,33 @@ export default async function Article({ params }: Props) {
     .slice(0, 3)
     .map(({ score: _score, ...rest }) => rest);
 
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: data.title,
-    description: seoDescription || data.excerpt || undefined,
-    datePublished: data.publishedAt || undefined,
-    dateModified: data.updatedAt || data.publishedAt || undefined,
-    image: ogImageUrl || data.heroImageUrl ? [toAbsoluteUrl((ogImageUrl || data.heroImageUrl)!)] : undefined,
-    author: {
-      "@type": "Person",
-      name: "Nhan Ho",
+  const url = toAbsoluteUrl(`/blog/${data.slug}`);
+  const image = ogImageUrl || data.heroImageUrl;
+  const schema = graph(
+    {
+      "@type": "BlogPosting",
+      "@id": url + "#article",
+      headline: data.title,
+      description: toDescription(seoDescription || data.excerpt) || undefined,
+      url,
+      mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl || url },
+      datePublished: data.publishedAt || undefined,
+      dateModified: data.updatedAt || data.publishedAt || undefined,
+      image: image ? [toAbsoluteUrl(image)] : undefined,
+      keywords: data.tags.length ? data.tags.join(", ") : undefined,
+      articleSection: data.tags[0] || undefined,
+      timeRequired: readingMinutes ? `PT${readingMinutes}M` : undefined,
+      inLanguage: "en",
+      isPartOf: { "@id": toAbsoluteUrl("/blog#blog") },
+      author: { "@type": "Person", "@id": personId(), name: AUTHOR_NAME, url: toAbsoluteUrl("/") },
+      publisher: { "@id": personId() },
     },
-    mainEntityOfPage: canonicalUrl || toAbsoluteUrl(`/blog/${data.slug}`),
-  };
+    breadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Insights", path: "/blog" },
+      { name: data.title, path: `/blog/${data.slug}` },
+    ]),
+  );
 
   return (
     <BlogPost data={data} toc={toc} readingMinutes={readingMinutes} relatedPosts={relatedPosts}>

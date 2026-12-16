@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { content } from "@/lib/content";
-import { metadataFor, getSiteUrl } from "@/lib/seo";
+import { breadcrumbSchema, graph, metadataFor, personId, toAbsoluteUrl } from "@/lib/seo";
 
 type Project = {
   id: number;
@@ -23,15 +23,24 @@ type ProjectsResponse = {
   data: Project[];
 };
 
-export const metadata = metadataFor("Projects | Nhan Ho", "Marketing operations, automation and growth systems.", "/projects");
+export const metadata = metadataFor({
+  title: "Projects: Marketing Automation & Growth Systems",
+  description:
+    "Selected marketing operations projects: email infrastructure, CRM, n8n automation and growth systems built for marketing and revenue teams.",
+  path: "/projects",
+});
 const Projects = async () => {
   const data = await content<ProjectsResponse>("/projects");
   const projects = data?.data ?? [];
-  const siteUrl = getSiteUrl();
-  const jsonLd =
-    projects.length > 0
-      ? {
-          "@context": "https://schema.org",
+  const jsonLd = graph(
+    {
+      "@type": "CollectionPage",
+      "@id": toAbsoluteUrl("/projects"),
+      name: "Projects",
+      url: toAbsoluteUrl("/projects"),
+      author: { "@id": personId() },
+      ...(projects.length > 0 && {
+        mainEntity: {
           "@type": "ItemList",
           itemListElement: projects.map((project, index) => ({
             "@type": "ListItem",
@@ -40,16 +49,24 @@ const Projects = async () => {
               "@type": "CreativeWork",
               name: project.title,
               description: project.summary,
-              url: siteUrl ? `${siteUrl}/projects` : undefined,
+              keywords: project.tags.length ? project.tags.join(", ") : undefined,
+              dateCreated: /^\d{4}$/.test(project.year) ? project.year : undefined,
+              url: project.link || undefined,
+              creator: { "@id": personId() },
             },
           })),
-        }
-      : undefined;
+        },
+      }),
+    },
+    breadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Projects", path: "/projects" },
+    ]),
+  );
 
   return (
     <div className="public-site min-h-screen bg-background">
-      
-      {jsonLd && <JsonLd value={jsonLd} />}
+      <JsonLd value={jsonLd} />
       <Header />
       <main className="pt-24 sm:pt-32 pb-14 sm:pb-20">
         <div className="container mx-auto">

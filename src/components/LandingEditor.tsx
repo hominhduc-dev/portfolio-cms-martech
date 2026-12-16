@@ -87,8 +87,8 @@ const fields: Record<Panel, Field[]> = {
   seo: ["heroTitle", "heroHighlight", "seoDescription"],
 };
 const labels: Partial<Record<Field, string>> = {
-  heroTitle: "SEO title",
-  heroHighlight: "SEO title suffix",
+  heroTitle: "Home page title · e.g. Nhan Ho",
+  heroHighlight: "Home page title, continued · e.g. — AI Automation Engineer",
   seoDescription: "Meta description (optional)",
   aboutImageUrl: "Portrait URL",
   aboutDescription: "Biography · one paragraph per line",
@@ -97,7 +97,7 @@ const labels: Partial<Record<Field, string>> = {
   heroSecondaryText: "Secondary button",
   heroPrimaryLink: "Primary link",
   heroSecondaryLink: "Secondary link",
-  aboutJobTitle: "Illustration caption",
+  aboutJobTitle: "Job title · caption, hidden H1 text and schema",
   logoUrl: "Logo URL (optional)",
   heroSubtitle: "Introduction",
 };

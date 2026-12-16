@@ -104,3 +104,19 @@ test("the RSS feed escapes content and dates items", () => {
   assert.match(xml, /<category>CRM<\/category>/);
   assert.match(xml, /rel="self"/);
 });
+
+test("the site URL falls back to Vercel's production domain, not localhost", async () => {
+  const { getSiteUrl } = await import("../src/lib/seo.ts");
+  const saved = { site: process.env.SITE_URL, vercel: process.env.VERCEL_PROJECT_PRODUCTION_URL };
+  try {
+    delete process.env.SITE_URL;
+    process.env.VERCEL_PROJECT_PRODUCTION_URL = "hohoangnhan.cv";
+    assert.equal(getSiteUrl(), "https://hohoangnhan.cv");
+    process.env.SITE_URL = "https://example.com/";
+    assert.equal(getSiteUrl(), "https://example.com");
+  } finally {
+    process.env.SITE_URL = saved.site;
+    if (saved.vercel === undefined) delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+    else process.env.VERCEL_PROJECT_PRODUCTION_URL = saved.vercel;
+  }
+});

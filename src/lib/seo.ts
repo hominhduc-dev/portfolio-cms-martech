@@ -36,7 +36,18 @@ export const DEFAULT_OG_IMAGE = ogImagePath.page("home");
 /** Google truncates meta descriptions at roughly 155–160 characters. */
 const DESCRIPTION_LIMIT = 160;
 
-export const getSiteUrl = () => (process.env.SITE_URL || process.env.VITE_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+/**
+ * Public origin of the site. SITE_URL should be set; on Vercel a missing one
+ * falls back to the project's production domain, never to localhost, so
+ * canonical URLs and the sitemap cannot point at a machine nobody can reach.
+ */
+export const getSiteUrl = () =>
+  (
+    process.env.SITE_URL ||
+    process.env.VITE_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL : "") ||
+    "http://localhost:3000"
+  ).replace(/\/$/, "");
 export const toAbsoluteUrl = (path: string) => new URL(path, getSiteUrl()).href;
 
 /**
@@ -170,6 +181,19 @@ export function websiteSchema(input: { name: string; description?: string }) {
     description: toDescription(input.description) || undefined,
     inLanguage: "en",
     publisher: { "@id": personId() },
+  };
+}
+
+/** The home page as a profile of the person (Google's ProfilePage). */
+export function profilePageSchema(input: { name: string; dateModified?: string | null }) {
+  return {
+    "@type": "ProfilePage",
+    "@id": toAbsoluteUrl("/#profile"),
+    url: toAbsoluteUrl("/"),
+    name: input.name,
+    isPartOf: { "@id": websiteId() },
+    mainEntity: { "@id": personId() },
+    dateModified: input.dateModified || undefined,
   };
 }
 

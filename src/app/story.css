@@ -1143,3 +1143,15 @@
   animation-timeline: view();
   animation-range: entry 55% cover 45%;
 }
+@media (max-width: 740px) and (prefers-reduced-motion: no-preference) {
+  .story-traveller:not([hidden]),
+  .story-traveller > div:first-child {
+    will-change: transform;
+  }
+  .story-traveller > div:first-child {
+    box-shadow: 0 5px 14px #140b051c;
+  }
+  .story-traveller img {
+    backface-visibility: hidden;
+  }
+}

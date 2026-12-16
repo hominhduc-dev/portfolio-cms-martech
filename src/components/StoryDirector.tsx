@@ -6,6 +6,10 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 const clamp = gsap.utils.clamp(0, 1);
+const smooth = (value: number) => {
+  const t = clamp(value);
+  return t * t * (3 - 2 * t);
+};
 const ease = gsap.parseEase("power1.inOut");
 
 export default function StoryDirector() {
@@ -45,6 +49,8 @@ export default function StoryDirector() {
           .querySelector(".story-photo")!
           .cloneNode() as HTMLImageElement;
         const frame = document.createElement("div");
+        const baseSize = 384;
+        frame.style.width = baseSize + "px";
         frame.append(photo);
         const bundled = photo.getAttribute("src") === portraits.cutout;
         if (bundled) {
@@ -102,6 +108,10 @@ export default function StoryDirector() {
           ),
         }));
         // The original hero nodes keep their identity and fly to matching CMS entries.
+        // Match the CSS sticky stage (100svh), independent of browser chrome.
+        const mobile = window.matchMedia("(max-width: 740px)");
+        let viewport = stage.offsetHeight;
+        let orbitComplete = false;
         function fly(
           left: number,
           top: number,
@@ -115,10 +125,12 @@ export default function StoryDirector() {
           const section = toolkit.getBoundingClientRect();
 
           const progress = clamp(
-            (innerHeight * 0.55 - section.top) /
-              Math.max(1, section.height - innerHeight * 0.28),
+            (viewport * 0.55 - section.top) /
+              Math.max(1, section.height - viewport * 0.28),
           );
 
+          if (progress === 1 && orbitComplete) return size;
+          orbitComplete = progress === 1;
           const blend = ease(clamp(distance / 220));
           const radius = size * (0.6 + 0.2 * ease(clamp(progress * 5)));
           const widths = nodes.map((node) => node.offsetWidth);
@@ -181,36 +193,34 @@ export default function StoryDirector() {
         function centerAbout() {
           if (!linked || !wrapper) return;
           const headerHeight = header?.getBoundingClientRect().height ?? 0;
-          const center = (innerHeight + headerHeight) / 2;
+          const center = (viewport + headerHeight) / 2;
           const slot = about.querySelector<HTMLElement>(".story-stop")!;
           const offset =
             slot.getBoundingClientRect().top +
             slot.offsetHeight / 2 -
             about.getBoundingClientRect().top;
-          const fits = about.offsetHeight <= innerHeight - headerHeight - 32;
+          const fits = about.offsetHeight <= viewport - headerHeight - 32;
           const anchor = fits ? about.offsetHeight / 2 : offset;
           const inset = center - anchor;
           landingY = inset + offset;
-          releaseY = Math.min(innerHeight, inset + about.offsetHeight);
+          releaseY = Math.min(viewport, inset + about.offsetHeight);
           wrapper.style.setProperty("--about-inset", inset + "px");
-          wrapper.style.setProperty(
-            "--about-tail",
-            innerHeight - releaseY + "px",
-          );
-          render();
+          wrapper.style.setProperty("--about-tail", viewport - releaseY + "px");
         }
 
         // Follow live layout, including sticky headings and late font changes.
         let wasActive = false;
         function render() {
-          const remaining =
-            hero!.getBoundingClientRect().bottom - stage!.offsetHeight;
+          const remaining = hero!.getBoundingClientRect().bottom - viewport;
           const active = remaining < 0;
-          hero!.classList.toggle("in-flight", active);
-          layer.hidden = !active;
+          if (active !== wasActive) {
+            hero!.classList.toggle("in-flight", active);
+            layer.hidden = !active;
+          }
           if (!active) {
             if (!wasActive) return;
             wasActive = false;
+            orbitComplete = false;
             wrapper?.style.removeProperty("--about-exit");
             for (const { node, target } of routes) {
               node.style.removeProperty("transform");
@@ -221,7 +231,7 @@ export default function StoryDirector() {
           }
           wasActive = true;
           const box = art!.getBoundingClientRect();
-          const mid = innerHeight * 0.46;
+          const mid = viewport * 0.46;
           let left = box.left + box.width / 2;
           let top = box.top + box.height / 2;
           let size = box.width * 0.88;
@@ -231,17 +241,27 @@ export default function StoryDirector() {
           let tone = "automation";
 
           function park() {
+            if (mobile.matches && tone !== "contact") {
+              // Keep the portrait above the reading column as it moves to the edge.
+              const edge = 14;
+              const drift = smooth((viewport * 0.38 - top) / (viewport * 0.46));
+              left += (innerWidth - edge - left) * drift;
+              top += (viewport * 0.43 - top) * drift;
+              size += (edge * 1.35 - size) * smooth(drift * 1.35);
+              radius += (50 - radius) * drift;
+              return;
+            }
             // In long reading gaps park the portrait in the margin, clear of copy.
             const travel = ease(
               clamp(
-                (Math.min(158, innerHeight * 0.24) - top) /
-                  Math.min(158, innerHeight * 0.24),
+                (Math.min(158, viewport * 0.24) - top) /
+                  Math.min(158, viewport * 0.24),
               ),
             );
             const edge = Math.min(42, Math.max(14, innerWidth * 0.032));
             if (tone !== "contact") {
               left += (innerWidth - edge - left) * travel;
-              top += (innerHeight * 0.3 - top) * travel;
+              top += (viewport * 0.3 - top) * travel;
               size += (edge * 1.45 - size) * ease(clamp(travel * 1.7));
               radius += (50 - radius) * travel;
             }
@@ -279,24 +299,47 @@ export default function StoryDirector() {
             const direct = bridge && slot === slots[0];
             const isAbout = linked && slot.closest("#about");
             const end = isAbout ? landingY : mid;
+            const phone = mobile.matches;
+            const start = viewport * (phone ? 1.1 : 0.92);
+            const ratio = clamp((start - y) / (start - end));
             const progress = direct
               ? ease(clamp(-remaining / Math.max(1, y - remaining - end)))
-              : ease(
-                  clamp((innerHeight * 0.92 - y) / (innerHeight * 0.92 - end)),
-                );
+              : phone
+                ? ratio
+                : ease(ratio);
             if (!progress) break;
 
             const block =
               slot.closest<HTMLElement>("[data-block]")!.dataset.block!;
+            // Take the outside edge around the Toolkit labels on the way to Services.
+            if (phone && block === "services" && tone === "toolkit") {
+              const across = smooth(progress / 0.55);
+              const down = smooth((progress - 0.35) / 0.65);
+              left += (rect.left + rect.width / 2 - left) * across;
+              size += (rect.width - size) * smooth(progress / 0.46);
+              top += (y - top) * down;
+              if (progress > 0.5) tone = block;
+              if (progress < 1) break;
+              park();
+              continue;
+            }
             // Move into the empty slot first, then expand without covering text.
-            const approach = direct ? progress : ease(clamp(progress / 0.72));
-            const expand = direct
-              ? progress
-              : ease(clamp((progress - 0.67) / 0.33));
+            const approach = phone
+              ? smooth((progress - 0.38) / 0.62)
+              : direct
+                ? progress
+                : ease(clamp(progress / 0.72));
+            const expand = phone
+              ? approach
+              : direct
+                ? progress
+                : ease(clamp((progress - 0.67) / 0.33));
             const mix = (a: number, b: number) =>
               gsap.utils.interpolate(a, b, approach);
             left = mix(left, rect.left + rect.width / 2);
-            top = mix(top, direct && progress < 1 ? end : y);
+            top = phone
+              ? top + (y - top) * smooth(progress / 0.48)
+              : mix(top, direct && progress < 1 ? end : y);
             size = gsap.utils.interpolate(size, rect.width, expand);
             radius = mix(radius, block === "about" ? 9 : 50);
             mono = mix(mono, block === "insights" ? 1 : 0);
@@ -305,25 +348,38 @@ export default function StoryDirector() {
             if (progress === 1 && !isAbout) park();
           }
 
-          if (linked) wrapper?.style.setProperty("--about-exit", String(exit));
           const diameter = fly(left, top, size, -remaining);
-          layer.dataset.tone = tone;
+          if (linked) wrapper?.style.setProperty("--about-exit", String(exit));
+          if (layer.dataset.tone !== tone) layer.dataset.tone = tone;
           layer.style.transform = `translate3d(${left}px,${top}px,0)`;
-          frame.style.width = diameter + "px";
+          frame.style.transform = `scale(${diameter / baseSize})`;
           frame.style.borderRadius = radius + "%";
           photo.style.scale = String(zoom);
           if (!bundled) frame.style.filter = `grayscale(${mono})`;
         }
-        const observer = new ResizeObserver(centerAbout);
+        let pending = 0;
+        function schedule() {
+          if (pending) return;
+          pending = requestAnimationFrame(() => {
+            pending = 0;
+            render();
+          });
+        }
+        const observer = new ResizeObserver(() => {
+          viewport = stage.offsetHeight;
+          centerAbout();
+          schedule();
+        });
+        observer.observe(stage);
         if (linked && wrapper) {
           wrapper.classList.add("about-hold");
           observer.observe(about);
           if (header) observer.observe(header);
-          window.addEventListener("resize", centerAbout);
+
           centerAbout();
         }
         window.addEventListener("scroll", render, { passive: true });
-        window.addEventListener("resize", render);
+        window.addEventListener("resize", schedule);
         render();
 
         const cards = main.querySelectorAll<HTMLElement>(
@@ -347,13 +403,13 @@ export default function StoryDirector() {
 
         return () => {
           observer.disconnect();
-          window.removeEventListener("resize", centerAbout);
+          cancelAnimationFrame(pending);
           wrapper?.classList.remove("about-hold");
           wrapper?.style.removeProperty("--about-inset");
           wrapper?.style.removeProperty("--about-tail");
           wrapper?.style.removeProperty("--about-exit");
           window.removeEventListener("scroll", render);
-          window.removeEventListener("resize", render);
+          window.removeEventListener("resize", schedule);
           slots.forEach((el) => el.classList.remove("story-stop"));
           hero.classList.remove("in-flight");
           dock?.style.removeProperty("--turn");

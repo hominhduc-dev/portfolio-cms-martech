@@ -23,15 +23,16 @@ const Header = ({
   logo = "",
 }) => {
   const pathname = usePathname();
+  const home = pathname === "/story-preview" ? "/story-preview" : "/";
   const handleContactClick = () => {
-    window.location.href = "/#contact";
+    window.location.href = home + "#contact";
   };
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 masthead bg-background/95 backdrop-blur-md border-b">
       <div className="container mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-3">
         <Link
-          href="/"
+          href={home}
           className={
             logo ? "flex items-center gap-2 font-bold text-xl" : "brand"
           }

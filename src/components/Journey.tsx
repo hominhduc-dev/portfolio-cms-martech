@@ -1,3 +1,4 @@
+import { portraitUrl } from "@/lib/portrait";
 import SectionFlow from "./SectionFlow";
 
 import type { Landing } from "@/lib/landing";
@@ -15,6 +16,7 @@ const Journey = ({
     <SectionFlow id="journey">
       <div className="container mx-auto max-w-4xl">
         <div className="text-center mb-16">
+          <img className="story-milestone" src={portraitUrl(copy.aboutImageUrl, "avatar")} width="160" height="160" alt="" loading="lazy" />
           <span className="inline-block text-primary text-sm font-medium tracking-wider uppercase mb-4">
             {copy.journeyLabel}
           </span>

@@ -35,30 +35,6 @@
       animation-timeline: scroll(root block);
     }
 
-    /* Use the hero's own exit even when the editor reorders sections. */
-    .portfolio #hero { view-timeline: --hero block; overflow-x: clip; }
-    @media (min-width: 901px) and (min-height: 680px) {
-      .landing[data-static="false"] #hero[data-static="false"]::after {
-        content: "";
-        display: block;
-        height: 38svh;
-      }
-      .landing[data-static="false"] #hero[data-static="false"] > .intro {
-        position: sticky;
-        top: 0;
-      }
-    }
-    .portfolio :where(.portrait, .portrait-frame img, .orbit, .hero-copy),
-    .portfolio .portrait::before {
-      animation: diagram-drift linear both;
-      animation-timeline: --hero;
-      animation-range: exit-crossing 0% exit-crossing 52svh;
-    }
-    .portfolio .portrait-frame img { animation-name: portrait-zoom; }
-    .portfolio .orbit { animation-name: orbit-turn; }
-    .portfolio .hero-copy { animation-name: copy-lift; }
-    .portfolio .portrait::before { --drift: -12%; }
-
     .portfolio :where(.toolkit, .service-heading, .service-card, .journey-card, .notes .kicker) {
       animation: arrive ease-out both;
       animation-timeline: view(block);
@@ -148,14 +124,11 @@
       }
     }
     @media (max-width: 767px) {
-      .portfolio { --rise: 14px; --drift: 18px; --step: 8px; }
+      .portfolio { --rise: 14px; --step: 8px; }
     }
   }
 }
 
-@keyframes portrait-zoom { to { scale: 1.38; } }
-@keyframes orbit-turn { to { rotate: 55deg; } }
-@keyframes copy-lift { to { translate: 0 -12%; } }
 @keyframes service-rise {
   from { transform: translateY(var(--rise, 90px)) scale(.8); opacity: .15; }
   to { transform: none; opacity: 1; }
@@ -163,10 +136,6 @@
 @keyframes figure-zoom { from { scale: 1.1; } to { scale: 1; } }
 @keyframes read-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes draw-path { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@keyframes diagram-drift {
-  from { transform: translateY(0) scale(1); }
-  to { transform: translateY(var(--drift, 26px)) scale(1); }
-}
 @keyframes arrive {
   from { opacity: var(--entry-opacity, .15); translate: var(--offset, 0px) var(--rise, 68px); }
   to { opacity: 1; translate: 0 0; }

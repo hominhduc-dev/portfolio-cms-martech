@@ -1,5 +1,5 @@
-<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 500" role="img" aria-label="Email, CRM and analytics connected by automation">
-<style>svg:target *{animation:none!important}
+<svg id="still" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 500" role="img" aria-label="Email, CRM and APIs connected by automation">
+<style>.packet{opacity:0}svg:target *{animation:none!important}
 /* The embedding page passes its active color-scheme to this SVG. */
 @media (prefers-color-scheme: dark) {
   #d circle { fill: #564634; }
@@ -27,6 +27,11 @@
   .cap { animation-delay: .24s; }
   .nodes { animation-delay: .38s; }
   @keyframes assemble { from { opacity: 0; translate: 0 -34px; } to { opacity: 1; translate: 0 0; } }
+.packet {stroke-width:6; stroke-linecap:round; stroke-dasharray:.085 .915; filter:drop-shadow(0 0 5px currentColor); animation:packet 3.6s linear infinite}
+.packet:nth-child(4){animation-delay:-.9s}
+.packet:nth-child(5){animation-delay:-1.8s}
+.packet:nth-child(6){animation-delay:-2.7s}
+@keyframes packet {0%{stroke-dashoffset:.09;opacity:0} 4%,28%{opacity:1} 34%,100%{stroke-dashoffset:-1;opacity:0}}
 .trace{stroke-dasharray:4 14;animation:run 3s linear infinite}@keyframes run{to{stroke-dashoffset:-72}}}</style><defs>
 <pattern id="d" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#b2c5ed"/></pattern>
 <linearGradient id="b" x2="1" y2="1"><stop stop-color="#92caff"/><stop offset=".55" stop-color="#3562ff"/><stop offset="1" stop-color="#1227d7"/></linearGradient>
@@ -37,7 +42,12 @@
 <g id="chip" filter="url(#s)"><rect x="-34" y="-34" width="68" height="68" rx="17" fill="white" stroke="#dce6ff"/></g>
 </defs>
 <rect x="8" y="8" width="524" height="484" fill="url(#d)" opacity=".7"/>
-<g class="connections" fill="none" stroke="#5282ff" stroke-width="2"><path d="M70 125V210L245 308M470 116V197L310 290M70 380V342L178 282M470 385V332L365 274" opacity=".25"/><path class="trace" d="M70 125V210L245 308M470 116V197L310 290M70 380V342L178 282M470 385V332L365 274"/></g>
+<g class="connections" fill="none" stroke="#5282ff" stroke-width="2"><path d="M70 125V210L245 308M470 116V197L310 290M70 380V342L178 282M470 385V332L365 274" opacity=".25"/><path class="trace" d="M70 125V210L245 308M470 116V197L310 290M70 380V342L178 282M470 385V332L365 274"/>
+<path class="packet" pathLength="1" d="M70 125V210L245 308"/>
+<path class="packet" pathLength="1" d="M470 116V197L310 290"/>
+<path class="packet" pathLength="1" d="M70 380V342L178 282"/>
+<path class="packet" pathLength="1" d="M470 385V332L365 274"/>
+</g>
 <g class="base" transform="translate(270 315)"><use href="#layer"/><use href="#tile" transform="scale(.8)" fill="none" stroke="#80a4ff"/></g>
 <g class="core" transform="translate(270 245)" filter="url(#s)"><use href="#tile" y="16" fill="#1635cc"/><use href="#tile" fill="url(#b)" stroke="#80ceff" stroke-width="2"/><use href="#tile" transform="scale(.83)" stroke="#b9ecff" fill="none"/></g>
 <g class="cap"><use href="#layer" x="270" y="174" />
@@ -46,5 +56,5 @@
 <g transform="translate(70 125)"><use href="#chip"/><rect x="-17" y="-12" width="34" height="24" rx="4"/><path d="M-16 -10L0 2L16 -10"/></g>
 <g transform="translate(470 116)"><use href="#chip"/><ellipse cy="-11" rx="14" ry="6"/><path d="M-14 -11V11A14 6 0 0 0 14 11V-11M-14 0A14 6 0 0 0 14 0"/></g>
 <g transform="translate(70 380)"><use href="#chip"/><path d="M-18 0L-7 -11M-18 0L-7 11M18 0L7 -11M18 0L7 11M4 -16L-4 16"/></g>
-<g transform="translate(470 385)"><use href="#chip"/><path stroke-width="7" d="M-12 15V3M0 15V-6M12 15V-16"/></g></g>
-<g class="labels" text-anchor="middle" font-family="Consolas" font-size="14" fill="#354f82"><text x="70" y="76">Email</text><text x="470" y="67">CRM</text><text x="70" y="439">API</text><text x="470" y="444">Analytics</text></g></svg>
+<g transform="translate(470 385)"><use href="#chip"/><path d="M-13 0H-3L5 -10H13M-3 0L5 10H13"/><circle cx="-17" cy="0" r="4"/><circle cx="17" cy="-10" r="4"/><circle cx="17" cy="10" r="4"/></g></g>
+<g class="labels" text-anchor="middle" font-family="Consolas" font-size="14" fill="#354f82"><text x="70" y="76">Email</text><text x="470" y="67">CRM</text><text x="70" y="439">API</text><text x="470" y="444">Automation</text></g></svg>

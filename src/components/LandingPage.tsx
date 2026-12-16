@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Header from "@/components/Header";
+import StoryDirector from "./StoryDirector";
 import Hero, { Toolkit } from "@/components/Hero";
 import About from "@/components/About";
 import Services from "@/components/Services";
@@ -69,24 +70,24 @@ export default function LandingPage({
         title={a.aboutTitle}
         description={a.aboutDescription}
         role={a.aboutJobTitle}
-        still={!d.motion || d.still.includes("about")}
-        workflowUrl={a.workflowUrl}
+        photo={a.aboutImageUrl}
         primaryText={a.heroPrimaryText}
         primaryLink={link(a.heroPrimaryLink)}
         secondaryText={a.heroSecondaryText}
         secondaryLink={link(a.heroSecondaryLink)}
       />
     ),
-    services: <Services items={services} copy={a} />,
+    services: <Services items={services} copy={a} still={!d.motion || d.still.includes("services")} />,
     journey: <Journey items={journey} copy={a} />,
     insights: (
       <section className="notes">
+        <div className="story-slot" aria-hidden="true" />
         <span className="kicker">{a.insightsLabel}</span>
         <h2>
           {a.insightsTitle} <em>{a.insightsAccent}</em>
         </h2>
         {posts.slice(0, d.postCount).map((post) => (
-          <Link key={post.slug} href={"/blog/" + post.slug}>
+          <Link key={post.slug || post.title} href={post.slug ? "/blog/" + post.slug : "/blog"}>
             {post.title}
             <span>↗</span>
           </Link>
@@ -126,6 +127,7 @@ export default function LandingPage({
         />
       )}
       <main className="portfolio">
+        {d.motion && shown.includes("hero") && !d.still.includes("hero") && <StoryDirector />}
         {shown.map((key, index) => (
           <div
             key={key}

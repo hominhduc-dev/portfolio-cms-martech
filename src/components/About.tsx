@@ -1,11 +1,10 @@
-import WorkflowImage from "./WorkflowImage";
+import { portraitUrl } from "@/lib/portrait";
 
 type AboutProps = {
   badge?: string;
   title?: string;
   description?: string[];
-  still?: boolean;
-  workflowUrl?: string;
+  photo: string;
   role?: string;
   primaryText?: string;
   primaryLink?: string;
@@ -21,13 +20,18 @@ const About = ({
     "On this site, you'll learn how all parts of a company connect, from campaigns to backend workflows. I share my journey of moving from marketing into software engineering.",
     "My mission is to teach marketers and founders how to enter this technical side of the industry with clear guides, real examples, and services you can hire me for.",
   ],
-  primaryText = "Let’s work together", primaryLink = "#contact",
-  secondaryText = "Explore guides", secondaryLink = "/blog",
-  still, workflowUrl,
+  primaryText = "Let’s work together",
+  primaryLink = "#contact",
+  secondaryText = "Explore guides",
+  secondaryLink = "/blog",
+  photo,
   role = "Marketing Ops & Engineer",
 }: AboutProps) => {
   return (
-    <section id="about" className="py-16 sm:py-24 px-4 sm:px-6 bg-gradient-subtle">
+    <section
+      id="about"
+      className="py-16 sm:py-24 px-4 sm:px-6 bg-gradient-subtle"
+    >
       <div className="container mx-auto max-w-6xl">
         <div className="grid gap-12 lg:gap-20 items-center md:grid-cols-2">
           <div>
@@ -47,9 +51,17 @@ const About = ({
               {secondaryLink && <a href={secondaryLink}>{secondaryText} ↗</a>}
             </nav>
           </div>
-          
+
           <figure className="system-figure">
-            {workflowUrl ? <img src={workflowUrl} alt={role} /> : <WorkflowImage still={still}/>}
+            <div className="story-slot" aria-hidden="true" />
+            <img
+              className="about-photo"
+              src={portraitUrl(photo)}
+              alt=""
+              width={384}
+              height={384}
+              loading="lazy"
+            />
             <figcaption>{role}</figcaption>
           </figure>
         </div>

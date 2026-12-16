@@ -27,8 +27,8 @@ export const defaultContent = {
   insightsAccent: "notes.",
   articlesText: "Browse all articles →",
   contactLabel: "Contact",
-  contactTitle: "Let’s",
-  contactAccent: "talk.",
+  contactTitle: "Let’s build something",
+  contactAccent: "together.",
   contactIntro:
     "Have a role in mind or a project you’d like to build? Tell me about your team and what you need.",
   nameHint: "Nhan Ho",
@@ -260,7 +260,7 @@ const anchors = ["about", "services", "journey"].map((id) => ({
   href: "/#" + id,
 }));
 export const initialDesign: Landing["design"] = {
-  order: [...sections],
+  order: ["hero", "about", "toolkit", "services", "journey", "insights", "cta", "contact"],
   hidden: [],
   still: [],
   motion: true,

@@ -1,6 +1,7 @@
 import "@/index.css";
 import "./editorial.css";
 import "./motion.css";
+import "./story.css";
 import { Inter } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { getSiteUrl } from "@/lib/seo";

@@ -42,7 +42,6 @@ const fields: Record<Panel, Field[]> = {
     "aboutBadge",
     "aboutTitle",
     "aboutDescription",
-    "workflowUrl",
     "aboutJobTitle",
     "heroPrimaryText",
     "heroPrimaryLink",
@@ -54,6 +53,7 @@ const fields: Record<Panel, Field[]> = {
     "servicesTitle",
     "servicesAccent",
     "servicesIntro",
+    "workflowUrl",
   ],
   journey: ["journeyLabel", "journeyTitle", "journeyIntro"],
   insights: [

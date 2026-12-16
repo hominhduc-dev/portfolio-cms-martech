@@ -76,8 +76,6 @@
 @media(min-width:960px) {
   #contact .container { max-width:1152px; display:grid; grid-template-columns:36% 56%; justify-content:space-between; }
   #contact .container > :first-child { text-align:left; padding-top:32px; }
-  #services .container { display:grid; grid-template-columns:30% 65%; justify-content:space-between; align-items:start; }
-  #services .container > :first-child { position:sticky; top:118px; }
   #services .service-card { padding:26px; }
 }
 @media(max-width:900px) {

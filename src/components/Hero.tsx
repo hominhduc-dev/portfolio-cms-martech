@@ -1,3 +1,5 @@
+import { portraitUrl } from "@/lib/portrait";
+import { PortraitLayers, StoryCopy } from "./PortraitStory";
 import type { Landing } from "@/lib/landing";
 import {
   siN8n,
@@ -29,6 +31,12 @@ const icons = [
   siGithub,
 ];
 
+function letters(word: string, offset = 0) {
+  return Array.from(word, (letter, i) => (
+    <span key={i} style={{ animationDelay: (offset + i) * 55 + "ms" }}>{letter}</span>
+  ));
+}
+
 export default function Hero({
   copy,
   available,
@@ -36,68 +44,44 @@ export default function Hero({
   copy: Landing["content"];
   available: (href: string) => boolean;
 }) {
+  const photo = portraitUrl(copy.aboutImageUrl);
   return (
-    <section className="intro">
+    <section className="intro story-stage">
       <div className="intro-grid">
-        <div className="hero-copy">
-          <span className="kicker">{copy.greeting}</span>
-          <h1>
-            {copy.firstName} <em>{copy.lastName}</em>
-          </h1>
-          <div className="disciplines">
-            {copy.discipline} <span>×</span> {copy.specialty}
+        <div className="story-script">
+          <div className="hero-copy">
+            <span className="kicker">{copy.greeting}</span>
+            <h1>
+              {letters(copy.firstName)} <em>{letters(copy.lastName, copy.firstName.length)}</em>
+            </h1>
+            <div className="disciplines">
+              {copy.discipline} <span>×</span> {copy.specialty}
+            </div>
+            <p>{copy.heroSubtitle}</p>
+            <div className="profile-actions">
+              {available(copy.experienceLink) && (
+                <a className="action" href={copy.experienceLink}>
+                  {copy.experienceText}
+                </a>
+              )}
+              {available(copy.freelanceLink) && (
+                <a href={copy.freelanceLink}>{copy.freelanceText}</a>
+              )}
+            </div>
           </div>
-          <p>{copy.heroSubtitle}</p>
-          <div className="profile-actions">
-            {available(copy.experienceLink) && (
-              <a className="action" href={copy.experienceLink}>
-                {copy.experienceText}
-              </a>
-            )}
-            {available(copy.freelanceLink) && (
-              <a href={copy.freelanceLink}>{copy.freelanceText}</a>
-            )}
-          </div>
+          <StoryCopy />
         </div>
         <figure className="portrait">
-          <div className="portrait-frame">
-            <img
-              src={copy.aboutImageUrl?.trim() || "/profile_image.jpg"}
-              width="500"
-              height="500"
-              alt={copy.brand}
-              fetchPriority="high"
-            />
-          </div>
-          <svg aria-hidden="true" className="orbit" viewBox="0 0 500 500">
-            <g transform="rotate(-23 250 250)">
-              <path
-                d="M-22 250a272 100 0 0 0 544 0"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              />
-              <circle cx="128" cy="339" r="7" fill="currentColor" />
-            </g>
-            <g
-              transform="translate(421 63)"
-              stroke="currentColor"
-              strokeWidth="9"
-            >
-              {Array.from({ length: 6 }, (_, i) => (
-                <path
-                  key={i}
-                  d="M0 -44V44"
-                  transform={"rotate(" + i * 30 + ")"}
-                />
-              ))}
-            </g>
-          </svg>
+          <PortraitLayers photo={photo} />
+          <span className="sr-only">{copy.brand}</span>
           <figcaption>
             <span>{copy.signature}</span>
             <span>{copy.caption}</span>
           </figcaption>
         </figure>
+      </div>
+      <div className="story-meter" aria-hidden="true">
+        <span>↓ &nbsp; Scroll to explore</span><i /><span>01 — 03</span>
       </div>
     </section>
   );
@@ -109,6 +93,7 @@ export function Toolkit({ data }: { data: Landing }) {
   );
   return (
     <section className="intro">
+      <div className="story-slot" aria-hidden="true" />
       <div className="toolkit">
         <span>{data.content.toolkitLabel}</span>
         <div className="toolkit-window">
@@ -119,7 +104,7 @@ export function Toolkit({ data }: { data: Landing }) {
             {[0, 1].map((copy) => (
               <ul key={copy} aria-hidden={copy === 1}>
                 {toolkit.map((icon) => (
-                  <li key={icon.slug}>
+                  <li key={icon.slug} data-tool={icon.slug}>
                     <svg
                       width="26"
                       height="26"

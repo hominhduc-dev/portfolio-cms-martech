@@ -1,4 +1,5 @@
 "use client";
+import { portraitUrl } from "@/lib/portrait";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,6 +35,7 @@ const Contact = ({ copy, preview }: { copy: import("@/lib/landing").Landing["con
     <section id="contact" className="py-16 sm:py-24 px-4 sm:px-6 bg-gradient-subtle">
       <div className="container mx-auto max-w-4xl">
         <div className="text-center mb-12">
+          <img className="story-return" width="64" height="64" src={portraitUrl(copy.aboutImageUrl, "avatar")} alt="" loading="lazy" />
           <span className="inline-block text-primary text-sm font-medium tracking-wider uppercase mb-3">{copy.contactLabel}</span>
           <h2 className="font-display text-3xl md:text-4xl font-semibold text-foreground mb-3">{copy.contactTitle} <em>{copy.contactAccent}</em></h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">

@@ -52,12 +52,16 @@ export function revalidateTargets(targets: RevalidateTarget[], slugs: string | s
   for (const target of targets) {
     if (target === "home") {
       revalidatePath("/");
+      revalidatePath("/og/home");
     } else if (target === "blog") {
       revalidatePath("/blog");
       revalidatePath("/blog/[slug]", "page");
       revalidatePath("/feed.xml");
+      revalidatePath("/blog/tag/[tag]", "page");
       for (const slug of slugList) {
-        if (slug) revalidatePath(`/blog/${slug}`);
+        if (!slug) continue;
+        revalidatePath(`/blog/${slug}`);
+        revalidatePath(`/og/post/${slug}`);
       }
     } else if (target === "projects") {
       revalidatePath("/projects");

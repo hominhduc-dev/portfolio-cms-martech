@@ -72,8 +72,10 @@ Landing page + blog with admin, built on Next.js/React (TS) and an Express API (
 - Run `npm run build` then `npm start` behind the reverse proxy on port 3000. The home page, post list, projects, sitemap and RSS feed revalidate after 60 seconds.
 
 ## SEO
-- `/sitemap.xml` lists the pages and every published post (with cover images); posts whose canonical URL points elsewhere are left out. Submit it in Search Console.
+- `/sitemap.xml` lists the pages, every published post (with cover images) and indexed tag pages; posts whose canonical URL points elsewhere are left out. Submit it in Search Console.
 - `/robots.txt` blocks `/api/`; `/admin` and `/api` also answer `X-Robots-Tag: noindex`.
 - `/feed.xml` is an RSS 2.0 feed of the latest 50 posts, linked from every page's `<head>` (use it for newsletters or n8n/Zapier "new post" automations).
 - JSON-LD: `WebSite` + `Person` on the home page, `Blog` + breadcrumbs on `/blog`, `BlogPosting` + breadcrumbs on posts, `CollectionPage` on `/projects`. LinkedIn/GitHub/X… links in the menu or footer become the person's `sameAs` profiles.
 - A post's SEO title from the editor is used as-is; without one the title reads `<post title> | Nhan Ho`. Descriptions are trimmed to 160 characters.
+- Share images: every page gets a generated 1200×630 PNG card (`/og/home`, `/og/blog`, `/og/projects`, `/og/post/<slug>`, `/og/tag/<tag>`) in Be Vietnam Pro, so Vietnamese titles render correctly (font in `assets/fonts`, SIL OFL). An OG image set in the post editor still takes precedence over the generated card.
+- Tag pages: `/blog/tag/<tag>` lists a tag's posts, with `CollectionPage` JSON-LD and breadcrumbs. Tags that differ only in case share one page. A tag with fewer than 2 posts answers `noindex, follow` and is left out of the sitemap. Tag chips, card badges and article headers link to these pages.

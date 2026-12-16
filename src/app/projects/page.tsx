@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { content } from "@/lib/content";
-import { breadcrumbSchema, graph, metadataFor, personId, toAbsoluteUrl } from "@/lib/seo";
+import { PAGES, breadcrumbSchema, graph, metadataFor, ogImagePath, personId, toAbsoluteUrl } from "@/lib/seo";
 
 type Project = {
   id: number;
@@ -24,10 +24,10 @@ type ProjectsResponse = {
 };
 
 export const metadata = metadataFor({
-  title: "Projects: Marketing Automation & Growth Systems",
-  description:
-    "Selected marketing operations projects: email infrastructure, CRM, n8n automation and growth systems built for marketing and revenue teams.",
+  title: PAGES.projects.title,
+  description: PAGES.projects.description,
   path: "/projects",
+  image: ogImagePath.page("projects"),
 });
 const Projects = async () => {
   const data = await content<ProjectsResponse>("/projects");

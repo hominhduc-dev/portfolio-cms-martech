@@ -29,12 +29,9 @@ export const metadata: Metadata = {
   icons: { icon: "/nh-icon.svg", apple: "/profile_image.jpg" },
   formatDetection: { telephone: false, address: false, email: false },
   robots: indexable
-    ? {
-        index: true,
-        follow: true,
-        // Let Google show large image previews and full snippets (Discover, rich results).
-        googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
-      }
+    ? // index/follow is the default, so it is not stated: a page that answers
+      // noindex (404, thin tag pages) then has no contradicting tag.
+      { googleBot: "max-image-preview:large, max-snippet:-1, max-video-preview:-1" }
     : { index: false, follow: false },
   alternates: { types: feedAlternates },
   ...(verification.google || verification.other ? { verification } : {}),

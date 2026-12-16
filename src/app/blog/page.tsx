@@ -1,25 +1,33 @@
-import Blog, { type PostsResponse } from "@/components/BlogPage";
+import Blog from "@/components/BlogPage";
 import JsonLd from "@/components/JsonLd";
-import { content } from "@/lib/content";
-import { estimatePostReadingMinutes } from "@/lib/reading-time";
-import { SITE_NAME, breadcrumbSchema, graph, metadataFor, personId, toAbsoluteUrl, websiteId } from "@/lib/seo";
+import { toListResponse } from "@/lib/blog-list";
+import { allPublishedPosts, content, type PostCard } from "@/lib/content";
+import { PAGES, SITE_NAME, breadcrumbSchema, graph, metadataFor, ogImagePath, personId, toAbsoluteUrl, websiteId } from "@/lib/seo";
+import { collectTags } from "@/lib/tags";
 
-const TITLE = "Email Marketing, CRM & Automation Guides";
-const DESCRIPTION =
-  "Practical guides on email marketing, CRM systems, n8n automation and software engineering for marketers and growing businesses.";
+const page = PAGES.blog;
 
-export const metadata = metadataFor({ title: TITLE, description: DESCRIPTION, path: "/blog" });
+export const metadata = metadataFor({
+  title: page.title,
+  description: page.description,
+  path: "/blog",
+  image: ogImagePath.page("blog"),
+});
 
 export default async function BlogPage() {
   // 50 is the API's largest page: every recent article is linked from the
   // server-rendered list, so crawlers reach it without running the search.
-  const posts = await content<PostsResponse>("/posts?pageSize=50");
+  const [posts, all] = await Promise.all([
+    content<{ data: PostCard[]; meta: { page: number; pageSize: number; total: number } }>("/posts?pageSize=50"),
+    allPublishedPosts().catch(() => []),
+  ]);
+  const tags = collectTags(all.length ? all : posts.data).map(({ slug, name }) => ({ slug, name }));
   const schema = graph(
     {
       "@type": "Blog",
       "@id": toAbsoluteUrl("/blog#blog"),
-      name: `${SITE_NAME} — ${TITLE}`,
-      description: DESCRIPTION,
+      name: `${SITE_NAME} — ${page.title}`,
+      description: page.description,
       url: toAbsoluteUrl("/blog"),
       inLanguage: "en",
       isPartOf: { "@id": websiteId() },
@@ -42,25 +50,11 @@ export default async function BlogPage() {
     <>
       <JsonLd value={schema} />
       <Blog
-        initial={{
-          ...posts,
-          data: posts.data.map(
-            ({ id, title, slug, excerpt, body, readingMinutes, tags, heroImageUrl, status, featured, publishedAt, createdAt }) => ({
-              id,
-              title,
-              slug,
-              excerpt,
-              tags,
-              heroImageUrl,
-              status,
-              featured,
-              publishedAt,
-              createdAt,
-              // The API sends readingMinutes; an older API sends the body instead.
-              readingMinutes: readingMinutes ?? estimatePostReadingMinutes(body || ""),
-            }),
-          ),
-        }}
+        initial={toListResponse(posts.data, posts.meta)}
+        tags={tags}
+        kicker="Field notes"
+        heading={<>Guides & <span className="text-primary">Insights</span></>}
+        intro="Practical guides on email marketing, CRM systems, and automation for growing businesses."
       />
     </>
   );

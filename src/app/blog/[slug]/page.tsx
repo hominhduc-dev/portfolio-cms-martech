@@ -2,7 +2,8 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import BlogPost, { type Post, type RelatedPost } from "@/components/BlogPost";
 import JsonLd from "@/components/JsonLd";
-import { AUTHOR_NAME, breadcrumbSchema, graph, metadataFor, personId, toAbsoluteUrl, toDescription } from "@/lib/seo";
+import { AUTHOR_NAME, breadcrumbSchema, graph, metadataFor, ogImagePath, personId, toAbsoluteUrl, toDescription } from "@/lib/seo";
+import { tagPath } from "@/lib/tags";
 import { content, postBySlug, publishedSlugs } from "@/lib/content";
 import { estimatePostReadingMinutes, renderPost } from "@/lib/render-post";
 
@@ -35,7 +36,8 @@ export async function generateMetadata({ params }: Props) {
     exactTitle: Boolean(data.seoTitle),
     description: data.seoDescription || data.excerpt || data.title,
     path: "/blog/" + data.slug,
-    image: data.ogImageUrl || data.heroImageUrl,
+    // An OG image set in the editor wins; otherwise a generated 1200×630 title card.
+    image: data.ogImageUrl || ogImagePath.post(data.slug, data.updatedAt),
     imageAlt: data.title,
     canonical: data.canonicalUrl,
     article: { publishedTime: data.publishedAt, modifiedTime: data.updatedAt, tags: data.tags },
@@ -74,7 +76,9 @@ export default async function Article({ params }: Props) {
     .map(({ score: _score, ...rest }) => rest);
 
   const url = toAbsoluteUrl(`/blog/${data.slug}`);
-  const image = ogImageUrl || data.heroImageUrl;
+  const images = [ogImageUrl || ogImagePath.post(data.slug, data.updatedAt), data.heroImageUrl]
+    .filter((src): src is string => Boolean(src))
+    .map((src) => toAbsoluteUrl(src));
   const schema = graph(
     {
       "@type": "BlogPosting",
@@ -85,7 +89,7 @@ export default async function Article({ params }: Props) {
       mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl || url },
       datePublished: data.publishedAt || undefined,
       dateModified: data.updatedAt || data.publishedAt || undefined,
-      image: image ? [toAbsoluteUrl(image)] : undefined,
+      image: images,
       keywords: data.tags.length ? data.tags.join(", ") : undefined,
       articleSection: data.tags[0] || undefined,
       timeRequired: readingMinutes ? `PT${readingMinutes}M` : undefined,
@@ -97,6 +101,7 @@ export default async function Article({ params }: Props) {
     breadcrumbSchema([
       { name: "Home", path: "/" },
       { name: "Insights", path: "/blog" },
+      ...(data.tags[0] ? [{ name: data.tags[0], path: tagPath(data.tags[0]) }] : []),
       { name: data.title, path: `/blog/${data.slug}` },
     ]),
   );

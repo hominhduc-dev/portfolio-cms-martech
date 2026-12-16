@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronDown, Link2 } from "lucide-react";
 import type { TocItem } from "@/lib/render-post";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { tagPath } from "@/lib/tags";
 
 const mono = Geist_Mono({ subsets: ["latin"], variable: "--article-mono" });
 
@@ -478,7 +479,16 @@ const BlogPost = ({
           <div className="mt-7 lg:mt-10 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] sm:text-xs uppercase tracking-[0.1em] text-muted-foreground">
             <span aria-hidden="true" className="hidden sm:inline-block h-[2px] w-6 bg-primary shrink-0" />
             <span className="font-semibold text-primary">
-              {data.tags.join(" · ") || "Field notes"}
+              {data.tags.length
+                ? data.tags.map((name, i) => (
+                    <span key={name}>
+                      {i > 0 && " · "}
+                      <Link href={tagPath(name)} className="hover:underline underline-offset-4">
+                        {name}
+                      </Link>
+                    </span>
+                  ))
+                : "Field notes"}
             </span>
             {data.publishedAt && (
               <>

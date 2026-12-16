@@ -1,5 +1,5 @@
 import JsonLd from "@/components/JsonLd";
-import { graph, metadataFor, personSchema, socialProfiles, websiteSchema } from "@/lib/seo";
+import { graph, metadataFor, ogImagePath, personSchema, socialProfiles, websiteSchema } from "@/lib/seo";
 import { content } from "@/lib/content";
 import { normalizeLanding, type Landing } from "@/lib/landing";
 import LandingPage, { type Highlight } from "@/components/LandingPage";
@@ -12,7 +12,7 @@ export async function generateMetadata() {
     title: [a.heroTitle, a.heroHighlight].join(" "),
     description: a.seoDescription || a.heroSubtitle,
     path: "/",
-    image: a.aboutImageUrl,
+    image: ogImagePath.page("home"),
     imageAlt: a.brand,
     brand: a.brand,
   });

@@ -3,10 +3,36 @@ import type { Metadata } from "next";
 export const SITE_NAME = "Nhan Ho";
 export const AUTHOR_NAME = "Nhan Ho";
 export const SITE_LOCALE = "en_US";
-export const DEFAULT_OG_IMAGE = "/og-image.jpg";
 export const FEED_PATH = "/feed.xml";
 /** RSS discovery link. Metadata merges shallowly, so every page that sets alternates repeats it. */
 export const feedAlternates = { "application/rss+xml": [{ url: FEED_PATH, title: `${SITE_NAME} — Insights` }] };
+/** Copy shared by a page's metadata, JSON-LD and generated share image. */
+export const PAGES = {
+  blog: {
+    kicker: "Insights",
+    title: "Email Marketing, CRM & Automation Guides",
+    description:
+      "Practical guides on email marketing, CRM systems, n8n automation and software engineering for marketers and growing businesses.",
+  },
+  projects: {
+    kicker: "Selected work",
+    title: "Projects: Marketing Automation & Growth Systems",
+    description:
+      "Selected marketing operations projects: email infrastructure, CRM, n8n automation and growth systems built for marketing and revenue teams.",
+  },
+} as const;
+
+/** Generated 1200×630 share images (see src/app/og). */
+export const ogImagePath = {
+  page: (page: "home" | "blog" | "projects") => `/og/${page}`,
+  // ?v= changes with the post, so social networks fetch the new image after an edit.
+  post: (slug: string, version?: string | null) =>
+    `/og/post/${encodeURIComponent(slug)}` + (version ? `?v=${Date.parse(version) || encodeURIComponent(version)}` : ""),
+  tag: (slug: string) => `/og/tag/${encodeURIComponent(slug)}`,
+};
+
+export const DEFAULT_OG_IMAGE = ogImagePath.page("home");
+
 /** Google truncates meta descriptions at roughly 155–160 characters. */
 const DESCRIPTION_LIMIT = 160;
 
@@ -58,7 +84,10 @@ export function metadataFor({ title, exactTitle, description, path, image, image
   const fullTitle = exactTitle ? title : withBrand(title, brand);
   const desc = toDescription(description) || undefined;
   const url = canonical || toAbsoluteUrl(path);
-  const images = [{ url: toAbsoluteUrl(image || DEFAULT_OG_IMAGE), alt: imageAlt || title }];
+  const src = image || DEFAULT_OG_IMAGE;
+  // Generated cards have a known size; uploaded images are left for crawlers to measure.
+  const size = src.startsWith("/og/") ? { width: 1200, height: 630 } : {};
+  const images = [{ url: toAbsoluteUrl(src), alt: imageAlt || title, ...size }];
   return {
     // absolute: the layout's title template must not add the brand again.
     title: { absolute: fullTitle },

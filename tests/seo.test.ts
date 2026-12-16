@@ -31,12 +31,16 @@ test("page metadata carries absolute canonical, Open Graph and the feed link", (
   const og = meta.openGraph as Record<string, unknown>;
   assert.equal(og.type, "article");
   assert.equal(og.modifiedTime, "2026-01-01T00:00:00.000Z");
-  assert.deepEqual(og.images, [{ url: "https://example.com/og-image.jpg", alt: "My post" }]);
+  assert.deepEqual(og.images, [{ url: "https://example.com/og/home", alt: "My post", width: 1200, height: 630 }]);
 
   const seo = metadataFor({ title: "Exact SEO title", exactTitle: true, path: "/blog/x", canonical: "https://other.com/x" });
   assert.deepEqual(seo.title, { absolute: "Exact SEO title" });
   assert.equal(seo.alternates?.canonical, "https://other.com/x");
   assert.equal((seo.openGraph as Record<string, unknown>).type, "website");
+
+  // Uploaded images carry no size: crawlers measure them.
+  const uploaded = metadataFor({ title: "X", path: "/x", image: "https://cdn.example.com/a.webp" });
+  assert.deepEqual((uploaded.openGraph as Record<string, unknown>).images, [{ url: "https://cdn.example.com/a.webp", alt: "X" }]);
 });
 
 test("only social profile links become sameAs", () => {

@@ -44,7 +44,7 @@ docker compose up -d --no-build --pull never --force-recreate backend
 curl -fsS http://127.0.0.1:4000/api/health
 ```
 
-4. Nếu dùng Nginx trên host, ghép [nginx.conf](nginx.conf) vào server block HTTPS đang phục vụ đúng tên miền. Đổi port nếu PORT khác 4000. Giữ cổng backend trên loopback. Không ghi Authorization vào access log. Kiểm tra bằng `sudo nginx -t && sudo systemctl reload nginx`. Nếu đã có proxy chuyển nguyên đường dẫn /mcp tới backend, không thêm location trùng.
+4. Nếu dùng Nginx trên host mà proxy chưa chuyển /mcp tới backend, ghép [nginx.conf](nginx.conf) vào server block HTTPS đang phục vụ đúng tên miền. Đổi port nếu PORT khác 4000 (VPS hiện tại dùng 4300, qua site reverse proxy của CloudPanel đã chuyển mọi đường dẫn). Giữ cổng backend trên loopback. Không ghi Authorization vào access log. Kiểm tra bằng `sudo nginx -t && sudo systemctl reload nginx`. Nếu đã có proxy chuyển nguyên đường dẫn /mcp tới backend, không thêm location trùng.
 5. Trên máy client, bỏ JENNY_MCP_URL local và chạy lại check.mjs. Mặc định script dùng tên miền VPS. HTTP 401 cho biết thiếu hoặc sai khóa, 403 là Origin không được phép, 405 cho GET là dự kiến. Khi cần thu hồi quyền, xóa mã băm tương ứng và tạo lại container.
 
 ## Kết nối Codex
@@ -126,7 +126,12 @@ Cách hoạt động:
    Issuer phải là origin HTTPS không có đường dẫn hay dấu `/` cuối. Backend từ chối khởi động nếu issuer, mã băm hoặc callback sai định dạng. Để trống `MCP_OAUTH_ISSUER` là tắt OAuth.
 3. Deploy phiên bản backend có OAuth, hoặc tạo lại container như mục "Khi triển khai VPS" nếu chỉ đổi biến môi trường. Container backend chạy `prisma migrate deploy` mỗi khi khởi động, nên bảng OAuthGrant được tạo tự động.
 
-4. Ghép khối location OAuth trong [nginx.conf](nginx.conf). Khối này chuyển nguyên đường dẫn `/.well-known/...` và `/oauth/...` tới backend. Kiểm tra:
+4. Đảm bảo proxy chuyển nguyên đường dẫn `/.well-known/...` và `/oauth/...` tới backend.
+   - VPS hiện tại dùng site reverse proxy của CloudPanel cho api.hohoangnhan.cv. Site này đã chuyển mọi đường dẫn tới backend (`127.0.0.1:4300`), nên bỏ qua bước này, không thêm location. Cần chỉnh thì sửa trong CloudPanel → Sites → api.hohoangnhan.cv → Vhost, không sửa trực tiếp `/etc/nginx`.
+   - Chỉ khi proxy chỉ chuyển riêng `/api` và `/mcp`, mới ghép khối location OAuth trong [nginx.conf](nginx.conf) và đổi cổng 4000 thành giá trị PORT của backend.
+   - Trước khi đặt biến OAuth, các đường dẫn này trả trang lỗi `Cannot GET /oauth/authorize` của Express. Thấy trang đó là proxy đã chuyển đúng. Nếu nhận 404 trang trắng của nginx thì proxy chưa chuyển.
+
+   Sau khi bật OAuth, kiểm tra:
 
    ```sh
    curl -fsS https://api.hohoangnhan.cv/.well-known/oauth-protected-resource/mcp

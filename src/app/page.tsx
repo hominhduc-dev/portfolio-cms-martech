@@ -1,5 +1,5 @@
 import JsonLd from "@/components/JsonLd";
-import { graph, metadataFor, ogImagePath, personSchema, socialProfiles, websiteSchema } from "@/lib/seo";
+import { graph, metadataFor, ogImagePath, personSchema, profilePageSchema, socialProfiles, websiteSchema } from "@/lib/seo";
 import { content } from "@/lib/content";
 import { normalizeLanding, type Landing } from "@/lib/landing";
 import LandingPage, { type Highlight } from "@/components/LandingPage";
@@ -37,6 +37,7 @@ export default async function Index() {
       sameAs: socialProfiles([...design.menu, ...design.footer]),
       knowsAbout: services.map((service) => service.title),
     }),
+    profilePageSchema({ name: [a.heroTitle, a.heroHighlight].join(" ") }),
   );
   return (
     <>

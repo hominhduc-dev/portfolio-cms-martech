@@ -32,9 +32,12 @@ const icons = [
   siGithub,
 ];
 
+// One span per letter for the entrance animation. Crawlers and screen readers
+// would read them as "N h a n", so they are hidden from them and the heading
+// carries the plain name and role in a visually hidden span instead.
 function letters(word: string, offset = 0) {
   return Array.from(word, (letter, i) => (
-    <span key={i} style={{ animationDelay: (offset + i) * 55 + "ms" }}>{letter}</span>
+    <span key={i} aria-hidden="true" style={{ animationDelay: (offset + i) * 55 + "ms" }}>{letter}</span>
   ));
 }
 
@@ -53,7 +56,8 @@ export default function Hero({
           <div className="hero-copy">
             <span className="kicker">{copy.greeting}</span>
             <h1>
-              {letters(copy.firstName)} <em>{letters(copy.lastName, copy.firstName.length)}</em>
+              <span className="sr-only">{[copy.brand, copy.aboutJobTitle].filter(Boolean).join(" — ") + " "}</span>
+              {letters(copy.firstName)} <em aria-hidden="true">{letters(copy.lastName, copy.firstName.length)}</em>
             </h1>
             <div className="disciplines">
               {copy.discipline} <span>×</span> {copy.specialty}

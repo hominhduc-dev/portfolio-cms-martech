@@ -8,6 +8,7 @@ import Journey from "@/components/Journey";
 import CTA from "@/components/CTA";
 import Footer from "@/components/Footer";
 import Contact from "@/components/Contact";
+import { NorthEastArrow } from "@/components/ArrowText";
 import type { Landing, Section } from "@/lib/landing";
 
 export type Highlight = { title: string; slug: string };
@@ -89,7 +90,9 @@ export default function LandingPage({
         {posts.slice(0, d.postCount).map((post) => (
           <Link key={post.slug || post.title} href={post.slug ? "/blog/" + post.slug : "/blog"}>
             {post.title}
-            <span>↗</span>
+            <span className="inline-flex items-center">
+              <NorthEastArrow className="h-[1.05em] w-[1.05em] align-middle" />
+            </span>
           </Link>
         ))}
         <Link href="/blog">{a.articlesText}</Link>

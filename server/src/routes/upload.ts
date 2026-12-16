@@ -154,15 +154,15 @@ export type MediaUsage = {
 };
 
 /** Where an image URL is used: post covers, OG images, post bodies, site content. */
-export async function findMediaUsage(url: string): Promise<MediaUsage> {
+export async function findMediaUsage(url: string, db = prisma): Promise<MediaUsage> {
   const [posts, contentRows, assets] = await Promise.all([
-    prisma.post.findMany({
+    db.post.findMany({
       where: { OR: [{ heroImageUrl: url }, { ogImageUrl: url }, { body: { contains: url } }] },
       select: { id: true, title: true, slug: true, status: true },
       orderBy: { updatedAt: "desc" },
     }),
-    prisma.$queryRaw<{ key: string }[]>`SELECT "key" FROM "SiteContent" WHERE strpos("data"::text, ${url}) > 0`,
-    prisma.siteAsset.findMany({ where: { url }, select: { key: true } }),
+    db.$queryRaw<{ key: string }[]>`SELECT "key" FROM "SiteContent" WHERE strpos("data"::text, ${url}) > 0`,
+    db.siteAsset.findMany({ where: { url }, select: { key: true } }),
   ]);
   return {
     posts,

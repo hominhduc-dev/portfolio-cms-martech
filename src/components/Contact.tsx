@@ -32,9 +32,9 @@ const Contact = ({ copy, preview }: { copy: import("@/lib/landing").Landing["con
   };
 
   return (
-    <section id="contact" className="py-16 sm:py-24 px-4 sm:px-6 bg-gradient-subtle">
+    <section id="contact" className="py-12 sm:py-24 bg-gradient-subtle">
       <div className="container mx-auto max-w-4xl">
-        <div className="text-center mb-12">
+        <div className="text-center mb-8 sm:mb-12">
           <img className="story-return" width="64" height="64" src={portraitUrl(copy.aboutImageUrl, "avatar")} alt="" loading="lazy" />
           <span className="inline-block text-primary text-sm font-medium tracking-wider uppercase mb-3">{copy.contactLabel}</span>
           <h2 className="font-display text-3xl md:text-4xl font-semibold text-foreground mb-3">{copy.contactTitle} <em>{copy.contactAccent}</em></h2>
@@ -43,8 +43,8 @@ const Contact = ({ copy, preview }: { copy: import("@/lib/landing").Landing["con
           </p>
         </div>
 
-        <div className="p-6 sm:p-8 md:p-10 rounded-2xl border border-border bg-card shadow-card">
-          <form className="space-y-6" onSubmit={handleSubmit}>
+        <div className="p-5 sm:p-8 md:p-10 rounded-2xl border border-border bg-card shadow-card">
+          <form className="space-y-5 sm:space-y-6" onSubmit={handleSubmit}>
             <div className="grid md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <label className="text-sm font-medium text-foreground" htmlFor="name">
@@ -52,6 +52,7 @@ const Contact = ({ copy, preview }: { copy: import("@/lib/landing").Landing["con
                 </label>
                 <Input
                   id="name"
+                  className="h-11 text-base md:text-sm"
                   value={form.name}
                   onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
                   required
@@ -65,6 +66,7 @@ const Contact = ({ copy, preview }: { copy: import("@/lib/landing").Landing["con
                 <Input
                   id="email"
                   type="email"
+                  className="h-11 text-base md:text-sm"
                   value={form.email}
                   onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
                   required
@@ -79,13 +81,14 @@ const Contact = ({ copy, preview }: { copy: import("@/lib/landing").Landing["con
               <Textarea
                 id="message"
                 rows={5}
+                className="text-base md:text-sm"
                 value={form.message}
                 onChange={(e) => setForm((prev) => ({ ...prev, message: e.target.value }))}
                 required
                 placeholder={copy.messageHint}
               />
             </div>
-            <Button type="submit" size="lg" variant="hero" disabled={preview || loading} className="w-full md:w-auto">
+            <Button type="submit" size="lg" variant="hero" disabled={preview || loading} className="w-full md:w-auto min-h-[44px]">
               {loading ? "Sending..." : copy.submitText}
             </Button>
           </form>

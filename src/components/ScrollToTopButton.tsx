@@ -24,7 +24,8 @@ const ScrollToTopButton = () => {
     <Button
       type="button"
       onClick={scrollToTop}
-      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 h-10 w-10 sm:h-11 sm:w-11 rounded-full shadow-elevated bg-primary/90 backdrop-blur text-primary-foreground hover:bg-primary"
+      style={{ marginBottom: "env(safe-area-inset-bottom)" }}
+      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 h-11 w-11 rounded-full shadow-elevated bg-primary/90 backdrop-blur text-primary-foreground hover:bg-primary"
       aria-label="Scroll to top"
     >
       <ArrowUp className="h-5 w-5" />

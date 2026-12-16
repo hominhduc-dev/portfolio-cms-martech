@@ -7,7 +7,11 @@ export default {
   theme: {
     container: {
       center: true,
-      padding: "2rem",
+      padding: {
+        DEFAULT: "1rem",
+        sm: "1.5rem",
+        lg: "2rem",
+      },
       screens: {
         "2xl": "1400px",
       },
@@ -16,6 +20,7 @@ export default {
       fontFamily: {
         display: ['var(--font-inter)', 'Arial', 'sans-serif'],
         body: ['var(--font-inter)', 'Arial', 'sans-serif'],
+        mono: ['var(--article-mono)', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       colors: {
         border: "hsl(var(--border))",

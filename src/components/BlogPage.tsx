@@ -94,26 +94,26 @@ const Blog = ({ initial }: { initial: PostsResponse }) => {
   return (
     <div className="public-site min-h-screen bg-background">
       <Header />
-      <main className="pt-28 sm:pt-32 pb-16 sm:pb-20">
-        <div className="container mx-auto px-4 sm:px-6">
+      <main className="pt-24 sm:pt-32 pb-14 sm:pb-20">
+        <div className="container mx-auto">
           <div className="page-title">
             <span className="kicker">Field notes</span>
             <h1 className="font-display text-4xl md:text-5xl font-semibold text-foreground mb-4">
               Guides & <span className="text-primary">Insights</span>
             </h1>
-            <p className="text-muted-foreground text-lg">
+            <p className="text-muted-foreground text-base sm:text-lg">
               Practical guides on email marketing, CRM systems, and automation for growing businesses.
             </p>
           </div>
 
-          <div className="flex flex-col gap-4 mb-10">
+          <div className="flex flex-col gap-3.5 sm:gap-4 mb-8 sm:mb-10">
             <div className="max-w-xl">
               <div className="relative">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   aria-label="Search articles"
                   placeholder="Search articles..."
-                  className="pl-9 bg-card border-border"
+                  className="h-11 pl-10 text-base md:text-sm bg-card border-border"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
@@ -121,12 +121,12 @@ const Blog = ({ initial }: { initial: PostsResponse }) => {
             </div>
 
             {availableTags.length > 0 && (
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 <Button
                   type="button"
                   size="sm"
                   variant={selectedTag === "" ? "default" : "outline"}
-                  className="rounded-full h-8 px-3.5 text-xs"
+                  className="shrink-0 rounded-full h-10 sm:h-8 px-4 text-xs"
                   onClick={() => setSelectedTag("")}
                 >
                   All
@@ -137,7 +137,7 @@ const Blog = ({ initial }: { initial: PostsResponse }) => {
                     type="button"
                     size="sm"
                     variant={selectedTag === tag ? "default" : "outline"}
-                    className="rounded-full h-8 px-3.5 text-xs"
+                    className="shrink-0 rounded-full h-10 sm:h-8 px-4 text-xs"
                     onClick={() => setSelectedTag((prev) => (prev === tag ? "" : tag))}
                   >
                     {tag}
@@ -204,7 +204,7 @@ const Blog = ({ initial }: { initial: PostsResponse }) => {
                 <div>
                   <Link
                     href={`/blog/${featuredPost.slug}`}
-                    className="inline-flex items-center gap-2 text-primary hover:gap-3 transition-all text-sm font-medium"
+                    className="inline-flex min-h-[44px] items-center gap-2 text-primary hover:gap-3 transition-all text-sm font-medium"
                   >
                     Read article
                     <ArrowRight className="w-4 h-4" />
@@ -271,10 +271,10 @@ const Blog = ({ initial }: { initial: PostsResponse }) => {
                       </p>
                     )}
 
-                    <div className="mt-auto pt-3 border-t border-border/40">
+                    <div className="mt-auto pt-1 border-t border-border/40">
                       <Link
                         href={`/blog/${post.slug}`}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary group-hover:gap-2.5 transition-all"
+                        className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-primary group-hover:gap-2.5 transition-all"
                       >
                         Read article
                         <ArrowRight className="w-3.5 h-3.5" />

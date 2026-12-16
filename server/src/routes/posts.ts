@@ -136,7 +136,7 @@ export function snapshotOf(post: Post) {
   };
 }
 
-async function recordRevision(tx: Prisma.TransactionClient, post: Post) {
+export async function recordRevision(tx: Prisma.TransactionClient, post: Post) {
   const data = snapshotOf(post);
   const last = await tx.postRevision.findFirst({
     where: { postId: post.id },

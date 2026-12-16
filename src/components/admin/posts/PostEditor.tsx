@@ -11,7 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
 import NovelEditor from "@/components/NovelEditor";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { ThemeToggle } from "@/components/ThemeSwitch";
 import { ApiError, apiFetch, PREVIEW_DRAFT_STORAGE_KEY } from "@/lib/api";
 import { getErrorMessage } from "@/lib/errors";
 import { useMediaPicker } from "../MediaPicker";

@@ -1,4 +1,5 @@
 import { portraitUrl } from "@/lib/portrait";
+import { ArrowText, NorthEastArrow } from "./ArrowText";
 
 type AboutProps = {
   badge?: string;
@@ -28,27 +29,32 @@ const About = ({
   role = "Marketing Ops & Engineer",
 }: AboutProps) => {
   return (
-    <section
-      id="about"
-      className="py-16 sm:py-24 px-4 sm:px-6 bg-gradient-subtle"
-    >
+    <section id="about" className="py-12 sm:py-24 bg-gradient-subtle">
       <div className="container mx-auto max-w-6xl">
-        <div className="grid gap-12 lg:gap-20 items-center md:grid-cols-2">
-          <div>
+        <div className="grid gap-10 lg:gap-20 items-center md:grid-cols-2">
+          <div className="about-copy">
             <span className="inline-block text-primary text-sm font-medium tracking-wider uppercase mb-4">
               {badge}
             </span>
             <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-semibold mb-6 leading-tight">
               {title}
             </h2>
-            <div className="space-y-4 text-muted-foreground leading-relaxed">
+            <div className="about-prose space-y-4 text-muted-foreground leading-relaxed">
               {description.map((paragraph, idx) => (
                 <p key={idx}>{paragraph}</p>
               ))}
             </div>
             <nav className="profile-links" aria-label="Portfolio links">
-              {primaryLink && <a href={primaryLink}>{primaryText} ↗</a>}
-              {secondaryLink && <a href={secondaryLink}>{secondaryText} ↗</a>}
+              {primaryLink && (
+                <a href={primaryLink}>
+                  <ArrowText text={primaryText} /> <NorthEastArrow />
+                </a>
+              )}
+              {secondaryLink && (
+                <a href={secondaryLink}>
+                  <ArrowText text={secondaryText} /> <NorthEastArrow />
+                </a>
+              )}
             </nav>
           </div>
 

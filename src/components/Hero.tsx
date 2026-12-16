@@ -1,6 +1,7 @@
 import { portraitUrl } from "@/lib/portrait";
 import { PortraitLayers, StoryCopy } from "./PortraitStory";
 import type { Landing } from "@/lib/landing";
+import { ArrowText } from "@/components/ArrowText";
 import {
   siN8n,
   siReact,
@@ -65,7 +66,7 @@ export default function Hero({
                 </a>
               )}
               {available(copy.freelanceLink) && (
-                <a href={copy.freelanceLink}>{copy.freelanceText}</a>
+                <a href={copy.freelanceLink}><ArrowText text={copy.freelanceText} /></a>
               )}
             </div>
           </div>

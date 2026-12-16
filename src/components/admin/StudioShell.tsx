@@ -32,7 +32,7 @@ import {
   SidebarRail,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { ThemeToggle } from "@/components/ThemeSwitch";
 import { storageKey as landingDraftKey } from "@/components/LandingEditor";
 import { logout } from "@/lib/auth";
 import SessionGate from "./SessionGate";

@@ -1,19 +1,22 @@
 @media (prefers-reduced-motion: no-preference) {
-  .hero-copy > * {
-    animation: flow-in 560ms cubic-bezier(.22,1,.36,1) backwards;
+  .hero-copy > :not(h1:has(span)) {
+    animation: flow-in 560ms cubic-bezier(.22, 1, .36, 1) backwards;
   }
   .hero-copy .kicker { display: inline-block; }
-  .hero-copy h1 { animation-delay: 80ms; }
+  .hero-copy h1:not(:has(span)) { animation-delay: 80ms; }
   .hero-copy .disciplines { animation-delay: 160ms; }
   .hero-copy p { animation-delay: 220ms; }
   .hero-copy .profile-actions { animation-delay: 300ms; }
   .hero-copy > div:focus-within { animation: none; }
+  .portfolio:not(:has(.story-stage)) .toolkit {
+    animation: flow-in 560ms cubic-bezier(.22, 1, .36, 1) 360ms backwards;
+  }
 
-  .portfolio :is(.action, .notes a span, .service-card svg) {
+  .portfolio :is(.action, .notes a span, .service-card svg, .campaign a) {
     transition: transform .25s ease-out;
   }
-  .portfolio .notes a:is(:hover,:focus-visible) span { transform: translate(4px,-4px); }
-  .portfolio .action:is(:hover,:focus-visible) { transform: translateY(-3px); }
+  .portfolio .notes a:is(:hover, :focus-visible) span { transform: translate(4px, -4px); }
+  .portfolio .action:is(:hover, :focus-visible) { transform: translateY(-3px); }
   .service-card:hover svg { transform: rotate(-8deg) scale(1.12); }
 }
 
@@ -25,143 +28,396 @@
 /* Keep the static layout visible when scroll timelines are unavailable. */
 @supports (animation-timeline: view()) and (animation-range: entry 0% cover 25%) {
   @media (prefers-reduced-motion: no-preference) {
+    /* 1. Header elevation + reading progress bar */
+    .landing[data-static="false"] .masthead:has(+ .portfolio) {
+      animation: masthead-elevate linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 140px;
+    }
+
     .masthead:has(+ .portfolio) .scroll-progress {
       position: absolute;
       inset: auto 0 -1px;
       height: 2px;
-      background: hsl(var(--primary));
+      background: linear-gradient(90deg, hsl(var(--primary) / .55), hsl(var(--primary)));
+      box-shadow: 0 0 10px hsl(var(--primary) / .45);
       transform-origin: left;
       animation: read-progress linear both;
       animation-timeline: scroll(root block);
     }
 
-    .portfolio :where(.toolkit, .service-heading, .service-card, .journey-card, .notes .kicker) {
+    /* 2. Smooth ambient color & mood shifts across landing sections */
+    .landing[data-static="false"] [data-block][data-static="false"]::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse 66% 52% at var(--wash-x, 80%) var(--wash-y, 35%),
+        hsl(var(--primary) / .085),
+        transparent 72%
+      );
+      filter: hue-rotate(var(--wash-hue, 0deg));
+      animation: section-wash linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% exit 100%;
+    }
+    .landing[data-static="false"] [data-block="hero"] { --wash-x: 78%; --wash-y: 38%; --wash-hue: 0deg; }
+    .landing[data-static="false"] [data-block="about"] { --wash-x: 24%; --wash-y: 44%; --wash-hue: 16deg; }
+    .landing[data-static="false"] [data-block="services"] { --wash-x: 74%; --wash-y: 50%; --wash-hue: -18deg; }
+    .landing[data-static="false"] [data-block="journey"] { --wash-x: 50%; --wash-y: 45%; --wash-hue: 14deg; }
+    .landing[data-static="false"] [data-block="insights"] { --wash-x: 20%; --wash-y: 40%; --wash-hue: -10deg; }
+    .landing[data-static="false"] [data-block="contact"] { --wash-x: 72%; --wash-y: 55%; --wash-hue: 8deg; }
+
+    /* 3. Hero kinetic typography & multi-layer parallax (keeps Toolkit in the opening fold) */
+    .portfolio:not(:has(.story-stage)) #hero { view-timeline: --hero block; overflow-x: clip; }
+
+    .portfolio:not(:has(.story-stage)) .hero-copy {
+      animation: copy-lift linear both;
+      animation-timeline: --hero;
+      animation-range: exit-crossing 0% exit-crossing 90%;
+    }
+    .portfolio:not(:has(.story-stage)) .hero-copy .kicker {
+      animation: hero-kicker-glide linear both;
+      animation-timeline: --hero;
+      animation-range: exit-crossing 0% exit-crossing 85%;
+    }
+    .portfolio:not(:has(.story-stage)) .hero-copy h1 .hero-first {
+      display: inline-block;
+      animation: hero-first-drift linear both;
+      animation-timeline: --hero;
+      animation-range: exit-crossing 0% exit-crossing 90%;
+    }
+    .portfolio:not(:has(.story-stage)) .hero-copy h1 em {
+      display: inline-block;
+      animation: hero-last-drift linear both;
+      animation-timeline: --hero;
+      animation-range: exit-crossing 0% exit-crossing 90%;
+    }
+    .portfolio:not(:has(.story-stage)) .hero-copy .disciplines {
+      animation: hero-sub-drift linear both;
+      animation-timeline: --hero;
+      animation-range: exit-crossing 0% exit-crossing 85%;
+    }
+    .portfolio:not(:has(.story-stage)) .portrait {
+      animation: diagram-drift linear both;
+      animation-timeline: --hero;
+      animation-range: exit-crossing 0% exit-crossing 90%;
+    }
+    .portfolio:not(:has(.story-stage)) .portrait::before {
+      --drift: -16%;
+      animation: dotgrid-parallax linear both;
+      animation-timeline: --hero;
+      animation-range: exit-crossing 0% exit-crossing 90%;
+    }
+    .portfolio:not(:has(.story-stage)) .portrait-frame {
+      animation: frame-morph linear both;
+      animation-timeline: --hero;
+      animation-range: exit-crossing 0% exit-crossing 90%;
+    }
+    .portfolio:not(:has(.story-stage)) .portrait-frame img {
+      animation: portrait-zoom linear both;
+      animation-timeline: --hero;
+      animation-range: exit-crossing 0% exit-crossing 90%;
+    }
+    .portfolio:not(:has(.story-stage)) .orbit {
+      animation: orbit-turn linear both;
+      animation-timeline: --hero;
+      animation-range: exit-crossing 0% exit-crossing 92%;
+    }
+    .portfolio:not(:has(.story-stage)) .portrait figcaption {
+      animation: caption-spread linear both;
+      animation-timeline: --hero;
+      animation-range: exit-crossing 0% exit-crossing 82%;
+    }
+
+    /* 4. Toolkit strip subtle scroll nudge */
+    .portfolio #toolkit:not(:has(.story-stop)) .toolkit-window {
+      animation: toolkit-nudge linear both;
+      animation-timeline: view(block);
+      animation-range: exit-crossing 0% exit 100%;
+    }
+
+    /* 5. About progressive narrative (defers figure to StoryDirector when active) */
+    @media (min-width: 768px) {
+      .portfolio #about .system-figure:not(:has(.story-stop)) {
+        animation: figure-settle ease-out both;
+        animation-timeline: view(block);
+        animation-range: entry 4% cover 42%;
+      }
+    }
+    .portfolio #about .about-copy > :is(span, h2, .profile-links) {
       animation: arrive ease-out both;
       animation-timeline: view(block);
-      animation-range: entry 0% cover 43%;
+      animation-range: entry 0% cover 34%;
+    }
+    .portfolio #about .about-prose p {
+      animation: prose-illuminate ease-out both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 28%;
+    }
+    .portfolio .system-figure:not(:has(.story-stop)) > img {
+      animation: figure-zoom linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 65%;
+    }
+    .portfolio .system-figure:not(:has(.story-stop)) figcaption {
+      animation: caption-track ease-out both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 38%;
+    }
+
+    /* 6. Services reveals (defers heading to StoryDirector when .story-stop is present) */
+    .portfolio .service-heading:not(:has(.story-stop)) {
+      animation: arrive ease-out both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 38%;
     }
     .portfolio .service-card {
       view-timeline: --service block;
-      animation-name: service-rise;
+      animation: service-rise ease-out both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 40%;
     }
     .portfolio .service-card > div:first-child {
       animation: service-icon ease-out both;
       animation-timeline: --service;
       animation-range: cover 6% cover 30%;
     }
+
+    /* 7. Journey SVG circuit spine, milestone pulse & 3D alternating cards */
     .portfolio #journey { overflow-x: clip; }
-    .portfolio .journey-card { animation-name: journey-fly; }
-    .landing > footer > div:not(:focus-within) {
-      animation: arrive ease-out both;
-      animation-timeline: view(block);
-      animation-range: entry 0% entry 95%;
-    }
-    @media (min-width: 768px) {
-      .portfolio .service-card:nth-child(even) { animation-range: cover 8% cover 48%; }
-      .journey-step { --fly-x: -150px; --fly-y: 16px; }
-      .journey-step:nth-child(even) { --fly-x: 150px; }
-    }
-
-    .portfolio :where(#about .grid > *, #journey .container > :first-child,
-        .notes h2, .notes a, .campaign, #contact .container > div) {
-      animation: arrive ease-out both;
-      animation-timeline: view(block);
-      animation-range: entry 0% cover 36%;
-    }
-
-    /* Each group owns its timeline so sibling reveals reverse together. */
-    .portfolio :is(.campaign, #contact form) {
-      view-timeline: --group block;
-    }
-    .portfolio :where(.campaign h2, .campaign p, .campaign a, #contact form > *) {
-      animation: flow-in ease-out both;
-      animation-timeline: --group;
-      animation-range: cover var(--start, 5%) cover calc(var(--start, 5%) + 15%);
-    }
-    .portfolio #contact form > :nth-child(2),
-    .campaign p { --start: 9%; }
-    .portfolio #contact form > :nth-child(3),
-    .campaign a { --start: 13%; }
-    .portfolio #about p {
-      animation: flow-in ease-out both;
-      animation-timeline: view(block);
-      animation-range: entry 0% cover 20%;
-    }
-    .portfolio .system-figure > :first-child {
-      animation: figure-zoom linear both;
-      animation-timeline: view(block);
-      animation-range: entry 0% cover 65%;
-    }
-    .portfolio :is(a, div):focus-within,
-    .portfolio #contact form:focus-within > * {
-      animation-name: none;
-    }
-
     .milestones {
       view-timeline: --career block;
       view-timeline-inset: 60% 40%;
     }
-    .journey-track::after {
-      content: "";
+    .landing[data-static="false"] [data-block="journey"][data-static="false"] .journey-track {
+      background: hsl(var(--border) / .3);
+    }
+    .landing[data-static="false"] [data-block="journey"][data-static="false"] .journey-svg {
+      display: block;
       position: absolute;
-      inset: 0;
-      background: hsl(var(--primary));
-      transform-origin: top;
-      animation: draw-path linear both;
+      left: 50%;
+      top: 0;
+      width: 24px;
+      height: 100%;
+      transform: translateX(-50%);
+      overflow: visible;
+      color: hsl(var(--primary));
+      pointer-events: none;
+    }
+    .journey-svg-guide { opacity: .28; }
+    .journey-svg-flow {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      filter: drop-shadow(0 0 6px hsl(var(--primary) / .45));
+      animation: svg-draw linear both;
       animation-timeline: --career;
-      /* Track the point 60% down the viewport as it crosses the timeline. */
       animation-range: cover 0% cover 100%;
     }
     .journey-dot {
       animation: milestone linear both;
       animation-timeline: view(block);
-      animation-range: cover 36% cover 43%;
+      animation-range: cover 32% cover 46%;
+    }
+    .portfolio #journey .container > :first-child:not(:has(.story-stop)) {
+      animation: arrive ease-out both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 36%;
+    }
+    .portfolio .journey-card {
+      animation: journey-fly ease-out both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 42%;
+    }
+    @media (min-width: 768px) {
+      .journey-step { --fly-x: -130px; --fly-y: 22px; --fly-ry: 8deg; }
+      .journey-step:nth-child(even) { --fly-x: 130px; --fly-ry: -8deg; }
     }
 
-    @media (min-width: 768px) {
-      .portfolio #about .grid > *:last-child {
-        animation-range: entry 4% cover 32%;
+    /* 8. Insights staggered editorial list */
+    .portfolio :where(.notes .kicker, .notes h2) {
+      animation: arrive ease-out both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 36%;
+    }
+    .portfolio .notes:not(:has(.story-stop)) a {
+      animation: note-slide ease-out both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 34%;
+    }
+
+    /* 9. CTA focal zoom & diagonal orb parallax */
+    .portfolio .campaign {
+      view-timeline: --group block;
+      animation: campaign-scale ease-out both;
+      animation-timeline: --group;
+      animation-range: entry 0% cover 44%;
+    }
+    .portfolio .campaign .campaign-orb {
+      animation: orb-drift linear both;
+      animation-timeline: --group;
+      animation-range: entry 0% exit 100%;
+    }
+    .portfolio :where(.campaign h2, .campaign p, .campaign a) {
+      animation: flow-in ease-out both;
+      animation-timeline: --group;
+      animation-range: cover var(--start, 6%) cover calc(var(--start, 6%) + 16%);
+    }
+    .campaign p { --start: 10%; }
+    .campaign a { --start: 14%; }
+
+    /* 10. Contact heading & form cascade + Footer (defers heading when StoryDirector owns .story-stop) */
+    @media (min-width: 960px) {
+      .landing[data-static="false"] [data-block="contact"][data-static="false"] #contact:not(:has(.story-stop)) .container > :first-child {
+        position: sticky;
+        top: 118px;
       }
     }
+    .portfolio #contact .container > div:not(:has(.story-stop)) {
+      animation: arrive ease-out both;
+      animation-timeline: view(block);
+      animation-range: entry 0% cover 36%;
+    }
+    .portfolio #contact form { view-timeline: --contact-form block; }
+    .portfolio #contact form > * {
+      animation: flow-in ease-out both;
+      animation-timeline: --contact-form;
+      animation-range: cover var(--start, 5%) cover calc(var(--start, 5%) + 16%);
+    }
+    .portfolio #contact form > :nth-child(2) { --start: 9%; }
+    .portfolio #contact form > :nth-child(3) { --start: 13%; }
+
+    .landing > footer {
+      position: relative;
+    }
+    .landing > footer > div:not(:focus-within) {
+      animation: arrive ease-out both;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 95%;
+    }
+
+    .portfolio :is(a, div):focus-within,
+    .portfolio #contact form:focus-within > * {
+      animation-name: none;
+    }
+
     @media (max-width: 767px) {
-      .portfolio { --rise: 14px; --step: 8px; }
+      .portfolio {
+        --rise: 14px;
+        --drift: 18px;
+        --step: 8px;
+        --card-scale: .96;
+        --cta-scale: .97;
+        --note-x: 0px;
+        --note-y: 12px;
+      }
+      .portfolio .service-card { animation-range: entry 0% cover 28%; }
+      .portfolio .notes:not(:has(.story-stop)) a { animation-range: entry 0% cover 22%; }
     }
   }
 }
 
-@keyframes service-rise {
-  from { transform: translateY(var(--rise, 90px)) scale(.8); opacity: .15; }
-  to { transform: none; opacity: 1; }
+/* Keyframes */
+@keyframes masthead-elevate {
+  from {
+    box-shadow: 0 0 0 transparent;
+    border-bottom-color: hsl(var(--border) / .35);
+  }
+  to {
+    box-shadow: 0 8px 30px hsl(var(--foreground) / .06);
+    border-bottom-color: hsl(var(--border));
+  }
+}
+@keyframes section-wash {
+  0% { opacity: 0; transform: translateY(28px) scale(.96); }
+  45%, 60% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-28px) scale(1); }
+}
+@keyframes hero-kicker-glide { to { transform: translateX(16px); opacity: .35; } }
+@keyframes hero-first-drift { to { transform: translateX(-22px); letter-spacing: -.08em; } }
+@keyframes hero-last-drift { to { transform: translateX(24px) scale(1.04); } }
+@keyframes hero-sub-drift { to { transform: translateY(-10px); opacity: .4; } }
+@keyframes copy-lift { to { transform: translateY(-14%); opacity: .18; } }
+@keyframes dotgrid-parallax { to { transform: translate(-14px, -16%); } }
+@keyframes frame-morph {
+  from { border-radius: 50% 50% 4px 4px; transform: translateY(0); }
+  to { border-radius: 44% 56% 18px 18px; transform: translateY(-16px); }
+}
+@keyframes portrait-zoom { to { scale: 1.28; } }
+@keyframes orbit-turn { to { rotate: 64deg; scale: 1.07; } }
+@keyframes caption-spread { to { letter-spacing: .16em; opacity: .25; } }
+@keyframes toolkit-nudge {
+  from { transform: translateX(0); }
+  to { transform: translateX(-28px); }
+}
+@keyframes figure-settle {
+  from { opacity: .2; transform: perspective(1000px) rotateX(6deg) translateY(42px) scale(.94); }
+  to { opacity: 1; transform: perspective(1000px) rotateX(0deg) translateY(0) scale(1); }
+}
+@keyframes prose-illuminate {
+  from { opacity: .24; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes caption-track {
+  from { letter-spacing: .26em; opacity: .2; }
+  to { letter-spacing: .1em; opacity: 1; }
 }
 @keyframes figure-zoom { from { scale: 1.1; } to { scale: 1; } }
 @keyframes read-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes draw-path { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@keyframes arrive {
-  from { opacity: var(--entry-opacity, .15); translate: var(--offset, 0px) var(--rise, 68px); }
-  to { opacity: 1; translate: 0 0; }
-}
-@keyframes milestone {
-  from { background: hsl(var(--border)); box-shadow: 0 0 0 0 transparent; }
-  to { background: hsl(var(--primary)); box-shadow: 0 0 0 5px hsl(var(--primary) / .14); }
-}
-
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
-  .portfolio .service-card {
-    transition-property: translate, box-shadow, border-color;
-  }
-  .portfolio .service-card:hover { translate: 0 -5px; }
+@keyframes service-rise {
+  from { transform: translateY(var(--rise, 90px)) scale(var(--card-scale, .84)); opacity: .15; }
+  to { transform: none; opacity: 1; }
 }
 @keyframes service-icon {
   from { transform: scale(.55) rotate(-14deg); }
   70% { transform: scale(1.07) rotate(2deg); }
   to { transform: none; }
 }
+@keyframes svg-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes diagram-drift {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(var(--drift, 26px)) scale(1); }
+}
+@keyframes arrive {
+  from { opacity: var(--entry-opacity, .15); translate: var(--offset, 0px) var(--rise, 68px); }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes milestone {
+  0% { background: hsl(var(--border)); box-shadow: 0 0 0 0 transparent; transform: translateX(-50%) scale(.85); }
+  55% { background: hsl(var(--primary)); box-shadow: 0 0 0 7px hsl(var(--primary) / .2); transform: translateX(-50%) scale(1.22); }
+  100% { background: hsl(var(--primary)); box-shadow: 0 0 0 5px hsl(var(--primary) / .14); transform: translateX(-50%) scale(1); }
+}
 @keyframes journey-fly {
-  from { opacity: 0; transform: translate3d(var(--fly-x, 0px), var(--fly-y, 78px), 0) scale(.97); }
+  from {
+    opacity: 0;
+    transform: perspective(900px) translate3d(var(--fly-x, 0px), var(--fly-y, 72px), 0) rotateY(var(--fly-ry, 0deg)) scale(.96);
+  }
   70% { opacity: 1; }
   to { opacity: 1; transform: none; }
 }
+@keyframes note-slide {
+  from { opacity: .15; transform: translate(var(--note-x, -26px), var(--note-y, 0px)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes campaign-scale {
+  from { opacity: .3; transform: scale(var(--cta-scale, .92)) translateY(28px); border-radius: 26px; }
+  to { opacity: 1; transform: scale(1) translateY(0); border-radius: 18px; }
+}
+@keyframes orb-drift {
+  from { transform: translate(65%, -60%) scale(.85); }
+  to { transform: translate(-25%, 20%) scale(1.25); }
+}
 
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .portfolio:not(:has(.story-stop)) .service-card {
+    transition-property: translate, box-shadow, border-color;
+  }
+  .portfolio:not(:has(.story-stop)) .service-card:hover { translate: 0 -5px; }
+}
+
+/* Toolkit horizontal marquee */
 .toolkit-window { flex: 1 1 0; min-width: 0; overflow: hidden; }
 .toolkit-track, .toolkit-track ul, .toolkit-track li { display: flex; align-items: center; }
 .toolkit-track ul { flex: 0 0 auto; min-width: 100%; justify-content: space-around; }
@@ -183,14 +439,18 @@
   .toolkit-window { flex-basis: 100%; }
 }
 
+/* Admin static / reduced motion overrides */
 .landing [data-static="true"] *, .landing[data-static="true"] *,
 .landing [data-static="true"] *::after, .landing[data-static="true"] *::after,
 .landing [data-static="true"] *::before, .landing[data-static="true"] *::before {
   animation: none !important;
   transition: none !important;
 }
-[data-static="true"] .toolkit-window { mask-image:none; }
-[data-static="true"] .toolkit-track { width:100%; min-width:0; }
-[data-static="true"] .toolkit-track ul { width:100%; flex-wrap:wrap; row-gap:16px; }
+.landing[data-static="true"] [data-block]::before,
+.landing [data-block][data-static="true"]::before { display: none; }
+[data-static="true"] .toolkit-window { mask-image: none; }
+[data-static="true"] .toolkit-track { width: 100%; min-width: 0; }
+[data-static="true"] .toolkit-track ul { width: 100%; flex-wrap: wrap; row-gap: 16px; }
 [data-static="true"] .toolkit-track ul[aria-hidden="true"],
-[data-static="true"] .scroll-progress, [data-static="true"] .journey-track::after { display:none; }
+[data-static="true"] .scroll-progress,
+[data-static="true"] .journey-svg { display: none; }

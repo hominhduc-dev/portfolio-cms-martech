@@ -1,0 +1,3 @@
+[mcp_servers.jenny_blog]
+url = "https://api.hohoangnhan.cv/mcp"
+bearer_token_env_var = "JENNY_MCP_TOKEN"

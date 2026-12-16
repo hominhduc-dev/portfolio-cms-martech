@@ -57,7 +57,7 @@ const Services = ({
                 data-service={service.icon.toLowerCase()}
                 tabIndex={copy.workflowUrl ? undefined : 0}
                 data-number={String(index + 1).padStart(2, "0")}
-                className="service-card group p-8 rounded-2xl bg-gradient-card border border-border hover:border-primary/30 transition-shadow duration-300 hover:shadow-glow"
+                className="service-card group p-5 sm:p-8 rounded-2xl bg-gradient-card border border-border hover:border-primary/30 transition-shadow duration-300 hover:shadow-glow"
               >
                 <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-colors">
                   {(() => {

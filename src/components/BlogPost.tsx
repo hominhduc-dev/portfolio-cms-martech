@@ -33,6 +33,27 @@ export interface RelatedPost {
   readingMinutes?: number;
 }
 
+const CODE_LANG_LABELS: Record<string, string> = {
+  txt: "TEXT",
+  text: "TEXT",
+  plaintext: "TEXT",
+  ts: "TYPESCRIPT",
+  tsx: "TSX",
+  js: "JAVASCRIPT",
+  jsx: "JSX",
+  sh: "SHELL",
+  bash: "BASH",
+  zsh: "SHELL",
+  yml: "YAML",
+  yaml: "YAML",
+  json: "JSON",
+  sql: "SQL",
+  html: "HTML",
+  css: "CSS",
+  py: "PYTHON",
+  python: "PYTHON",
+};
+
 const formatDate = (value?: string | null) => {
   if (!value) return "";
   return new Date(value).toLocaleDateString("en-US", {
@@ -43,13 +64,32 @@ const formatDate = (value?: string | null) => {
   });
 };
 
-function TocTitle() {
+function LinkedInIcon() {
   return (
-    <span className="flex items-center gap-2 text-sm font-semibold text-foreground/85">
-      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none">
-        <path d="M2 2.5h8M2 6h3.5M2 9.5h8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3C4.14 3 3.25 3.89 3.25 5C3.25 6.1 4.14 7 5.25 7C6.35 7 7.25 6.1 7.25 5C7.25 3.89 6.35 3 5.25 3ZM20.44 13.02C20.44 9.88 18.76 8.22 16.22 8.22C14.27 8.22 13.4 9.29 12.91 10.05V8.5H9.54C9.58 9.48 9.54 19.5 9.54 19.5H12.91V13.36C12.91 13.03 12.94 12.71 13.04 12.47C13.3 11.82 13.9 11.15 14.91 11.15C16.23 11.15 16.82 12.15 16.82 13.63V19.5H20.19L20.44 13.02Z" />
+    </svg>
+  );
+}
+
+function XIcon() {
+  return (
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
+function TocTitle({ count }: { count?: number }) {
+  return (
+    <span className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-foreground/80">
+      <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" className="text-primary">
+        <path d="M2 2.5h8M2 6h4.5M2 9.5h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
       On this page
+      {typeof count === "number" && (
+        <span className="text-muted-foreground/70 font-normal">({count})</span>
+      )}
     </span>
   );
 }
@@ -67,7 +107,10 @@ const BlogPost = ({
   relatedPosts?: RelatedPost[];
   children: React.ReactNode;
 }) => {
-  const toc = useMemo(() => allHeadings.filter((item) => item.level === 2), [allHeadings]);
+  const toc = useMemo(
+    () => allHeadings.filter((item) => item.level === 2 || item.level === 3),
+    [allHeadings],
+  );
   const [activeTocId, setActiveTocId] = useState(toc[0]?.id || "");
   const [progress, setProgress] = useState(0);
   const [linkCopied, setLinkCopied] = useState(false);
@@ -135,17 +178,18 @@ const BlogPost = ({
       pre.classList.add("code-block-pre");
 
       const codeEl = pre.querySelector("code");
-      const lang =
+      const rawLang = (
         pre.getAttribute("data-language") ||
         codeEl?.className.match(/language-([a-z0-9_-]+)/i)?.[1] ||
-        "";
+        ""
+      ).toLowerCase();
 
       const toolbar = document.createElement("div");
       toolbar.className = "code-pre-toolbar";
 
       const langLabel = document.createElement("span");
       langLabel.className = "code-pre-lang";
-      langLabel.textContent = lang ? lang.toUpperCase() : "CODE";
+      langLabel.textContent = rawLang ? CODE_LANG_LABELS[rawLang] || rawLang.toUpperCase() : "CODE";
       toolbar.appendChild(langLabel);
 
       const copyBtn = document.createElement("button");
@@ -159,7 +203,7 @@ const BlogPost = ({
         const text = codeEl?.textContent || pre.textContent || "";
         try {
           await navigator.clipboard.writeText(text);
-          copyBtn.textContent = "Copied!";
+          copyBtn.textContent = "Copied";
           copyBtn.dataset.copied = "true";
           if (resetTimer) clearTimeout(resetTimer);
           resetTimer = setTimeout(() => {
@@ -179,6 +223,65 @@ const BlogPost = ({
         if (resetTimer) clearTimeout(resetTimer);
         copyBtn.removeEventListener("click", handleCopy);
         toolbar.remove();
+        pre.classList.remove("code-block-pre");
+      });
+    }
+
+    return () => {
+      cleanups.forEach((fn) => fn());
+    };
+  }, [children]);
+
+  // Enhance h2/h3 headings with subtle copyable anchor links
+  useEffect(() => {
+    const container = articleBodyRef.current;
+    if (!container) return;
+
+    const cleanups: (() => void)[] = [];
+    const headings = Array.from(container.querySelectorAll<HTMLElement>("h2[id], h3[id]"));
+
+    for (const heading of headings) {
+      if (heading.querySelector(".heading-anchor")) continue;
+      const id = heading.id;
+      const label = heading.textContent?.trim() || id;
+
+      const anchor = document.createElement("a");
+      anchor.href = `#${id}`;
+      anchor.className = "heading-anchor";
+      anchor.textContent = "#";
+      anchor.setAttribute("aria-label", `Copy link to section: ${label}`);
+      anchor.title = "Copy section link";
+
+      let resetTimer: ReturnType<typeof setTimeout> | null = null;
+      const handleClick = async (event: MouseEvent) => {
+        event.preventDefault();
+        const headerHeight = document.querySelector("header")?.getBoundingClientRect().height || 80;
+        const top = heading.getBoundingClientRect().top + window.scrollY - (headerHeight + 24);
+        window.scrollTo({ top, behavior: "smooth" });
+        window.history.replaceState(null, "", `#${id}`);
+        setActiveTocId(id);
+        try {
+          const url = `${window.location.origin}${window.location.pathname}#${id}`;
+          await navigator.clipboard.writeText(url);
+          anchor.textContent = "✓";
+          anchor.dataset.copied = "true";
+          if (resetTimer) clearTimeout(resetTimer);
+          resetTimer = setTimeout(() => {
+            anchor.textContent = "#";
+            delete anchor.dataset.copied;
+          }, 1400);
+        } catch {
+          // Clipboard access is optional
+        }
+      };
+
+      anchor.addEventListener("click", handleClick);
+      heading.appendChild(anchor);
+
+      cleanups.push(() => {
+        if (resetTimer) clearTimeout(resetTimer);
+        anchor.removeEventListener("click", handleClick);
+        anchor.remove();
       });
     }
 
@@ -217,7 +320,6 @@ const BlogPost = ({
       document.querySelector("header")?.getBoundingClientRect().height || 80,
     );
     const activationOffset = headerHeight + 24;
-    const visibleIds = new Set<string>();
 
     const resolveActiveHeading = () => {
       const nearBottom =
@@ -227,15 +329,9 @@ const BlogPost = ({
         return;
       }
 
-      const firstVisible = headings.find((heading) => visibleIds.has(heading.id));
-      if (firstVisible) {
-        setActiveTocId(firstVisible.id);
-        return;
-      }
-
       let currentId = headings[0].id;
       for (const heading of headings) {
-        if (heading.getBoundingClientRect().top <= activationOffset + 12) {
+        if (heading.getBoundingClientRect().top <= activationOffset + 16) {
           currentId = heading.id;
         } else {
           break;
@@ -245,14 +341,7 @@ const BlogPost = ({
     };
 
     const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            visibleIds.add(entry.target.id);
-          } else {
-            visibleIds.delete(entry.target.id);
-          }
-        }
+      () => {
         resolveActiveHeading();
       },
       {
@@ -302,6 +391,7 @@ const BlogPost = ({
       const offset = header ? header.getBoundingClientRect().height + 24 : 120;
       const top = target.getBoundingClientRect().top + window.scrollY - offset;
       window.scrollTo({ top, behavior: "smooth" });
+      window.history.replaceState(null, "", `#${id}`);
       setActiveTocId(id);
     };
 
@@ -328,10 +418,11 @@ const BlogPost = ({
     <nav
       ref={refObj}
       aria-label="On this page"
-      className={`mt-0.5 text-sm pr-1 ${maxHeightClass}`}
+      className={`mt-3 border-l border-border/80 pr-1 ${maxHeightClass}`}
     >
       {toc.map((item) => {
         const isActive = activeTocId === item.id;
+        const isSub = item.level === 3;
         return (
           <a
             key={item.id}
@@ -339,10 +430,14 @@ const BlogPost = ({
             onClick={handleTocClick(item.id)}
             data-toc-id={item.id}
             aria-current={isActive ? "location" : undefined}
-            className={`block border-l py-1 pl-4 leading-6 transition-colors [overflow-wrap:anywhere] ${
+            className={`-ml-px flex min-h-[40px] lg:min-h-0 items-center border-l-2 py-2 lg:py-1.5 transition-colors [overflow-wrap:anywhere] ${
+              isSub ? "pl-6 text-[12.5px] leading-5" : "pl-3.5 text-[13px] leading-5"
+            } ${
               isActive
                 ? "border-primary text-primary font-medium"
-                : "border-foreground/10 text-foreground/65 dark:text-muted-foreground hover:text-foreground dark:hover:text-foreground"
+                : isSub
+                  ? "border-transparent text-muted-foreground/80 hover:border-border hover:text-foreground"
+                  : "border-transparent text-muted-foreground hover:border-border hover:text-foreground"
             }`}
           >
             {item.text}
@@ -352,11 +447,14 @@ const BlogPost = ({
     </nav>
   );
 
+  const shareBtnClass =
+    "grid size-11 sm:size-9 place-items-center rounded-full border border-border/80 bg-card/80 text-muted-foreground transition-colors hover:border-primary/50 hover:text-primary";
+
   return (
     <div className="public-site min-h-screen bg-background">
       <div
         aria-hidden="true"
-        className="fixed top-0 left-0 right-0 z-[55] h-[3px] bg-transparent pointer-events-none"
+        className="fixed top-0 left-0 right-0 z-[55] h-[2.5px] bg-transparent pointer-events-none"
       >
         <div
           className="h-full bg-primary transition-[width] duration-150 ease-out"
@@ -365,141 +463,239 @@ const BlogPost = ({
       </div>
 
       <Header />
-      <main className={`${mono.variable} mx-auto max-w-[1280px] px-5 sm:px-6 lg:px-4 pt-28 lg:pt-36 pb-20`}>
-        <header className="border-b border-border/70 pb-8 lg:pb-12 mb-6 lg:mb-10 max-lg:max-w-[680px] max-lg:mx-auto">
-          <Link href="/blog" className="inline-flex items-center gap-2.5 font-medium text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="size-[18px] rounded-full bg-foreground text-background p-0.5" />
+      <main className={`${mono.variable} mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-5 pt-28 lg:pt-32 pb-20`}>
+        <header className="border-b border-border/80 pb-8 lg:pb-11 mb-8 lg:mb-12 max-lg:max-w-[680px] max-lg:mx-auto">
+          <Link
+            href="/blog"
+            className="group inline-flex min-h-[44px] items-center gap-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <span className="grid size-6 place-items-center rounded-full border border-border/80 bg-card text-foreground transition-colors group-hover:border-primary/50 group-hover:text-primary">
+              <ArrowLeft className="size-3.5 transition-transform group-hover:-translate-x-0.5" />
+            </span>
             All articles
           </Link>
-          <div className="mt-8 lg:mt-12 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-            <span className="text-primary">{data.tags.join(" · ") || "Blog"}</span>
+
+          <div className="mt-7 lg:mt-10 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] sm:text-xs uppercase tracking-[0.1em] text-muted-foreground">
+            <span aria-hidden="true" className="hidden sm:inline-block h-[2px] w-6 bg-primary shrink-0" />
+            <span className="font-semibold text-primary">
+              {data.tags.join(" · ") || "Field notes"}
+            </span>
             {data.publishedAt && (
               <>
                 <span aria-hidden="true" className="text-border">/</span>
                 <time dateTime={data.publishedAt}>{formatDate(data.publishedAt)}</time>
               </>
             )}
+            {readingMinutes > 0 && (
+              <>
+                <span aria-hidden="true" className="text-border">/</span>
+                <span>{readingMinutes} min read</span>
+              </>
+            )}
           </div>
-          <h1 className="mt-4 lg:mt-5 max-w-[760px] text-[32px] sm:text-[44px] font-semibold leading-[1.15] tracking-[-0.04em] text-foreground">
+
+          <h1 className="mt-4 lg:mt-5 max-w-[840px] text-[30px] sm:text-[42px] lg:text-[48px] font-semibold leading-[1.1] tracking-[-0.045em] text-foreground [text-wrap:balance]">
             {data.title}
           </h1>
-          {readingMinutes > 0 && (
-            <p className="mt-5 lg:mt-6 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-              {readingMinutes} {readingMinutes === 1 ? "minute" : "minutes"} read
+
+          {data.excerpt && (
+            <p className="mt-4 lg:mt-5 max-w-[680px] text-[16.5px] sm:text-[18px] lg:text-[19px] leading-[1.65] text-muted-foreground">
+              {data.excerpt}
             </p>
           )}
         </header>
 
-        <div className="grid grid-cols-1 gap-y-6 max-lg:max-w-[680px] max-lg:mx-auto lg:grid-cols-[16%_minmax(0,1fr)_19.25%] lg:gap-x-[clamp(24px,calc(16vw-140.8px),64px)] lg:items-start">
-          <aside className="flex flex-wrap items-center justify-between gap-5 lg:block lg:sticky lg:top-28">
-            <Link href="/#about" className="flex items-center gap-3 text-sm hover:text-primary">
-              <img src="/profile_image.jpg" alt="" width={48} height={48} className="size-12 rounded-full object-cover" />
-              <span className="font-medium">
-                Nhan Ho
-                <span className="block font-normal text-muted-foreground">Martech &amp; Automation Engineer</span>
+        <div className="grid grid-cols-1 gap-y-7 max-lg:max-w-[680px] max-lg:mx-auto lg:grid-cols-[16%_minmax(0,1fr)_19.25%] lg:gap-x-[clamp(24px,calc(16vw-140.8px),64px)] lg:items-start">
+          <aside className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-border/60 lg:block lg:pb-0 lg:border-b-0 lg:sticky lg:top-28">
+            <Link href="/#about" className="group flex items-center gap-3 text-sm">
+              <img
+                src="/profile_image.jpg"
+                alt="Nhan Ho"
+                width={44}
+                height={44}
+                className="size-11 rounded-full object-cover ring-1 ring-border/80 transition-all group-hover:ring-primary/50"
+              />
+              <span className="leading-tight">
+                <span className="block font-semibold text-foreground transition-colors group-hover:text-primary">
+                  Nhan Ho
+                </span>
+                <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+                  Martech &amp; Automation
+                </span>
               </span>
             </Link>
-            <p className="hidden lg:block mt-7 mb-3 font-mono text-xs uppercase tracking-wide text-muted-foreground">
-              Share this article
-            </p>
-            <div className="flex gap-2 text-muted-foreground [&>*]:grid [&>*]:size-8 [&>*]:place-items-center [&>*]:rounded-full [&>*]:bg-muted [&>*:hover]:text-foreground">
-              {shareUrl && (
-                <>
-                  <a aria-label="Share on LinkedIn" className="font-bold" target="_blank" rel="noreferrer"
-                    href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`}>in</a>
-                  <a aria-label="Share on X" target="_blank" rel="noreferrer"
-                    href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(data.title)}&url=${encodeURIComponent(shareUrl)}`}>𝕏</a>
-                </>
+
+            <div className="hidden lg:block my-6 h-px bg-border/65" aria-hidden="true" />
+
+            <div>
+              <p className="hidden lg:block mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                Share article
+              </p>
+              <div className="flex items-center gap-2">
+                <a
+                  aria-label="Share on LinkedIn"
+                  title="Share on LinkedIn"
+                  className={shareBtnClass}
+                  target="_blank"
+                  rel="noreferrer"
+                  href={
+                    shareUrl
+                      ? `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`
+                      : "#"
+                  }
+                  onClick={(e) => {
+                    if (!shareUrl) e.preventDefault();
+                  }}
+                >
+                  <LinkedInIcon />
+                </a>
+                <a
+                  aria-label="Share on X"
+                  title="Share on X"
+                  className={shareBtnClass}
+                  target="_blank"
+                  rel="noreferrer"
+                  href={
+                    shareUrl
+                      ? `https://twitter.com/intent/tweet?text=${encodeURIComponent(data.title)}&url=${encodeURIComponent(shareUrl)}`
+                      : "#"
+                  }
+                  onClick={(e) => {
+                    if (!shareUrl) e.preventDefault();
+                  }}
+                >
+                  <XIcon />
+                </a>
+                <button
+                  type="button"
+                  aria-label={linkCopied ? "Link copied" : "Copy article link"}
+                  title={linkCopied ? "Copied!" : "Copy link"}
+                  onClick={handleCopyShareLink}
+                  className={`${shareBtnClass} ${
+                    linkCopied ? "border-primary/60 text-primary bg-primary/10" : ""
+                  }`}
+                >
+                  {linkCopied ? <Check size={15} /> : <Link2 size={15} />}
+                </button>
+              </div>
+              {linkCopied && (
+                <p className="hidden lg:block mt-2 font-mono text-[11px] text-primary">
+                  Link copied
+                </p>
               )}
-              <button type="button" aria-label={linkCopied ? "Link copied" : "Copy link"} onClick={handleCopyShareLink}>
-                {linkCopied ? <Check size={16} /> : <Link2 size={16} />}
-              </button>
             </div>
           </aside>
 
           {toc.length > 0 && (
-            <details ref={tocMobileDetailsRef} className="lg:hidden group">
-              <summary className="cursor-pointer list-none flex items-center justify-between text-sm font-semibold">
-                <TocTitle />
-                <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
+            <details
+              ref={tocMobileDetailsRef}
+              className="lg:hidden group rounded-xl border border-border/80 bg-card/85 px-4"
+            >
+              <summary className="cursor-pointer list-none flex min-h-[48px] items-center justify-between py-2.5 [&::-webkit-details-marker]:hidden">
+                <TocTitle count={toc.length} />
+                <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
               </summary>
-              {renderTocLinks(tocMobileRef, "max-h-56 overflow-y-auto")}
+              {renderTocLinks(tocMobileRef, "max-h-[60dvh] overflow-y-auto mb-3")}
             </details>
           )}
 
           <article ref={galleryRef} className="post-content min-w-0">
             {data.heroImageUrl && (
-              <img src={data.heroImageUrl} alt={data.title} className="w-full h-auto rounded-[20px] mb-6 lg:mb-10" />
+              <figure className="mb-8 lg:mb-10">
+                <img
+                  src={data.heroImageUrl}
+                  alt={data.title}
+                  className="w-full h-auto rounded-2xl border border-border/75 shadow-card"
+                />
+              </figure>
             )}
-            {data.excerpt && <p className="mb-4 lg:mb-5 text-[17px] lg:text-[19px] leading-[1.7] text-muted-foreground">{data.excerpt}</p>}
-            <div ref={articleBodyRef} className="prose max-w-none text-foreground reading">
+            <div ref={articleBodyRef} className="prose max-w-none reading">
               {children}
             </div>
           </article>
 
           {toc.length > 0 && (
             <aside className="hidden lg:block sticky top-28">
-              <TocTitle />
-              {renderTocLinks(tocDesktopRef, "max-h-[calc(100dvh-10rem)] overflow-y-auto")}
+              <div className="flex items-center justify-between gap-2">
+                <TocTitle />
+                <span className="font-mono text-[11px] tabular-nums text-muted-foreground/80">
+                  {progress}%
+                </span>
+              </div>
+              {renderTocLinks(tocDesktopRef, "max-h-[calc(100dvh-11rem)] overflow-y-auto [scrollbar-width:thin]")}
             </aside>
           )}
         </div>
 
         {/* Related Posts */}
         {relatedPosts.length > 0 && (
-          <section className="mt-12 pt-8 border-t border-border/70">
-            <div className="flex items-center justify-between gap-3 mb-5">
-              <h2 className="font-display text-xl sm:text-2xl font-semibold text-foreground">
-                Related articles
-              </h2>
+          <section className="mt-16 lg:mt-20 pt-10 lg:pt-12 border-t border-border/80">
+            <div className="flex flex-wrap items-end justify-between gap-4 mb-6 lg:mb-8">
+              <div>
+                <p className="kicker mb-2">Continue reading</p>
+                <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.035em] text-foreground">
+                  Related articles
+                </h2>
+              </div>
               <Link
                 href="/blog"
-                className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                className="group inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-primary hover:underline underline-offset-4"
               >
                 All articles
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {relatedPosts.map((item) => (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {relatedPosts.map((item, idx) => (
                 <Link
                   key={item.id}
                   href={`/blog/${item.slug}`}
-                  className="group flex flex-col rounded-xl border border-border/70 bg-card/70 p-4 hover:border-primary/40 hover:shadow-card transition-all"
+                  className="group flex flex-col rounded-2xl border border-border/80 bg-card p-5 transition-[border-color,box-shadow] hover:border-primary/45 hover:shadow-card"
                 >
-                  <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground mb-2">
-                    <span>{formatDate(item.publishedAt) || "Article"}</span>
-                    {item.readingMinutes ? <span>{item.readingMinutes} min read</span> : null}
+                  <div className="flex items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.06em] text-muted-foreground mb-3">
+                    <span className="font-semibold text-primary">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <span className="truncate">
+                      {item.tags[0] || formatDate(item.publishedAt) || "Article"}
+                      {item.readingMinutes ? ` · ${item.readingMinutes}m` : ""}
+                    </span>
                   </div>
-                  <h3 className="font-display text-base font-semibold leading-snug text-foreground group-hover:text-primary transition-colors line-clamp-2 mb-1.5">
+                  <h3 className="font-display text-base sm:text-lg font-semibold leading-snug tracking-[-0.02em] text-foreground group-hover:text-primary transition-colors line-clamp-2 mb-2">
                     {item.title}
                   </h3>
                   {item.excerpt && (
-                    <p className="text-xs text-muted-foreground line-clamp-2 mt-auto">
+                    <p className="text-sm leading-relaxed text-muted-foreground line-clamp-2 mb-4">
                       {item.excerpt}
                     </p>
                   )}
+                  <span className="mt-auto pt-3 border-t border-border/50 inline-flex items-center gap-1.5 text-xs font-semibold text-primary group-hover:gap-2.5 transition-all">
+                    Read article
+                    <ArrowRight className="size-3.5" />
+                  </span>
                 </Link>
               ))}
             </div>
           </section>
         )}
 
-        <div className="mt-10 pt-6 border-t border-border/50 flex flex-wrap items-center justify-between gap-4 text-sm">
+        <div className="mt-12 pt-6 border-t border-border/60 flex flex-wrap items-center justify-between gap-3 sm:gap-4 sm:pr-16 text-sm">
           <Link
             href="/blog"
-            className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"
+            className="group inline-flex min-h-[44px] items-center gap-1.5 font-medium text-primary hover:underline underline-offset-4"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" />
             More articles
           </Link>
           <Link
             href="/#contact"
-            className="text-muted-foreground hover:text-primary transition-colors"
+            className="group inline-flex min-h-[44px] items-center gap-1.5 text-muted-foreground hover:text-primary transition-colors"
           >
-            Want to discuss this topic? Get in touch →
+            Want to discuss this topic? Get in touch
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
+
         <dialog ref={viewerRef} aria-label="Enlarged image" className="post-viewer">
           <button type="button" aria-label="Close image" onClick={() => viewerRef.current?.close()}>
             <img alt="" />

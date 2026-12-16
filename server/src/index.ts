@@ -1,4 +1,5 @@
 import express from "express";
+import { mcpRouter } from "./mcp.ts";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
@@ -36,6 +37,9 @@ if (!corsOrigins.length && isProduction) {
   console.warn("CORS_ORIGIN is empty: browsers on other origins cannot call this API.");
 }
 
+app.use(helmet());
+app.use("/mcp", mcpRouter());
+
 app.use(
   cors({
     // No list: allow any origin in development, none (same-origin only) in production.
@@ -43,7 +47,6 @@ app.use(
     allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
   }),
 );
-app.use(helmet());
 app.use(express.json({ limit: "5mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan("dev"));

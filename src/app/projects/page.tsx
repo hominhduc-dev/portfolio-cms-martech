@@ -51,8 +51,8 @@ const Projects = async () => {
       
       {jsonLd && <JsonLd value={jsonLd} />}
       <Header />
-      <main className="pt-28 sm:pt-32 pb-16 sm:pb-20">
-        <div className="container mx-auto px-4 sm:px-6">
+      <main className="pt-24 sm:pt-32 pb-14 sm:pb-20">
+        <div className="container mx-auto">
           <div className="page-title">
             <p className="kicker">Selected Work</p>
             <h1 className="font-display text-4xl md:text-5xl font-semibold text-foreground mb-4">
@@ -66,7 +66,12 @@ const Projects = async () => {
 
 
           {!projects.length && (
-            <p className="feature text-muted-foreground">No projects published yet. <a href="/#services" className="text-primary">Explore services →</a></p>
+            <div className="feature text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span>No projects published yet.</span>
+              <a href="/#services" className="inline-flex min-h-[44px] items-center text-primary whitespace-nowrap hover:underline">
+                Explore services →
+              </a>
+            </div>
           )}
 
           {projects.length > 0 && (
@@ -101,7 +106,7 @@ const Projects = async () => {
                       </ul>
                     )}
                     {project.link && (
-                      <Button asChild variant="heroOutline" size="sm" className="mt-2">
+                      <Button asChild variant="heroOutline" size="sm" className="mt-2 min-h-[44px] sm:min-h-0">
                         <a href={project.link} target="_blank" rel="noreferrer">
                           View project
                           <ArrowUpRight className="ml-1 h-4 w-4" />

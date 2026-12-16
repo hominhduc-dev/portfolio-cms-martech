@@ -19,27 +19,27 @@ const CTA = ({
   secondaryLink = "/blog",
 }: CTAProps) => {
   return (
-    <section className="py-16 sm:py-24 px-4 sm:px-6">
+    <section className="py-12 sm:py-24">
       <div className="container mx-auto max-w-6xl">
-        <div className="relative p-8 sm:p-12 md:p-16 rounded-3xl campaign border border-border overflow-hidden">
+        <div className="relative p-6 sm:p-12 md:p-16 rounded-3xl campaign border border-border overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/10" />
-          <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+          <div className="campaign-orb absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
 
         <div className="relative text-center">
             <h2 className="font-display text-3xl md:text-4xl lg:text-5xl font-semibold mb-4">
               {title}
             </h2>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto mb-8">
+            <p className="text-muted-foreground text-base sm:text-lg max-w-2xl mx-auto mb-7 sm:mb-8">
               {subtitle}
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              {primaryLink && <Button asChild variant="hero" size="xl">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
+              {primaryLink && <Button asChild variant="hero" size="xl" className="w-full sm:w-auto">
                 <a href={primaryLink}>
                   {primaryText}
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </a>
               </Button>}
-              {secondaryLink && <Button asChild variant="heroOutline" size="xl">
+              {secondaryLink && <Button asChild variant="heroOutline" size="xl" className="w-full sm:w-auto">
                 <a href={secondaryLink}>{secondaryText}</a>
               </Button>}
             </div>

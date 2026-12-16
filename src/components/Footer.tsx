@@ -5,8 +5,8 @@ export default function Footer({
   links = initialDesign.footer,
 }) {
   return (
-    <footer className="py-12 px-6 border-t border-primary/30">
-      <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-6">
+    <footer className="pt-10 pb-20 sm:py-12 px-4 sm:px-6 border-t border-primary/30">
+      <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center justify-between gap-4 sm:gap-6">
         <div>
           <p
             className={
@@ -24,11 +24,15 @@ export default function Footer({
             )}
             {copy.brand}
           </p>
-          <p className="text-sm text-muted-foreground">{copy.footerLine}</p>
+          <p className="text-sm text-muted-foreground mt-1">{copy.footerLine}</p>
         </div>
-        <nav className="flex flex-wrap gap-6">
+        <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-1">
           {links.map(({ href, label }, i) => (
-            <a key={i} href={href} className="text-sm hover:text-primary">
+            <a
+              key={i}
+              href={href}
+              className="inline-flex min-h-[44px] items-center text-sm hover:text-primary"
+            >
               {label}
             </a>
           ))}

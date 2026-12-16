@@ -72,6 +72,7 @@ export default function LandingPage({
         description={a.aboutDescription}
         role={a.aboutJobTitle}
         photo={a.aboutImageUrl}
+        photoAlt={[a.brand, a.aboutJobTitle].filter(Boolean).join(", ")}
         primaryText={a.heroPrimaryText}
         primaryLink={link(a.heroPrimaryLink)}
         secondaryText={a.heroSecondaryText}

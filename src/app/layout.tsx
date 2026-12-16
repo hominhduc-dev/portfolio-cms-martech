@@ -2,7 +2,8 @@ import "./globals.css";
 import "./story.css";
 import { Inter } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { getSiteUrl } from "@/lib/seo";
+import type { Metadata } from "next";
+import { AUTHOR_NAME, SITE_NAME, feedAlternates, getSiteUrl, isIndexable } from "@/lib/seo";
 import { content } from "@/lib/content";
 import { themeSchema, type Landing } from "@/lib/landing";
 import Providers from "./app-providers";
@@ -11,7 +12,30 @@ import Providers from "./app-providers";
 // @import. Inter is a variable font, so every weight comes from one file.
 const inter = Inter({ subsets: ["latin", "vietnamese"], display: "swap", variable: "--font-inter" });
 
-export const metadata = { metadataBase: new URL(getSiteUrl()), icons: { icon: "/nh-icon.svg" } };
+const indexable = isIndexable();
+const verification = {
+  google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+  other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined,
+};
+
+export const metadata: Metadata = {
+  metadataBase: new URL(getSiteUrl()),
+  // Pages without their own title (404, errors) still read "… | Nhan Ho".
+  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+  applicationName: SITE_NAME,
+  authors: [{ name: AUTHOR_NAME, url: getSiteUrl() }],
+  creator: AUTHOR_NAME,
+  publisher: AUTHOR_NAME,
+  icons: { icon: "/nh-icon.svg", apple: "/profile_image.jpg" },
+  formatDetection: { telephone: false, address: false, email: false },
+  robots: indexable
+    ? // index/follow is the default, so it is not stated: a page that answers
+      // noindex (404, thin tag pages) then has no contradicting tag.
+      { googleBot: "max-image-preview:large, max-snippet:-1, max-video-preview:-1" }
+    : { index: false, follow: false },
+  alternates: { types: feedAlternates },
+  ...(verification.google || verification.other ? { verification } : {}),
+};
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   // Keep the admin and login screens available even if the content API is offline.

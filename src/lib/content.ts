@@ -47,3 +47,40 @@ export async function publishedSlugs(): Promise<string[]> {
   }
   return slugs;
 }
+
+/** A post as the public list returns it (no body). */
+export type PostCard = {
+  id: number;
+  title: string;
+  slug: string;
+  excerpt?: string | null;
+  tags: string[];
+  heroImageUrl?: string | null;
+  status: "DRAFT" | "PUBLISHED";
+  featured: boolean;
+  publishedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  readingMinutes?: number;
+  canonicalUrl?: string | null;
+  body?: string;
+};
+
+/** Every published post, 50 per request, for the sitemap and tag pages. */
+export const allPublishedPosts = cache(async (): Promise<PostCard[]> => {
+  const posts: PostCard[] = [];
+  for (let page = 1; page <= 40; page++) {
+    const { data, meta } = await content<{ data: PostCard[]; meta: { total: number } }>("/posts?pageSize=50&page=" + page);
+    posts.push(...data);
+    if (!data.length || page * 50 >= meta.total) break;
+  }
+  return posts;
+});
+
+/** JSON from the content API, or null when it answers 404 (for route handlers). */
+export async function contentOrNull<T>(path: string): Promise<T | null> {
+  const res = await fetch(base + path, { next: { revalidate: 60 } });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error("Content API returned " + res.status);
+  return res.json();
+}

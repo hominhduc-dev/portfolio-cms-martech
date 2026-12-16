@@ -53,6 +53,8 @@ Landing page + blog with admin, built on Next.js/React (TS) and an Express API (
 - `TRUST_PROXY` - Express `trust proxy` value (e.g. `1` or `loopback`) so login rate limiting sees client IPs behind a reverse proxy
 - `COOKIE_SECURE` - send the session cookie only over HTTPS (default: on when `NODE_ENV=production`)
 - `SITE_URL` - public site URL (used for sitemap links)
+- `SITE_NOINDEX` - `true` on a staging server: every page answers `noindex` and robots.txt disallows all (Vercel preview deployments do this on their own)
+- `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` (optional) - Search Console / Bing Webmaster verification tokens, rendered as meta tags
 - `API_URL` - Express endpoint including `/api`. Next.js forwards browser requests to this URL.
 - Supabase uploads: `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_BUCKET`
 - SMTP (optional): `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`, `EMAIL_TO`
@@ -67,4 +69,13 @@ Landing page + blog with admin, built on Next.js/React (TS) and an Express API (
 - Keep `.env` outside VCS; set `DATABASE_URL`, `JWT_SECRET`, Supabase, SMTP.
 - Run migrations on deploy: `npm run prisma:migrate -- --name deploy` (or `prisma migrate deploy` in CI).
 - Start Express before building. Set `SITE_URL` to the public frontend origin for canonical URLs and sitemap links. Set `API_URL` to the reachable Express endpoint.
-- Run `npm run build` then `npm start` behind the reverse proxy on port 3000. The home page, post list, projects and sitemap revalidate after 60 seconds.
+- Run `npm run build` then `npm start` behind the reverse proxy on port 3000. The home page, post list, projects, sitemap and RSS feed revalidate after 60 seconds.
+
+## SEO
+- `/sitemap.xml` lists the pages, every published post (with cover images) and indexed tag pages; posts whose canonical URL points elsewhere are left out. Submit it in Search Console.
+- `/robots.txt` blocks `/api/`; `/admin` and `/api` also answer `X-Robots-Tag: noindex`.
+- `/feed.xml` is an RSS 2.0 feed of the latest 50 posts, linked from every page's `<head>` (use it for newsletters or n8n/Zapier "new post" automations).
+- JSON-LD: `WebSite` + `Person` on the home page, `Blog` + breadcrumbs on `/blog`, `BlogPosting` + breadcrumbs on posts, `CollectionPage` on `/projects`. LinkedIn/GitHub/X… links in the menu or footer become the person's `sameAs` profiles.
+- A post's SEO title from the editor is used as-is; without one the title reads `<post title> | Nhan Ho`. Descriptions are trimmed to 160 characters.
+- Share images: every page gets a generated 1200×630 PNG card (`/og/home`, `/og/blog`, `/og/projects`, `/og/post/<slug>`, `/og/tag/<tag>`) in Be Vietnam Pro, so Vietnamese titles render correctly (font in `assets/fonts`, SIL OFL). An OG image set in the post editor still takes precedence over the generated card.
+- Tag pages: `/blog/tag/<tag>` lists a tag's posts, with `CollectionPage` JSON-LD and breadcrumbs. Tags that differ only in case share one page. A tag with fewer than 2 posts answers `noindex, follow` and is left out of the sitemap. Tag chips, card badges and article headers link to these pages.

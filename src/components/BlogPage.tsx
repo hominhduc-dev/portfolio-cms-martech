@@ -6,9 +6,11 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { ArrowRight, Clock, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { Badge, badgeVariants } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
+import { tagPath } from "@/lib/tags";
 
 interface Post {
   id: number;
@@ -49,39 +51,43 @@ const estimateClientReadingMinutes = (body?: string) => {
   const text = body
     .replace(/"type"\s*:\s*"[^"]+"/g, " ")
     .replace(/<[^>]+>/g, " ")
-    .replace(/[{}\[\]"]/g, " ");
+    .replace(/[{}[\]"]/g, " ");
   const words = text.trim().split(/\s+/).filter(Boolean).length;
   return words > 0 ? Math.max(1, Math.ceil(words / 200)) : 0;
 };
 
-const Blog = ({ initial }: { initial: PostsResponse }) => {
+export type BlogTag = { slug: string; name: string };
+
+type BlogProps = {
+  initial: PostsResponse;
+  /** Every tag in use, shown as links to the tag pages. */
+  tags: BlogTag[];
+  /** Set on a tag page: the tag, and every spelling of it to query the API with. */
+  tag?: BlogTag & { variants: string[] };
+  kicker: string;
+  heading: React.ReactNode;
+  intro: string;
+};
+
+const Blog = ({ initial, tags, tag, kicker, heading, intro }: BlogProps) => {
   const [search, setSearch] = useState("");
-  const [selectedTag, setSelectedTag] = useState("");
+  const tagQuery = tag ? `&tags=${encodeURIComponent(tag.variants.join(","))}` : "";
 
   const { data, isLoading, isError } = useQuery<PostsResponse>({
     initialData: search ? undefined : initial,
     staleTime: 60000,
-    queryKey: ["posts", search],
-    queryFn: () => apiFetch<PostsResponse>(`/posts${search ? `?q=${encodeURIComponent(search)}` : ""}`),
+    queryKey: ["posts", search, tag?.slug ?? ""],
+    queryFn: () =>
+      apiFetch<PostsResponse>(`/posts?pageSize=50${tagQuery}${search ? `&q=${encodeURIComponent(search)}` : ""}`),
   });
 
   const allPosts = useMemo(() => data?.data ?? [], [data]);
 
-  const availableTags = useMemo(() => {
-    const tags = new Set<string>();
-    initial.data.forEach((p) => p.tags.forEach((t) => tags.add(t)));
-    allPosts.forEach((p) => p.tags.forEach((t) => tags.add(t)));
-    return Array.from(tags);
-  }, [initial.data, allPosts]);
-
-  const posts = useMemo(() => {
-    if (!selectedTag) return allPosts;
-    return allPosts.filter((p) => p.tags.includes(selectedTag));
-  }, [allPosts, selectedTag]);
+  const posts = allPosts;
 
   const featuredPost = useMemo(
-    () => (search || selectedTag ? undefined : posts.find((p) => p.featured) ?? posts[0]),
-    [posts, search, selectedTag],
+    () => (search ? undefined : posts.find((p) => p.featured) ?? posts[0]),
+    [posts, search],
   );
   const regularPosts = useMemo(
     () => posts.filter((p) => !featuredPost || p.id !== featuredPost.id),
@@ -97,13 +103,9 @@ const Blog = ({ initial }: { initial: PostsResponse }) => {
       <main className="pt-24 sm:pt-32 pb-14 sm:pb-20">
         <div className="container mx-auto">
           <div className="page-title">
-            <span className="kicker">Field notes</span>
-            <h1 className="font-display text-4xl md:text-5xl font-semibold text-foreground mb-4">
-              Guides & <span className="text-primary">Insights</span>
-            </h1>
-            <p className="text-muted-foreground text-base sm:text-lg">
-              Practical guides on email marketing, CRM systems, and automation for growing businesses.
-            </p>
+            <span className="kicker">{kicker}</span>
+            <h1 className="font-display text-4xl md:text-5xl font-semibold text-foreground mb-4">{heading}</h1>
+            <p className="text-muted-foreground text-base sm:text-lg">{intro}</p>
           </div>
 
           <div className="flex flex-col gap-3.5 sm:gap-4 mb-8 sm:mb-10">
@@ -120,30 +122,28 @@ const Blog = ({ initial }: { initial: PostsResponse }) => {
               </div>
             </div>
 
-            {availableTags.length > 0 && (
-              <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={selectedTag === "" ? "default" : "outline"}
-                  className="shrink-0 rounded-full h-10 sm:h-8 px-4 text-xs"
-                  onClick={() => setSelectedTag("")}
-                >
-                  All
+            {tags.length > 0 && (
+              <nav
+                aria-label="Topics"
+                className="flex items-center gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                <Button asChild size="sm" variant={tag ? "outline" : "default"} className="shrink-0 rounded-full h-10 sm:h-8 px-4 text-xs">
+                  <Link href="/blog" aria-current={tag ? undefined : "page"}>All</Link>
                 </Button>
-                {availableTags.map((tag) => (
+                {tags.map((item) => (
                   <Button
-                    key={tag}
-                    type="button"
+                    key={item.slug}
+                    asChild
                     size="sm"
-                    variant={selectedTag === tag ? "default" : "outline"}
+                    variant={tag?.slug === item.slug ? "default" : "outline"}
                     className="shrink-0 rounded-full h-10 sm:h-8 px-4 text-xs"
-                    onClick={() => setSelectedTag((prev) => (prev === tag ? "" : tag))}
                   >
-                    {tag}
+                    <Link href={`/blog/tag/${item.slug}`} aria-current={tag?.slug === item.slug ? "page" : undefined}>
+                      {item.name}
+                    </Link>
                   </Button>
                 ))}
-              </div>
+              </nav>
             )}
           </div>
 
@@ -151,7 +151,7 @@ const Blog = ({ initial }: { initial: PostsResponse }) => {
           {isError && <p className="text-destructive text-center py-8">Unable to load articles.</p>}
           {!isLoading && !isError && !posts.length && (
             <p className="text-muted-foreground text-center py-8">
-              {search || selectedTag ? "No matching articles found." : "No articles yet."}
+              {search ? "No matching articles found." : "No articles yet."}
             </p>
           )}
 
@@ -167,7 +167,7 @@ const Blog = ({ initial }: { initial: PostsResponse }) => {
                     src={featuredPost.heroImageUrl}
                     alt={featuredPost.title}
                     className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                    loading="lazy"
+                    fetchPriority="high"
                   />
                 ) : (
                   <div className="w-full h-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
@@ -178,10 +178,14 @@ const Blog = ({ initial }: { initial: PostsResponse }) => {
               <div className="flex flex-col justify-center min-w-0">
                 <div className="flex items-center gap-2 mb-3 flex-wrap">
                   <Badge className="uppercase text-[10px] tracking-wider">Featured</Badge>
-                  {featuredPost.tags.map((tag) => (
-                    <Badge key={tag} variant="outline" className="uppercase text-[11px] tracking-wider">
-                      {tag}
-                    </Badge>
+                  {featuredPost.tags.map((name) => (
+                    <Link
+                      key={name}
+                      href={tagPath(name)}
+                      className={cn(badgeVariants({ variant: "outline" }), "uppercase text-[11px] tracking-wider hover:border-primary/50 hover:text-primary")}
+                    >
+                      {name}
+                    </Link>
                   ))}
                   {featuredPost.publishedAt && (
                     <span className="text-xs text-muted-foreground">{formatDate(featuredPost.publishedAt)}</span>
@@ -244,10 +248,14 @@ const Blog = ({ initial }: { initial: PostsResponse }) => {
 
                     <div className="flex items-center justify-between gap-2 flex-wrap mb-2.5 min-h-[24px]">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        {post.tags.slice(0, 2).map((tag) => (
-                          <Badge key={tag} variant="outline" className="uppercase text-[10px] tracking-wider">
-                            {tag}
-                          </Badge>
+                        {post.tags.slice(0, 2).map((name) => (
+                          <Link
+                            key={name}
+                            href={tagPath(name)}
+                            className={cn(badgeVariants({ variant: "outline" }), "uppercase text-[10px] tracking-wider hover:border-primary/50 hover:text-primary")}
+                          >
+                            {name}
+                          </Link>
                         ))}
                       </div>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground ml-auto">

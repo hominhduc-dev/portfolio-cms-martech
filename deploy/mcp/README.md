@@ -1,6 +1,6 @@
 # Jenny Blog Remote MCP
 
-Endpoint dự kiến là `https://api.hohoangnhan.cv/mcp`. Server chạy chung với Express trong container backend. Giao thức [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) dùng POST không lưu phiên. Không cần mở thêm cổng hoặc tạo bảng. Server không cung cấp OAuth hay SSE riêng.
+Endpoint dự kiến là `https://api.hohoangnhan.cv/mcp`. Server chạy chung với Express trong container backend. Giao thức [Streamable HTTP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) dùng POST không lưu phiên. Không cần mở thêm cổng. Khóa API không cần bảng, OAuth dùng bảng OAuthGrant. Không có SSE riêng. Agent dòng lệnh dùng khóa API. ChatGPT kết nối qua OAuth 2.1, xem [Kết nối ChatGPT](#kết-nối-chatgpt).
 
 ## Chọn quyền
 
@@ -9,7 +9,7 @@ Endpoint dự kiến là `https://api.hohoangnhan.cv/mcp`. Server chạy chung v
 | draft | list_posts, get_post, create_draft, update_draft, list_projects, get_project, create_project, update_project, list_media, get_media, get_media_usage, upload_image |
 | publish | Toàn bộ quyền draft và publish_post, publish_project, unpublish_project, reorder_projects, update_media |
 
-Mỗi quyền có một khóa dùng chung. Cả hai đều đọc được mọi bài, kể cả bản nháp, và sửa được mọi bản nháp. Chỉ cấp cho agent đáng tin cậy. Khóa publish có thể xuất bản ngay, không có bước duyệt bắt buộc bên server. Nếu muốn duyệt thủ công, chỉ bật khóa draft và xuất bản từ Content Studio. Không có quyền xóa hoặc sửa bài đã xuất bản.
+Với khóa API, mỗi quyền có một khóa dùng chung. Cả hai đều đọc được mọi bài, kể cả bản nháp, và sửa được mọi bản nháp. Chỉ cấp cho agent đáng tin cậy. Khóa publish có thể xuất bản ngay, không có bước duyệt bắt buộc bên server. Nếu muốn duyệt thủ công, chỉ bật khóa draft và xuất bản từ Content Studio. Không có quyền xóa hoặc sửa bài đã xuất bản.
 
 ## Kiểm thử local
 
@@ -85,3 +85,74 @@ Ví dụ tham số create_project, luôn tạo ở trạng thái ẩn.
 3. Cả hai khóa đều dùng được upload_image. Gửi filename, base64 chuẩn có padding, không có tiền tố data URI, kèm label và alt nếu cần. Chấp nhận JPEG, PNG, GIF, WebP và AVIF tối đa 8 MiB trước mã hóa. GIF được giữ nguyên. Các ảnh còn lại được chuyển thành WebP. Client có thể giới hạn dung lượng nhỏ hơn.
 4. URL trả về công khai ngay cả khi bài còn ở dạng nháp. Chỉ tải ảnh được phép công khai. Dùng url cho heroImageUrl hoặc chèn vào Markdown. Server không tự truy cập đường dẫn trên máy của agent.
 5. Khóa Publish có thể đổi label và alt bằng update_media với id. Giá trị null xóa nội dung trường tương ứng. MCP không hỗ trợ xóa tệp.
+
+## Kết nối ChatGPT
+
+ChatGPT không dùng được khóa API tĩnh mà cần OAuth. Backend tự làm máy chủ OAuth 2.1 cho đúng một client là ChatGPT. Hỗ trợ authorization code kèm PKCE S256, refresh token và thu hồi. Không có đăng ký client động, nên Client ID và Client Secret phải nhập tay trong ChatGPT.
+
+| Endpoint | Vai trò |
+| --- | --- |
+| `/.well-known/oauth-protected-resource/mcp` | Metadata của tài nguyên /mcp, trỏ về issuer |
+| `/.well-known/oauth-authorization-server` | Metadata của máy chủ OAuth |
+| `/oauth/authorize` | Trang đồng ý: đăng nhập admin và chọn quyền |
+| `/oauth/token` | Đổi code hoặc refresh token lấy access token |
+| `/oauth/revoke` | Thu hồi access hoặc refresh token |
+
+Cách hoạt động:
+
+- Người kết nối đăng nhập bằng tài khoản admin của Content Studio trên trang đồng ý. Trang này dùng chung giới hạn số lần đăng nhập sai với trang đăng nhập admin. Nếu nhập sai, trang hiện lại kèm thông báo lỗi.
+- Quyền mặc định là draft. Lựa chọn publish chỉ hiện khi đặt `MCP_OAUTH_ALLOW_PUBLISH=true`. Công cụ của từng quyền giống bảng khóa API ở trên.
+- Access token sống 15 phút. Mỗi lần làm mới, refresh token được thay mới. Dùng lại refresh token cũ sẽ hủy cả lượt kết nối. Một lượt kết nối hết hạn sau 30 ngày kể từ khi đồng ý, sau đó ChatGPT yêu cầu kết nối lại.
+- Đổi mật khẩu admin làm mọi kết nối ChatGPT của tài khoản mất hiệu lực. Nút "Revoke ChatGPT access" trong Account cũng cắt mọi kết nối mà không ảnh hưởng khóa API.
+- Server chỉ lưu mã băm SHA-256 của client secret, code và token.
+
+### Cấu hình
+
+1. Tạo client secret trong terminal riêng:
+
+   ```sh
+   node deploy/mcp/key.mjs oauth
+   ```
+
+   Lệnh in Client ID (`jenny-chatgpt`), Client Secret và dòng `MCP_OAUTH_SECRET_SHA256`. Giữ secret trong trình quản lý bí mật, chỉ dán vào ChatGPT. Không commit, không gửi qua chat.
+2. Thêm vào `/srv/apps/jenny-blog/.env` trên VPS:
+
+   ```sh
+   MCP_OAUTH_ISSUER=https://api.hohoangnhan.cv
+   MCP_OAUTH_SECRET_SHA256=<mã băm từ bước 1>
+   MCP_OAUTH_ALLOW_PUBLISH=false
+   ```
+
+   Issuer phải là origin HTTPS không có đường dẫn hay dấu `/` cuối. Backend từ chối khởi động nếu issuer, mã băm hoặc callback sai định dạng. Để trống `MCP_OAUTH_ISSUER` là tắt OAuth.
+3. Deploy phiên bản backend có OAuth, hoặc tạo lại container như mục "Khi triển khai VPS" nếu chỉ đổi biến môi trường. Container backend chạy `prisma migrate deploy` mỗi khi khởi động, nên bảng OAuthGrant được tạo tự động.
+
+4. Ghép khối location OAuth trong [nginx.conf](nginx.conf). Khối này chuyển nguyên đường dẫn `/.well-known/...` và `/oauth/...` tới backend. Kiểm tra:
+
+   ```sh
+   curl -fsS https://api.hohoangnhan.cv/.well-known/oauth-protected-resource/mcp
+   curl -fsS https://api.hohoangnhan.cv/.well-known/oauth-authorization-server
+   curl -si -X POST https://api.hohoangnhan.cv/mcp | grep -i www-authenticate
+   ```
+
+   Hai lệnh đầu trả JSON có `resource` và `issuer` đúng tên miền. Lệnh cuối trả 401 kèm `resource_metadata`.
+5. Trong ChatGPT, tạo connector mới với URL `https://api.hohoangnhan.cv/mcp`, chọn xác thực OAuth và nhập Client ID, Client Secret ở phần cài đặt OAuth nâng cao. Callback mặc định là `https://chatgpt.com/connector_platform_oauth_redirect`. Nếu ChatGPT hiện callback dạng `https://chatgpt.com/connector/oauth/<id>`, đặt giá trị đó vào `MCP_OAUTH_REDIRECT_URI` rồi tạo lại container.
+6. Bấm kết nối. ChatGPT mở trang đồng ý trên api.hohoangnhan.cv. Đăng nhập, chọn quyền và bấm Allow access.
+
+### Kiểm thử local
+
+Test OAuth đầy đủ cần một Postgres riêng chạy trên localhost, không dùng database thật:
+
+```sh
+docker run -d --name jenny-oauth-test -e POSTGRES_PASSWORD=<mật khẩu tạm> -p 127.0.0.1:55432:5432 postgres:16-alpine
+DATABASE_URL=postgresql://postgres:<mật khẩu tạm>@127.0.0.1:55432/postgres npx prisma migrate deploy
+OAUTH_TEST_DATABASE_URL=postgresql://postgres:<mật khẩu tạm>@127.0.0.1:55432/postgres npx tsx --test tests/oauth.test.ts
+docker rm -f jenny-oauth-test
+```
+
+Không đặt `OAUTH_TEST_DATABASE_URL` thì chỉ chạy phần kiểm tra cấu hình, phần còn lại được bỏ qua. Test từ chối mọi host không phải localhost.
+
+### Thu hồi
+
+- Một tài khoản: bấm "Revoke ChatGPT access" trong Account.
+- Toàn bộ, ngay lập tức: xóa `MCP_OAUTH_ISSUER` rồi tạo lại container. Endpoint OAuth biến mất và mọi token bị từ chối.
+- Đổi client secret: chạy lại bước 1, cập nhật mã băm trên VPS và secret trong ChatGPT, rồi tạo lại container. Access token đã cấp vẫn dùng được tới khi hết 15 phút, sau đó ChatGPT không làm mới được bằng secret cũ.

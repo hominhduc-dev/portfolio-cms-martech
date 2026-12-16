@@ -13,6 +13,7 @@ enum PostStatus {
 }
 
 model AdminUser {
+  oauthGrants OAuthGrant[]
   id           Int      @id @default(autoincrement())
   username     String   @unique
   passwordHash String
@@ -166,4 +167,27 @@ model Project {
   updatedAt  DateTime @updatedAt
 
   @@index([published, order])
+}
+
+model OAuthGrant {
+  id           String    @id @default(uuid())
+  adminId      Int
+  admin        AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  version      Int
+  clientId     String
+  resource     String
+  redirectUri  String
+  access       String
+  scope        String
+  codeHash     String    @unique
+  challenge    String
+  accessHash   String?   @unique
+  accessUntil  DateTime?
+  refreshHash  String?   @unique
+  spent        String[]  @default([])
+  expiresAt    DateTime
+  createdAt    DateTime  @default(now())
+
+  @@index([adminId])
+  @@index([expiresAt])
 }

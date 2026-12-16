@@ -1,3 +1,4 @@
+import { oauthConfig, oauthRouter } from "./oauth.ts";
 import express from "express";
 import { mcpRouter } from "./mcp.ts";
 import cors from "cors";
@@ -38,6 +39,8 @@ if (!corsOrigins.length && isProduction) {
 }
 
 app.use(helmet());
+const oauth = oauthConfig(process.env);
+if (oauth) app.use(oauthRouter(oauth));
 app.use("/mcp", mcpRouter());
 
 app.use(

@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
 import { prisma } from "../db.ts";
@@ -31,10 +31,22 @@ const ipLimiter = createAttemptLimiter({ max: 20, windowMs: WINDOW_MS });
 // as long as a wrong password and does not reveal which accounts exist.
 const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", 10);
 
-router.post("/login", async (req, res) => {
+type AdminUserRow = NonNullable<Awaited<ReturnType<typeof prisma.adminUser.findUnique>>>;
+// Flat rather than a discriminated union: the server tsconfig is not strict,
+// so TypeScript would not narrow a union here.
+export type AdminLoginResult = {
+  user?: AdminUserRow;
+  status?: 400 | 401 | 429;
+  error?: string;
+  retryAfter?: number;
+};
+
+// Shared by the JSON login route and the ChatGPT consent page, so both use the
+// same rate limits. It never writes a response: each caller renders its own.
+export async function checkAdminLogin(req: Request): Promise<AdminLoginResult> {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) {
-    return res.status(400).json({ error: "Invalid credentials payload" });
+    return { status: 400, error: "Invalid credentials payload" };
   }
 
   const { username, password } = parsed.data;
@@ -43,10 +55,11 @@ router.post("/login", async (req, res) => {
 
   const retryAfter = Math.max(accountLimiter.retryAfter(accountKey), ipLimiter.retryAfter(ipKey));
   if (retryAfter > 0) {
-    res.setHeader("Retry-After", String(retryAfter));
-    return res.status(429).json({
+    return {
+      status: 429,
+      retryAfter,
       error: `Too many failed sign-in attempts. Try again in ${Math.ceil(retryAfter / 60)} minute(s).`,
-    });
+    };
   }
 
   const user = await prisma.adminUser.findUnique({ where: { username } });
@@ -55,19 +68,33 @@ router.post("/login", async (req, res) => {
   if (!user || !isValid) {
     accountLimiter.fail(accountKey);
     ipLimiter.fail(ipKey);
-    return res.status(401).json({ error: "Invalid username or password" });
+    return { status: 401, error: "Invalid username or password" };
   }
 
   accountLimiter.reset(accountKey);
   ipLimiter.reset(ipKey);
 
+  return { user };
+}
+
+async function verifyAdminLogin(req: Request, res: Response) {
+  const result = await checkAdminLogin(req);
+  if (result.user) return result.user;
+  if (result.retryAfter) res.setHeader("Retry-After", String(result.retryAfter));
+  res.status(result.status).json({ error: result.error });
+  return null;
+}
+
+router.post("/login", async (req, res) => {
+  const user = await verifyAdminLogin(req, res);
+  if (!user) return;
   setSessionCookie(res, signToken(user));
   return res.json({ user: { id: user.id, username: user.username } });
 });
 
 router.get("/me", requireAuth, (req: AuthRequest, res) => {
   res.setHeader("Cache-Control", "no-store");
-  res.json({ user: { id: req.user!.sub, username: req.user!.username } });
+  res.json({ user: { id: req.user!.sub, username: req.user!.username, chatgptEnabled: Boolean(process.env.MCP_OAUTH_ISSUER) } });
 });
 
 export const MIN_PASSWORD_LENGTH = 10;
@@ -156,6 +183,11 @@ router.post("/logout", async (req, res) => {
   }
   clearSessionCookie(res);
   res.json({ success: true });
+});
+
+router.post("/revoke-chatgpt", requireAuth, async (req: AuthRequest, res) => {
+  const { count } = await prisma.oAuthGrant.deleteMany({ where: { adminId: Number(req.user!.sub) } });
+  res.json({ count });
 });
 
 export default router;

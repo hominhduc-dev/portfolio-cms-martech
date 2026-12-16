@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
-import { ApiError } from "@/lib/api";
+import { apiFetch, ApiError } from "@/lib/api";
 import { changePassword, getSession } from "@/lib/auth";
 import { getErrorMessage } from "@/lib/errors";
 
@@ -34,6 +34,20 @@ export default function AccountPage() {
   const { toast } = useToast();
   const me = useQuery({ queryKey: ["auth", "me"], queryFn: getSession, staleTime: Infinity });
   const username = me.data?.username ?? "";
+
+  const [revoking, setRevoking] = useState(false);
+  async function revokeChatGPT() {
+    if (!window.confirm("Disconnect all ChatGPT sessions for this account?")) return;
+    setRevoking(true);
+    try {
+      const { count } = await apiFetch<{count:number}>("/auth/revoke-chatgpt", { method: "POST" });
+      toast({title: count ? "ChatGPT disconnected" : "No connections to revoke"});
+    } catch (e) {
+      toast({title: "Could not revoke access", description: getErrorMessage(e), variant:"destructive"});
+    } finally {
+      setRevoking(false);
+    }
+  }
 
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -164,6 +178,11 @@ export default function AccountPage() {
             </Button>
           </div>
         </form>
+        {me.data?.chatgptEnabled && <section className="mt-8 space-y-3 border-t pt-6">
+          <h2 className="font-semibold">ChatGPT access</h2>
+          <p className="text-sm text-muted-foreground">Disconnect all OAuth sessions for this account. API keys stay active.</p>
+          <Button type="button" variant="outline" onClick={revokeChatGPT} disabled={revoking}>Revoke ChatGPT access</Button>
+        </section>}
       </CardContent>
     </Card>
   );

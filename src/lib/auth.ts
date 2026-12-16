@@ -1,6 +1,6 @@
 import { apiFetch } from "./api";
 
-export type AdminSessionUser = { id: number; username: string };
+export type AdminSessionUser = { id: number; username: string; chatgptEnabled?: boolean };
 
 // Where older builds kept the bearer token. Removed on sight: the session now
 // lives in an httpOnly cookie that page scripts cannot read.

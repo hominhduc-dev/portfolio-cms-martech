@@ -1,3 +1,4 @@
+import { oauthConfig, oauthAccess } from "./oauth.ts";
 import { createHash, timingSafeEqual } from "node:crypto";
 import express from "express";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -111,22 +112,27 @@ function toolsFor(access: Access, db: typeof prisma, storage: typeof mediaStorag
 
 export function mcpRouter(config: NodeJS.ProcessEnv = process.env, db = prisma, storage = mediaStorage) {
   const router = express.Router();
+  const oauth = oauthConfig(config);
   const keys = [
     ["draft", config.MCP_DRAFT_SHA256], ["publish", config.MCP_PUBLISH_SHA256],
   ] as const;
   const valid = keys.filter(([, hash]) => hash && /^[a-f0-9]{64}$/.test(hash));
   router.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
-    if (!valid.length) return res.sendStatus(404);
+    if (!valid.length && !oauth) return res.sendStatus(404);
     next();
   });
-  router.post("/", (req, res, next) => {
+  router.post("/", async (req, res, next) => {
     if (req.headers.origin && req.headers.origin !== config.MCP_ALLOWED_ORIGIN) return res.sendStatus(403);
     const token = req.headers.authorization?.match(/^Bearer ([A-Za-z0-9_-]{32,128})$/i)?.[1];
     const digest = createHash("sha256").update(token ?? "").digest();
     const match = valid.find(([, hash]) => timingSafeEqual(digest, Buffer.from(hash!, "hex")));
-    if (!token || !match) return res.set("WWW-Authenticate", "Bearer").sendStatus(401);
-    res.locals.access = match[0];
+    const access = match?.[0] ?? (oauth && token ? await oauthAccess(oauth, token, db) : null);
+    if (!access) {
+      const challenge = oauth ? `Bearer resource_metadata="${oauth.issuer}/.well-known/oauth-protected-resource/mcp", scope="blog"` : "Bearer";
+      return res.set("WWW-Authenticate", challenge).sendStatus(401);
+    }
+    res.locals.access = access;
     next();
   }, express.json({ limit: "12mb" }), async (req, res) => {
     const server = toolsFor(res.locals.access, db, storage);

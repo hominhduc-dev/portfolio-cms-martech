@@ -26,13 +26,15 @@ test("remote MCP: authentication, isolated draft and publish tools, revision che
     post: {
       create: async ({ data }: any) => (row = { ...data, id: 7, updatedAt: new Date() }),
       updateMany: async ({ data, where }: any) => {
-        if (row.id !== where.id || row.status !== where.status || +row.updatedAt !== +where.updatedAt) return { count: 0 };
+        if (row.id !== where.id || (where.status !== undefined && row.status !== where.status) ||
+          +row.updatedAt !== +where.updatedAt) return { count: 0 };
         row = { ...row, ...data, updatedAt: new Date(+row.updatedAt + 10) };
         return { count: 1 };
       },
       findUniqueOrThrow: async () => row,
     },
   };
+  const downloads: string[] = [];
   let project: any;
   let image: any;
   let uploads = 0;
@@ -43,6 +45,10 @@ test("remote MCP: authentication, isolated draft and publish tools, revision che
       return { path: filename, url: "https://example.org/" + filename };
     },
     remove: async () => {},
+    download: async (url: string) => {
+      downloads.push(url);
+      return sharp({ create: { width: 40, height: 20, channels: 3, background: "blue" } }).png().toBuffer();
+    },
   };
   const projects = {
     findMany: async () => [project],
@@ -67,7 +73,7 @@ test("remote MCP: authentication, isolated draft and publish tools, revision che
     $queryRaw: async () => [],
     siteAsset: { findMany: async () => [] },
     $transaction: async (fn: any) => fn({ ...tx, project: projects }),
-    post: { findMany: async () => [row], findUnique: async () => row },
+    post: { findMany: async () => [row], findUnique: async ({ where }: { where: { id: number } }) => (row && where.id === row.id ? row : null) },
   } as unknown as typeof prisma;
   const app = express();
   app.use("/off", mcpRouter({}));
@@ -92,8 +98,8 @@ test("remote MCP: authentication, isolated draft and publish tools, revision che
   }
   const writer = await connect(draft);
   const admin = await connect(publisher);
-  assert.equal((await writer.listTools()).tools.length, 12);
-  assert.equal((await admin.listTools()).tools.length, 17);
+  assert.equal((await writer.listTools()).tools.length, 13);
+  assert.equal((await admin.listTools()).tools.length, 18);
   const call = (client: Client, name: string, args: object) => client.callTool({ name, arguments: { ...args } });
   assert.ok((await call(writer, "create_draft", { title: "Unsupported", markdown: "#### Too deep" })).isError);
   assert.equal(revisions.length, 0);
@@ -125,6 +131,56 @@ test("remote MCP: authentication, isolated draft and publish tools, revision che
   assert.equal(row.status, "PUBLISHED");
   assert.ok(row.publishedAt <= new Date());
 
+  // update_post_hero_image on a published post.
+  const message = (res: { content?: unknown }) => (res.content as { text?: string }[] | undefined)?.[0]?.text ?? "";
+  const hero = "https://cdn.example.org/media/cover.webp";
+  const before = { ...row };
+  const unauthorized = await fetch(url, {
+    method: "POST",
+    headers: { Authorization: "Bearer " + randomBytes(32).toString("hex"), "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "update_post_hero_image", arguments: { ...version(), heroImageUrl: hero } } }),
+  });
+  assert.equal(unauthorized.status, 401);
+  const blocked = await call(writer, "update_post_hero_image", { ...version(), heroImageUrl: hero });
+  assert.ok(blocked.isError);
+  assert.match(message(blocked), /requires publish access/);
+  for (const bad of [
+    "http://cdn.example.org/a.png", "javascript:alert(1)", "not a url", "https://127.0.0.1/a.png",
+    "https://localhost/a.png", "https://10.0.0.5/a.png", "https://[::1]/a.png", "https://user:pw@example.org/a.png",
+    "https://169.254.169.254/latest/meta-data", "https://intranet/a.png",
+  ]) {
+    const res = await call(admin, "update_post_hero_image", { ...version(), heroImageUrl: bad });
+    assert.ok(res.isError, bad);
+  }
+  const missing = await call(admin, "update_post_hero_image", { ...version(), id: 999, heroImageUrl: hero });
+  assert.ok(missing.isError);
+  assert.match(message(missing), /Post not found/);
+  const stale = await call(admin, "update_post_hero_image", { id: 7, updatedAt: new Date(+row.updatedAt - 1000).toISOString(), heroImageUrl: hero });
+  assert.ok(stale.isError);
+  assert.match(message(stale), /Version conflict/);
+  assert.deepEqual(row, before);
+  const revisionCount = revisions.length;
+  const updated = await call(admin, "update_post_hero_image", { ...version(), heroImageUrl: hero });
+  assert.ok(!updated.isError, message(updated));
+  const out = JSON.parse(message(updated));
+  assert.deepEqual(Object.keys(out).sort(), ["heroImageUrl", "id", "status", "title", "updatedAt"]);
+  assert.equal(out.heroImageUrl, hero);
+  assert.equal(out.status, "PUBLISHED");
+  assert.equal(out.updatedAt, row.updatedAt.toISOString());
+  assert.ok(+row.updatedAt > +before.updatedAt);
+  const { heroImageUrl: _after, updatedAt: _t1, ...keptAfter } = row;
+  const { heroImageUrl: _before, updatedAt: _t2, ...keptBefore } = before;
+  assert.deepEqual(keptAfter, keptBefore);
+  assert.equal(revisions.length, revisionCount + 1);
+  const extra = await call(admin, "update_post_hero_image", { ...version(), heroImageUrl: hero, title: "ignored", status: "DRAFT" });
+  assert.ok(!extra.isError, message(extra));
+  assert.equal(row.title, before.title);
+  assert.equal(row.status, "PUBLISHED");
+  assert.ok(!(await call(writer, "create_draft", { title: "Draft hero", markdown: "Body" })).isError);
+  const own = await call(writer, "update_post_hero_image", { ...version(), heroImageUrl: hero });
+  assert.ok(!own.isError, message(own));
+  assert.equal(JSON.parse(message(own)).status, "DRAFT");
+
   const input = { title: "Portfolio", summary: "CMS", role: "Developer", year: "2026", published: true };
   const key = () => ({ id: 1, updatedAt: project.updatedAt.toISOString() });
   assert.ok((await call(writer, "create_project", { ...input, link: "javascript:alert(1)" })).isError);
@@ -155,6 +211,18 @@ test("remote MCP: authentication, isolated draft and publish tools, revision che
   assert.equal(image.url, "https://example.org/sample.webp");
   assert.equal(image.width, 32);
   assert.equal(image.height, 24);
+  const tools = (await writer.listTools()).tools;
+  assert.deepEqual(tools.find(tool => tool.name === "upload_image")?._meta, { "openai/fileParams": ["file"] });
+  const attachment = { download_url: "https://files.example.org/abc?sig=1", file_id: "file_abc", file_name: "Hero Shot.PNG" };
+  assert.ok((await call(writer, "upload_image", {})).isError);
+  assert.ok((await call(writer, "upload_image", { ...payload, file: attachment })).isError);
+  assert.equal(downloads.length, 0);
+  const fromFile = await call(writer, "upload_image", { file: attachment, alt: "Blue" });
+  assert.ok(!fromFile.isError, JSON.stringify(fromFile));
+  assert.deepEqual(downloads, [attachment.download_url]);
+  assert.equal(uploads, 2);
+  assert.equal(image.url, "https://example.org/Hero-Shot.webp");
+  assert.equal(image.width, 40);
   assert.ok(!(await call(writer, "list_media", { query: "sample" })).isError);
   assert.ok(!(await call(writer, "get_media", { id: 2 })).isError);
   assert.ok(!(await call(writer, "get_media_usage", { id: 2 })).isError);

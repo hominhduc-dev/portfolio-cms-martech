@@ -15,6 +15,7 @@ import { normalizeTags, recordRevision, slugify } from "./routes/posts.ts";
 import { ContentError, guarded, result, failure, type Access } from "./mcp-common.ts";
 import { registerProjects } from "./mcp-projects.ts";
 import { registerMedia, mediaStorage } from "./mcp-media.ts";
+import { isPublicHttpsUrl } from "./mcp-net.ts";
 
 const md = new MarkdownIt({ html: false });
 export function markdownBody(markdown: string) {
@@ -30,6 +31,8 @@ export function markdownBody(markdown: string) {
 
 const summary = { id: true, slug: true, title: true, updatedAt: true, status: true, publishedAt: true };
 const version = { id: z.number().int().positive(), updatedAt: z.string().datetime({ offset: true }) };
+const heroImageUrl = z.string().trim().max(2000)
+  .refine(isPublicHttpsUrl, "Use a public https image URL without credentials, e.g. the url returned by upload_image.");
 const fields = {
   title: z.string().trim().min(1).max(300),
   markdown: z.string().trim().min(1).max(100000).describe("Markdown, no frontmatter, JSX or tables. Use H2/H3."),
@@ -37,7 +40,7 @@ const fields = {
   tags: z.array(z.string().trim().min(1).max(60)).max(30).optional(),
   seoTitle: z.string().max(120).optional(),
   seoDescription: z.string().max(320).optional(),
-  heroImageUrl: z.string().url().max(2000).startsWith("https://").optional(),
+  heroImageUrl: heroImageUrl.optional(),
 };
 
 function toolsFor(access: Access, db: typeof prisma, storage: typeof mediaStorage) {
@@ -94,6 +97,32 @@ function toolsFor(access: Access, db: typeof prisma, storage: typeof mediaStorag
     return changeDraft(id, updatedAt, {
       ...data, ...(tags && { tags: normalizeTags(tags) }), ...(markdown && { body: markdownBody(markdown) }),
     });
+  }));
+  server.registerTool("update_post_hero_image", {
+    description: "Replace only the hero image of a draft or published post; no need to unpublish. " +
+      "Supply the post's current updatedAt from get_post and a public https URL, usually the url from upload_image. " +
+      "Body, title, slug, SEO fields, status and publish date stay unchanged. " +
+      "Draft access changes drafts only; a published post needs publish access.",
+    inputSchema: { ...version, heroImageUrl },
+  }, ({ id, updatedAt, heroImageUrl }) => guarded(async () => {
+    const post = await db.post.findUnique({ where: { id }, select: { status: true } });
+    if (!post) return failure("Post not found.");
+    const draftOnly = access !== "publish";
+    if (draftOnly && post.status !== "DRAFT") {
+      return failure("This post is published. Changing its hero image requires publish access.");
+    }
+    const saved = await db.$transaction(async tx => {
+      // Compare-and-swap on updatedAt: a concurrent edit makes this match nothing.
+      const changed = await tx.post.updateMany({
+        where: { id, updatedAt: new Date(updatedAt), ...(draftOnly && { status: "DRAFT" as const }) },
+        data: { heroImageUrl },
+      });
+      if (!changed.count) return null;
+      const row = await tx.post.findUniqueOrThrow({ where: { id } });
+      await recordRevision(tx, row);
+      return { id, title: row.title, heroImageUrl: row.heroImageUrl, status: row.status, updatedAt: row.updatedAt };
+    });
+    return saved ? result(saved) : failure("Version conflict: the post changed after updatedAt. Read it again with get_post and retry.");
   }));
   if (access === "publish") {
     server.registerTool("publish_post", {

@@ -17,7 +17,7 @@ try {
   }));
   const { tools } = await client.listTools();
   const names = tools.map(tool => tool.name);
-  const expected = ["list_posts", "get_post", "create_draft", "update_draft",
+  const expected = ["list_posts", "get_post", "create_draft", "update_draft", "update_post_hero_image",
     "list_projects", "get_project", "create_project", "update_project",
     "list_media", "get_media", "get_media_usage", "upload_image"];
   if (process.argv[2] === "publish") expected.push("publish_post", "publish_project", "unpublish_project", "reorder_projects", "update_media");

@@ -204,7 +204,8 @@ test(
       );
       const names = (await client.listTools()).tools.map((tool) => tool.name);
       assert.ok(
-        names.includes("create_draft") && names.includes("upload_image"),
+        names.includes("create_draft") && names.includes("upload_image") &&
+          names.includes("update_post_hero_image"),
       );
       assert.equal(names.includes("publish_post"), publish);
       await client.close();

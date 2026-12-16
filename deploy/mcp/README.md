@@ -6,10 +6,10 @@ Endpoint dự kiến là `https://api.hohoangnhan.cv/mcp`. Server chạy chung v
 
 | Khóa | Công cụ |
 | --- | --- |
-| draft | list_posts, get_post, create_draft, update_draft, list_projects, get_project, create_project, update_project, list_media, get_media, get_media_usage, upload_image |
-| publish | Toàn bộ quyền draft và publish_post, publish_project, unpublish_project, reorder_projects, update_media |
+| draft | list_posts, get_post, create_draft, update_draft, update_post_hero_image (chỉ bài nháp), list_projects, get_project, create_project, update_project, list_media, get_media, get_media_usage, upload_image |
+| publish | Toàn bộ quyền draft, update_post_hero_image cho cả bài đã đăng, và publish_post, publish_project, unpublish_project, reorder_projects, update_media |
 
-Với khóa API, mỗi quyền có một khóa dùng chung. Cả hai đều đọc được mọi bài, kể cả bản nháp, và sửa được mọi bản nháp. Chỉ cấp cho agent đáng tin cậy. Khóa publish có thể xuất bản ngay, không có bước duyệt bắt buộc bên server. Nếu muốn duyệt thủ công, chỉ bật khóa draft và xuất bản từ Content Studio. Không có quyền xóa hoặc sửa bài đã xuất bản.
+Với khóa API, mỗi quyền có một khóa dùng chung. Cả hai đều đọc được mọi bài, kể cả bản nháp, và sửa được mọi bản nháp. Chỉ cấp cho agent đáng tin cậy. Khóa publish có thể xuất bản ngay, không có bước duyệt bắt buộc bên server. Nếu muốn duyệt thủ công, chỉ bật khóa draft và xuất bản từ Content Studio. Không có quyền xóa bài. Với bài đã xuất bản, chỉ đổi được ảnh hero, và cần quyền publish.
 
 ## Kiểm thử local
 
@@ -78,11 +78,25 @@ Ví dụ tham số create_project, luôn tạo ở trạng thái ẩn.
 - reorder_projects nhận mảng projects gồm các đối tượng có id, updatedAt và order. Số nhỏ đứng trước. Chỉ các mục trong mảng thay đổi. Nếu một phiên bản đã cũ, toàn bộ giao dịch bị hủy.
 - Không có công cụ xóa dự án. Mô hình Project hiện chưa có trường ảnh bìa.
 
+## Ảnh hero
+
+update_post_hero_image chỉ thay ảnh hero của một bài, không cần gỡ bài xuống. Nội dung, tiêu đề, slug, SEO, trạng thái và ngày đăng giữ nguyên. Server vẫn lưu một bản revision như các lần sửa khác.
+
+- Tham số: id, updatedAt mới nhất lấy từ get_post, và heroImageUrl.
+- heroImageUrl phải là URL https công khai, không chứa tài khoản/mật khẩu, không trỏ tới localhost, tên miền nội bộ hay IP riêng. Thường dùng url trả về từ upload_image.
+- Quyền draft chỉ đổi được bài nháp. Bài đã đăng cần quyền publish. Với ChatGPT, đặt `MCP_OAUTH_ALLOW_PUBLISH=true`, tạo lại container, rồi kết nối lại và chọn Publish.
+- Nếu updatedAt đã cũ, tool báo "Version conflict" và không ghi gì. Đọc lại bằng get_post rồi thử lại.
+- Kết quả gồm id, title, heroImageUrl, status và updatedAt mới.
+
+Ví dụ yêu cầu trong ChatGPT: "Tạo ảnh cho bài 15 theo master prompt, tải lên thư viện rồi đặt làm ảnh hero". ChatGPT sẽ gọi upload_image với file ảnh, rồi get_post và update_post_hero_image.
+
 ## Media Library
 
 1. Cấu hình SUPABASE_URL, SUPABASE_KEY và SUPABASE_BUCKET ở backend theo Media Library hiện có. Nginx và Express cần cho phép JSON 12 MiB để chứa ảnh mã hóa base64.
 2. Tìm ảnh có sẵn bằng list_media với query và offset. Dùng get_media hoặc get_media_usage với id để xem chi tiết hoặc các bài viết và cấu hình đang tham chiếu ảnh.
-3. Cả hai khóa đều dùng được upload_image. Gửi filename, base64 chuẩn có padding, không có tiền tố data URI, kèm label và alt nếu cần. Chấp nhận JPEG, PNG, GIF, WebP và AVIF tối đa 8 MiB trước mã hóa. GIF được giữ nguyên. Các ảnh còn lại được chuyển thành WebP. Client có thể giới hạn dung lượng nhỏ hơn.
+3. Cả hai khóa đều dùng được upload_image. Gửi đúng một trong hai nguồn, kèm filename, label và alt nếu cần:
+   - `file`: ảnh đính kèm hoặc ảnh ChatGPT vừa tạo. Tool khai báo `openai/fileParams`, nên ChatGPT gửi link tải tạm thời thay vì mã hóa ảnh vào cuộc trò chuyện. Server tự tải về, chỉ chấp nhận URL https công khai, chặn địa chỉ nội bộ sau khi tra DNS, tối đa 3 lần redirect, 20 giây và 8 MiB. Link hết hạn thì đính kèm lại ảnh.
+   - `base64`: cho client khác, base64 chuẩn có padding, không có tiền tố data URI. Chấp nhận JPEG, PNG, GIF, WebP và AVIF tối đa 8 MiB trước mã hóa. GIF được giữ nguyên. Các ảnh còn lại được chuyển thành WebP. Client có thể giới hạn dung lượng nhỏ hơn.
 4. URL trả về công khai ngay cả khi bài còn ở dạng nháp. Chỉ tải ảnh được phép công khai. Dùng url cho heroImageUrl hoặc chèn vào Markdown. Server không tự truy cập đường dẫn trên máy của agent.
 5. Khóa Publish có thể đổi label và alt bằng update_media với id. Giá trị null xóa nội dung trường tương ứng. MCP không hỗ trợ xóa tệp.
 

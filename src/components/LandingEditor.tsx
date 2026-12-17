@@ -12,13 +12,14 @@ import {
   type Draft,
   type Landing,
   type Section,
+  type ClientReview,
 } from "@/lib/landing";
 import LandingPage, { type Highlight } from "./LandingPage";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { Button } from "./ui/button";
 
-type Field = keyof Landing["content"];
+type Field = Exclude<keyof Landing["content"], "clientReviews">;
 type Panel = Section | "identity" | "footer" | "seo";
 const fields: Record<Panel, Field[]> = {
   identity: ["brand", "logoUrl", "contactButton"],
@@ -258,6 +259,9 @@ export default function LandingEditor({
       </div>
     );
   const { content, design } = draft;
+  const reviews = content.clientReviews ?? [];
+  const updateReviews = (clientReviews: ClientReview[]) =>
+    change({ content: { ...content, clientReviews } });
   function change(patch: Partial<Draft>) {
     setNotice("");
     setError("");
@@ -725,6 +729,44 @@ export default function LandingEditor({
                 {names[id]}
               </summary>
               {inputs(id)}
+              {id === "contact" && (
+                <fieldset className="mt-6 space-y-4 rounded-xl border p-4">
+                  <legend className="px-2 font-semibold">What clients say</legend>
+                  <p className="text-sm text-muted-foreground">
+                    Paste the original Upwork, X, Facebook, or other public review link and enter the quote.
+                  </p>
+                  {reviews.map((review, index) => (
+                    <fieldset key={index} className="space-y-3 rounded-lg border p-3">
+                      <legend className="px-2">Review {index + 1}</legend>
+                      {([
+                        ["name", "Client name"],
+                        ["url", "Original review link"],
+                        ["quote", "Review text"],
+                      ] as const).map(([field, title]) => {
+                        const Control = field === "quote" ? Textarea : Input;
+                        return (
+                          <label key={field} className="block text-sm font-medium">
+                            {title}
+                            <Control
+                              value={review[field]}
+                              onChange={(event) => updateReviews(reviews.map((row, i) =>
+                                i === index ? { ...row, [field]: event.target.value } : row,
+                              ))}
+                            />
+                          </label>
+                        );
+                      })}
+                      <Button type="button" variant="outline" onClick={() => updateReviews(reviews.filter((_, i) => i !== index))}>
+                        Remove review
+                      </Button>
+                    </fieldset>
+                  ))}
+                  <Button type="button" variant="outline" disabled={reviews.length >= 20}
+                    onClick={() => updateReviews([...reviews, { name: "", quote: "", url: "" }])}>
+                    Add review
+                  </Button>
+                </fieldset>
+              )}
               {(id === "services" || id === "journey") && cards(id)}
               {id === "insights" && (
                 <label>

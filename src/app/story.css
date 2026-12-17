@@ -1155,3 +1155,32 @@
     backface-visibility: hidden;
   }
 }
+
+.client-review-card {
+  --review-reveal-end: 34%;
+}
+.client-review-card:nth-child(3n + 2) {
+  --review-reveal-end: 42%;
+}
+.client-review-card:nth-child(3n) {
+  --review-reveal-end: 50%;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .landing[data-static="false"] [data-block="contact"][data-static="false"] .client-review-card {
+      animation: client-review-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry var(--review-reveal-end);
+    }
+  }
+}
+@keyframes client-review-reveal {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { siFacebook, siUpwork, siX } from "simple-icons";
+import { Link2 } from "lucide-react";
 import Header from "@/components/Header";
 import StoryDirector from "./StoryDirector";
 import Hero, { Toolkit } from "@/components/Hero";
@@ -48,6 +50,14 @@ export default function LandingPage({
   preview?: boolean;
 }) {
   const { content: a, design: d } = data;
+  const showSampleReviews = process.env.NODE_ENV === "development" && !preview && a.clientReviews.length === 0;
+  const reviews = showSampleReviews
+    ? [
+        { name: "Sample client · E-commerce", quote: "The welcome emails finally reflect what people signed up for. Our team can update the sequence on its own.", url: "https://www.upwork.com/freelancers/~demo#work-history" },
+        { name: "Sample client · SaaS", quote: "We can see where each lead came from and who should follow up. That used to take three spreadsheets.", url: "https://x.com/demo/status/1234567890" },
+        { name: "Sample client · Online education", quote: "New inquiries now reach the right person automatically, and we can see when a follow-up is missed.", url: "https://www.facebook.com/demo/posts/1234567890" },
+      ]
+    : a.clientReviews;
   const services = data.services.filter((s) => s.published);
   const journey = data.journey.filter((j) => j.published);
   const shown = d.order.filter(
@@ -109,7 +119,55 @@ export default function LandingPage({
         secondaryLink={link(a.ctaSecondaryLink)}
       />
     ),
-    contact: <Contact copy={a} preview={preview} />,
+    contact: (
+      <>
+        <section id="client-reviews" aria-labelledby="client-reviews-title" className="py-16 sm:py-24">
+          <div className="container mx-auto max-w-5xl">
+            <h2 id="client-reviews-title" className="font-display text-center text-3xl font-semibold md:text-4xl">
+              What clients say
+            </h2>
+            {reviews.length === 0 ? (
+              <p className="mt-4 text-center text-muted-foreground">Client reviews will appear here once published.</p>
+            ) : (
+              <div className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {reviews.map((review, index) => {
+                  const host = new URL(review.url).hostname.replace(/^www\./, "");
+                  const platform = /(^|\.)upwork\.com$/.test(host) ? "Upwork"
+                    : /(^|\.)(x|twitter)\.com$/.test(host) ? "X"
+                    : /(^|\.)facebook\.com$|^fb\.com$/.test(host) ? "Facebook"
+                    : host;
+                  const brandIcon = platform === "Upwork" ? siUpwork
+                    : platform === "X" ? siX
+                    : platform === "Facebook" ? siFacebook
+                    : null;
+                  const sourceIcon = brandIcon && (
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 shrink-0 fill-current">
+                      <path d={brandIcon.path} />
+                    </svg>
+                  );
+                  return (
+                    <figure key={index} className="client-review-card flex flex-col gap-5 rounded-2xl border bg-card p-6">
+                      <blockquote className="flex-1 whitespace-pre-wrap break-words leading-relaxed">
+                        {review.quote}
+                      </blockquote>
+                      <figcaption className="flex flex-col items-start gap-2 border-t pt-4">
+                        <span className="font-semibold">{review.name}</span>
+                        <a href={review.url} target="_blank" rel="noopener noreferrer"
+                          className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-primary focus-visible:outline-2 focus-visible:outline-primary"
+                          aria-label={showSampleReviews ? `Sample link on ${platform}` : `View original on ${platform}`}>
+                          {sourceIcon ?? <Link2 aria-hidden="true" className="size-4" />}
+                        </a>
+                      </figcaption>
+                    </figure>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+        <Contact copy={a} preview={preview} />
+      </>
+    ),
   };
   return (
     <div

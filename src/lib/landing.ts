@@ -1,6 +1,17 @@
 import { z } from "zod";
 
+const clientReviewSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  quote: z.string().trim().min(1).max(2000),
+  url: z.string().trim().max(2048).url().refine(
+    (value) => /^https?:\/\//i.test(value),
+    "Use a public HTTP or HTTPS review link",
+  ),
+});
+export type ClientReview = z.infer<typeof clientReviewSchema>;
+
 export const defaultContent = {
+  clientReviews: [] as ClientReview[],
   brand: "Nhan Ho",
   greeting: "Hello, I’m",
   firstName: "Nhan",
@@ -211,7 +222,10 @@ const card = z.object({
 export const themeSchema = z.enum(["light", "dark", "system"]);
 
 export const landingSchema = z.object({
-  content: z.object(shape) as unknown as z.ZodType<typeof defaultContent>,
+  content: z.object({
+    ...shape,
+    clientReviews: z.array(clientReviewSchema).max(20).default([]),
+  }) as unknown as z.ZodType<typeof defaultContent>,
   services: z
     .array(card.extend({ description: required, icon: z.string().nullish() }))
     .max(100),

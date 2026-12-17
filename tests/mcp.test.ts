@@ -98,8 +98,8 @@ test("remote MCP: authentication, isolated draft and publish tools, revision che
   }
   const writer = await connect(draft);
   const admin = await connect(publisher);
-  assert.equal((await writer.listTools()).tools.length, 13);
-  assert.equal((await admin.listTools()).tools.length, 18);
+  assert.equal((await writer.listTools()).tools.length, 16);
+  assert.equal((await admin.listTools()).tools.length, 21);
   const call = (client: Client, name: string, args: object) => client.callTool({ name, arguments: { ...args } });
   assert.ok((await call(writer, "create_draft", { title: "Unsupported", markdown: "#### Too deep" })).isError);
   assert.equal(revisions.length, 0);
@@ -180,6 +180,82 @@ test("remote MCP: authentication, isolated draft and publish tools, revision che
   const own = await call(writer, "update_post_hero_image", { ...version(), heroImageUrl: hero });
   assert.ok(!own.isError, message(own));
   assert.equal(JSON.parse(message(own)).status, "DRAFT");
+
+  // SEO, content and link tools on a published post.
+  assert.ok(!(await call(admin, "create_draft", {
+    title: "Live article", seoTitle: "Old SEO", seoDescription: "Old description", excerpt: "Old excerpt",
+    markdown: "## Intro\n\nSee [docs](https://old.example.org/a) and [again](https://old.example.org/a).\n\n[keep](https://keep.example.org/)\n",
+  })).isError);
+  assert.ok(!(await call(admin, "publish_post", version())).isError);
+  assert.equal(row.status, "PUBLISHED");
+  const live = () => ({ ...row });
+  const sameExcept = (before: Record<string, unknown>, ...changed: string[]) => {
+    const strip = (r: Record<string, unknown>) =>
+      Object.fromEntries(Object.entries(r).filter(([k]) => k !== "updatedAt" && !changed.includes(k)));
+    assert.deepEqual(strip(row), strip(before));
+  };
+
+  // update_post_seo
+  let snapshot = live();
+  const draftTools = (await writer.listTools()).tools.map(tool => tool.name);
+  for (const name of ["update_post_seo", "update_post_content", "replace_post_link"]) assert.ok(draftTools.includes(name), name);
+  const seoDenied = await call(writer, "update_post_seo", { ...version(), seoTitle: "X" });
+  assert.match(message(seoDenied), /requires publish access/);
+  assert.match(message(await call(admin, "update_post_seo", version())), /Supply seoTitle/);
+  assert.ok((await call(admin, "update_post_seo", { ...version(), seoDescription: "x".repeat(321) })).isError);
+  assert.match(message(await call(admin, "update_post_seo", { ...version(), id: 999, seoTitle: "X" })), /Post not found/);
+  assert.match(message(await call(admin, "update_post_seo", {
+    id: row.id, updatedAt: new Date(+row.updatedAt - 1000).toISOString(), seoTitle: "X",
+  })), /Version conflict/);
+  sameExcept(snapshot);
+  const seo = await call(admin, "update_post_seo", { ...version(), seoTitle: "  New SEO title ", seoDescription: "", excerpt: "New excerpt" });
+  assert.ok(!seo.isError, message(seo));
+  assert.deepEqual(Object.keys(JSON.parse(message(seo))).sort(),
+    ["excerpt", "id", "seoDescription", "seoTitle", "status", "title", "updatedAt"]);
+  assert.equal(row.seoTitle, "New SEO title");
+  assert.equal(row.seoDescription, null);
+  assert.equal(row.excerpt, "New excerpt");
+  sameExcept(snapshot, "seoTitle", "seoDescription", "excerpt");
+
+  // replace_post_link
+  snapshot = live();
+  assert.match(message(await call(writer, "replace_post_link", {
+    ...version(), oldUrl: "https://old.example.org/a", newUrl: "https://new.example.org/b",
+  })), /requires publish access/);
+  for (const bad of ["javascript:alert(1)", "//evil.example", "https://u:p@new.example.org/", "data:text/html,x", "ftp://x.org/a"]) {
+    assert.ok((await call(admin, "replace_post_link", { ...version(), oldUrl: "https://old.example.org/a", newUrl: bad })).isError, bad);
+  }
+  const notFound = await call(admin, "replace_post_link", { ...version(), oldUrl: "https://nope.example.org/", newUrl: "/blog/x" });
+  assert.match(message(notFound), /No link with exactly that URL[\s\S]*https:\/\/keep\.example\.org\//);
+  sameExcept(snapshot);
+  const relinked = await call(admin, "replace_post_link", {
+    ...version(), oldUrl: "https://old.example.org/a", newUrl: "https://new.example.org/b",
+  });
+  assert.ok(!relinked.isError, message(relinked));
+  assert.equal(JSON.parse(message(relinked)).replaced, 2);
+  assert.equal(row.body.split("https://new.example.org/b").length - 1, 2);
+  assert.ok(!row.body.includes("https://old.example.org/a"));
+  assert.ok(row.body.includes("https://keep.example.org/"));
+  assert.ok(row.body.includes("again"));
+  sameExcept(snapshot, "body");
+
+  // update_post_content
+  snapshot = live();
+  assert.match(message(await call(writer, "update_post_content", { ...version(), markdown: "## X" })), /requires publish access/);
+  assert.ok((await call(admin, "update_post_content", { ...version(), markdown: "| a | b |\n| - | - |\n| 1 | 2 |" })).isError);
+  sameExcept(snapshot);
+  const rewritten = await call(admin, "update_post_content", { ...version(), markdown: "## Fresh\n\nNew body." });
+  assert.ok(!rewritten.isError, message(rewritten));
+  assert.equal(JSON.parse(row.body).content[0].type, "heading");
+  assert.ok(row.body.includes("New body."));
+  sameExcept(snapshot, "body");
+  const embed = { type: "doc", content: [{ type: "youtube", attrs: { src: "https://youtu.be/x" } },
+    { type: "paragraph", content: [{ type: "text", text: "u", marks: [{ type: "underline" }] }] }] };
+  row.body = JSON.stringify(embed);
+  snapshot = live();
+  const lossy = await call(admin, "update_post_content", { ...version(), markdown: "## Replace" });
+  assert.match(message(lossy), /youtube, underline formatting/);
+  sameExcept(snapshot);
 
   const input = { title: "Portfolio", summary: "CMS", role: "Developer", year: "2026", published: true };
   const key = () => ({ id: 1, updatedAt: project.updatedAt.toISOString() });

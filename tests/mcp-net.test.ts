@@ -32,3 +32,14 @@ test("public https URL and address checks used by MCP image tools", async () => 
   await assert.rejects(downloadPublicFile("https://127.0.0.1/a.png", 1024), /public https URL/);
   await assert.rejects(downloadPublicFile("https://localhost/a.png", 1024), /public https URL/);
 });
+
+test("link targets accepted by replace_post_link", async () => {
+  const { isSafeLinkUrl } = await import("../server/src/mcp-net.ts");
+  for (const ok of ["https://example.org/a?b=1#c", "http://example.org", "mailto:hi@example.org", "/blog/slug", "#section"]) {
+    assert.ok(isSafeLinkUrl(ok), ok);
+  }
+  for (const bad of ["javascript:alert(1)", "//evil.example", "https://u:p@example.org/", "data:text/html,x",
+    "ftp://example.org/a", "vbscript:x", "https://localhost-without-dot", "/a b", "relative/path"]) {
+    assert.ok(!isSafeLinkUrl(bad), bad);
+  }
+});

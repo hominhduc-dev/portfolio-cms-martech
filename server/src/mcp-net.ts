@@ -52,6 +52,19 @@ export function isPublicHttpsUrl(value: string) {
   return host.includes(".") && !/(^|\.)(localhost|local|internal|localdomain|home\.arpa)$/.test(host);
 }
 
+/** A link target for article text: http(s)/mailto without credentials, or a site path / anchor. */
+export function isSafeLinkUrl(value: string) {
+  if (/^\/(?!\/)/.test(value) || value.startsWith("#")) return !/[\s<>"]/.test(value);
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return false;
+  }
+  if (url.protocol === "mailto:") return true;
+  return (url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password && url.hostname.includes(".");
+}
+
 // Resolves through DNS and refuses any private answer. Used as the socket's
 // lookup, so the address checked is the address connected to (no rebinding).
 const publicLookup = ((hostname: string, options: dns.LookupOptions, callback: (...args: unknown[]) => void) => {

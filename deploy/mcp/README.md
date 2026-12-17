@@ -6,10 +6,10 @@ Endpoint dự kiến là `https://api.hohoangnhan.cv/mcp`. Server chạy chung v
 
 | Khóa | Công cụ |
 | --- | --- |
-| draft | list_posts, get_post, create_draft, update_draft, update_post_hero_image (chỉ bài nháp), list_projects, get_project, create_project, update_project, list_media, get_media, get_media_usage, upload_image |
-| publish | Toàn bộ quyền draft, update_post_hero_image cho cả bài đã đăng, và publish_post, publish_project, unpublish_project, reorder_projects, update_media |
+| draft | list_posts, get_post, create_draft, update_draft, update_post_hero_image, update_post_seo, update_post_content, replace_post_link (bốn tool này chỉ với bài nháp), list_projects, get_project, create_project, update_project, list_media, get_media, get_media_usage, upload_image |
+| publish | Toàn bộ quyền draft, bốn tool sửa bài ở trên cho cả bài đã đăng, và publish_post, publish_project, unpublish_project, reorder_projects, update_media |
 
-Với khóa API, mỗi quyền có một khóa dùng chung. Cả hai đều đọc được mọi bài, kể cả bản nháp, và sửa được mọi bản nháp. Chỉ cấp cho agent đáng tin cậy. Khóa publish có thể xuất bản ngay, không có bước duyệt bắt buộc bên server. Nếu muốn duyệt thủ công, chỉ bật khóa draft và xuất bản từ Content Studio. Không có quyền xóa bài. Với bài đã xuất bản, chỉ đổi được ảnh hero, và cần quyền publish.
+Với khóa API, mỗi quyền có một khóa dùng chung. Cả hai đều đọc được mọi bài, kể cả bản nháp, và sửa được mọi bản nháp. Chỉ cấp cho agent đáng tin cậy. Khóa publish có thể xuất bản ngay, không có bước duyệt bắt buộc bên server. Nếu muốn duyệt thủ công, chỉ bật khóa draft và xuất bản từ Content Studio. Không có quyền xóa bài. Bài đã xuất bản chỉ sửa được qua bốn tool sửa bài (ảnh hero, SEO, nội dung, liên kết) và cần quyền publish.
 
 ## Kiểm thử local
 
@@ -77,6 +77,17 @@ Ví dụ tham số create_project, luôn tạo ở trạng thái ẩn.
 - publish_project và unpublish_project nhận id và updatedAt mới nhất. Dùng get_project sau mỗi thay đổi để lấy lại phiên bản nếu cần.
 - reorder_projects nhận mảng projects gồm các đối tượng có id, updatedAt và order. Số nhỏ đứng trước. Chỉ các mục trong mảng thay đổi. Nếu một phiên bản đã cũ, toàn bộ giao dịch bị hủy.
 - Không có công cụ xóa dự án. Mô hình Project hiện chưa có trường ảnh bìa.
+
+## Sửa bài mà không gỡ xuống
+
+Bốn tool dưới đây sửa được cả bài nháp lẫn bài đã đăng mà không cần gỡ bài. Mỗi tool chỉ đổi đúng phần của nó, cần `id` và `updatedAt` mới nhất từ get_post, và lưu một bản revision (khôi phục được trong Content Studio). Quyền draft chỉ sửa bài nháp; bài đã đăng cần quyền publish. updatedAt cũ thì tool báo "Version conflict" và không ghi gì.
+
+| Tool | Đổi gì | Ghi chú |
+| --- | --- | --- |
+| update_post_hero_image | ảnh hero | xem mục Ảnh hero |
+| update_post_seo | seoTitle (≤120), seoDescription (≤320), excerpt (≤1000) | null hoặc chuỗi rỗng để xóa; trang dùng title, rồi excerpt làm giá trị dự phòng |
+| update_post_content | toàn bộ nội dung, gửi Markdown | thay thế toàn bộ, nên đọc bài trước và giữ phần không sửa. Từ chối nếu bài có thứ Markdown không giữ được (YouTube, ảnh đã chỉnh kích thước, gạch chân, H4–H6…); sửa những bài đó trong Content Studio |
+| replace_post_link | URL của các liên kết khớp chính xác oldUrl | giữ chữ của liên kết và phần còn lại. newUrl phải là http(s), mailto hoặc đường dẫn nội bộ như /blog/slug. Không khớp thì lỗi liệt kê các liên kết trong bài |
 
 ## Ảnh hero
 

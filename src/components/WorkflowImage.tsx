@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // Coordinates in workflow.svg, keyed by the CMS service icon rather than list position.
 const chips = {
@@ -12,7 +12,19 @@ const chips = {
 
 export default function WorkflowImage({ still }: { still: boolean }) {
   const frame = useRef<HTMLDivElement>(null);
+  const [animated, setAnimated] = useState(false);
   useEffect(() => {
+    const motion = window.matchMedia(
+      "(min-width: 768px) and (hover: hover) and (prefers-reduced-motion: no-preference)",
+    );
+    const sync = () => setAnimated(motion.matches);
+    sync();
+    motion.addEventListener("change", sync);
+    return () => motion.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    if (still || !animated) return;
     const diagram = frame.current!;
     const section = diagram.closest(".service-scenes")!;
     const cards = Array.from(
@@ -23,7 +35,7 @@ export default function WorkflowImage({ still }: { still: boolean }) {
     let focused: HTMLElement | null = null;
     let current: HTMLElement | undefined;
     const update = () => {
-      const line = window.innerHeight * (innerWidth < 768 ? 0.72 : 0.48);
+      const line = window.innerHeight * 0.48;
       let closest = Infinity;
       let next = hovered ?? focused;
       if (!next) {
@@ -69,6 +81,14 @@ export default function WorkflowImage({ still }: { still: boolean }) {
     };
     const controller = new AbortController();
     const { signal } = controller;
+    let frameId = 0;
+    const scheduleUpdate = () => {
+      if (frameId) return;
+      frameId = requestAnimationFrame(() => {
+        frameId = 0;
+        update();
+      });
+    };
     for (const card of cards) {
       card.addEventListener("pointerenter", enter, { signal });
       card.addEventListener("pointerleave", leave, { signal });
@@ -77,24 +97,30 @@ export default function WorkflowImage({ still }: { still: boolean }) {
     }
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
-        window.addEventListener("scroll", update, { passive: true, signal });
+        window.addEventListener("scroll", scheduleUpdate, { passive: true, signal });
         update();
-      } else window.removeEventListener("scroll", update);
+      } else {
+        window.removeEventListener("scroll", scheduleUpdate);
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
     });
     observer.observe(section);
-    window.addEventListener("resize", update, { signal });
+    window.addEventListener("resize", scheduleUpdate, { signal });
     update();
     return () => {
+      delete diagram.dataset.active;
       observer.disconnect();
+      cancelAnimationFrame(frameId);
       controller.abort();
       current?.removeAttribute("data-current");
     };
-  });
+  }, [animated, still]);
 
   return (
     <div ref={frame} className="workflow-diagram">
       <img
-        src={still ? "/workflow.svg#still" : "/workflow.svg"}
+        src={still || !animated ? "/workflow.svg#still" : "/workflow.svg"}
         width="540"
         height="500"
         alt="Automation connecting email, CRM and APIs"

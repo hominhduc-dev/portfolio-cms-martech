@@ -98,7 +98,6 @@ export function Toolkit({ data }: { data: Landing }) {
   );
   return (
     <section className="intro">
-      <div className="story-slot" aria-hidden="true" />
       <div className="toolkit">
         <span>{data.content.toolkitLabel}</span>
         <div className="toolkit-window">

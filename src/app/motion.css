@@ -1,4 +1,4 @@
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (hover: hover) {
   .hero-copy > :not(h1:has(span)) {
     animation: flow-in 560ms cubic-bezier(.22, 1, .36, 1) backwards;
   }
@@ -27,7 +27,7 @@
 
 /* Keep the static layout visible when scroll timelines are unavailable. */
 @supports (animation-timeline: view()) and (animation-range: entry 0% cover 25%) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (hover: hover) {
     /* 1. Header elevation + reading progress bar */
     .landing[data-static="false"] .masthead:has(+ .portfolio) {
       animation: masthead-elevate linear both;
@@ -303,19 +303,6 @@
       animation-name: none;
     }
 
-    @media (max-width: 767px) {
-      .portfolio {
-        --rise: 14px;
-        --drift: 18px;
-        --step: 8px;
-        --card-scale: .96;
-        --cta-scale: .97;
-        --note-x: 0px;
-        --note-y: 12px;
-      }
-      .portfolio .service-card { animation-range: entry 0% cover 28%; }
-      .portfolio .notes:not(:has(.story-stop)) a { animation-range: entry 0% cover 22%; }
-    }
   }
 }
 
@@ -410,7 +397,7 @@
   to { transform: translate(-25%, 20%) scale(1.25); }
 }
 
-@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (hover: hover) {
   .portfolio:not(:has(.story-stop)) .service-card {
     transition-property: translate, box-shadow, border-color;
   }
@@ -422,7 +409,7 @@
 .toolkit-track, .toolkit-track ul, .toolkit-track li { display: flex; align-items: center; }
 .toolkit-track ul { flex: 0 0 auto; min-width: 100%; justify-content: space-around; }
 .toolkit-track li { gap: 10px; padding-inline: clamp(23px, 3vw, 48px); font-weight: 700; white-space: nowrap; }
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (hover: hover) {
   .toolkit-window { mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent); }
   .toolkit-track { width: max-content; min-width: 200%; animation: toolkit-loop 26s linear infinite; }
   .toolkit-track ul { min-width: 0; flex: 1 0 auto; }
@@ -431,7 +418,7 @@
   }
 }
 @keyframes toolkit-loop { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (max-width: 767px), (hover: none) {
   .toolkit-track ul { flex-wrap: wrap; width: 100%; row-gap: 16px; }
   .toolkit-track ul[aria-hidden="true"] { display: none; }
 }

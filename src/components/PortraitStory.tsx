@@ -54,11 +54,6 @@ export function PortraitLayers({ photo }: { photo: string }) {
   return (
     <div className="story-art" aria-hidden="true">
       <div className="story-disc">
-        <div className="story-words">
-          {acts.map(([label]) => (
-            <span key={label}>{label}</span>
-          ))}
-        </div>
         <div className="story-subject">
           {photo === portraits.cutout && (
             <img className="story-shadow" src={portraits.shadow} alt="" />
@@ -71,11 +66,18 @@ export function PortraitLayers({ photo }: { photo: string }) {
             alt=""
             fetchPriority="high"
           />
-          {photo === portraits.cutout && (
-            <img className="story-closeup" src={portraits.closeup} alt="" />
-          )}
         </div>
       </div>
+      <svg className="story-arc-label" viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <path id="portrait-label-arc" d="M -52 200 A 252 252 0 0 1 200 -52" />
+        </defs>
+        <text>
+          <textPath href="#portrait-label-arc" startOffset="6%">
+            MARKETING · TECHNOLOGY · AUTOMATION
+          </textPath>
+        </text>
+      </svg>
       <svg
         className="story-network"
         viewBox="0 0 400 400"

@@ -1,6 +1,5 @@
 export const portraits = {
   cutout: "/portraits/portrait-transparent.webp",
-  closeup: "/portraits/portrait-closeup.webp",
   avatar: "/portraits/portrait-avatar.webp",
   monochrome: "/portraits/portrait-monochrome.webp",
   shadow: "/portraits/portrait-shadow.webp",

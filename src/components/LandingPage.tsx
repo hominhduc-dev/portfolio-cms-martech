@@ -3,6 +3,7 @@ import { siFacebook, siUpwork, siX } from "simple-icons";
 import { Link2 } from "lucide-react";
 import Header from "@/components/Header";
 import StoryDirector from "./StoryDirector";
+import LandingWheelScroll from "./LandingWheelScroll";
 import Hero, { Toolkit } from "@/components/Hero";
 import About from "@/components/About";
 import Services from "@/components/Services";
@@ -173,6 +174,7 @@ export default function LandingPage({
     <div
       className="landing public-site min-h-screen bg-background"
       data-static={!d.motion}
+      data-snap={d.motion && !preview}
       style={
         {
           "--day": channels(d.light),
@@ -189,6 +191,7 @@ export default function LandingPage({
         />
       )}
       <main className="portfolio">
+        {d.motion && !preview && <LandingWheelScroll />}
         {d.motion && shown.includes("hero") && !d.still.includes("hero") && <StoryDirector />}
         {shown.map((key, index) => (
           <div

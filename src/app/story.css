@@ -1,3 +1,7 @@
+.landing .masthead {
+  background-color: hsl(var(--background));
+  backdrop-filter: none;
+}
 .story-stage {
   position: relative;
 }
@@ -20,12 +24,57 @@
   position: relative;
   aspect-ratio: 1;
 }
+.story-arc-label {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: hsl(var(--foreground) / 0.7);
+  font: 500 9px/1 ui-monospace, monospace;
+  letter-spacing: 1.7px;
+}
+#hero.in-flight .story-arc-label {
+  visibility: hidden;
+}
+@media (max-width: 767px) {
+  .story-arc-label {
+    inset: 8%;
+    width: 84%;
+    height: 84%;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (hover: hover) {
+    #hero[data-static="false"] .story-arc-label {
+      animation: portrait-label-turn linear both;
+      animation-timeline: --story;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+}
+@keyframes portrait-label-turn {
+  from { rotate: -8deg; }
+  to { rotate: 14deg; }
+}
 .story-disc {
   position: absolute;
   inset: 0;
   overflow: hidden;
   border-radius: 50% 50% 5% 5%;
-  background: #ea9825;
+  background: radial-gradient(ellipse 57% 47% at 33% 56%, rgb(251 178 82 / 56%), rgb(226 139 42 / 19%) 54%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 76%, transparent 100%);
+}
+html:not(.dark) .story-disc {
+  background: radial-gradient(ellipse 58% 52% at 43% 52%, hsl(var(--primary) / 0.19), hsl(var(--primary) / 0.06) 62%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 94%, transparent 100%);
+}
+html:not(.dark) .story-subject .story-shadow {
+  visibility: hidden;
+}
+html:not(.dark) .story-traveller[data-tone="about"] > div:first-child {
+  background: hsl(var(--primary) / 0.14);
 }
 .story-subject {
   position: relative;
@@ -38,23 +87,6 @@
   height: 100%;
   object-fit: cover;
   transform-origin: 50% 36%;
-}
-.story-words {
-  opacity: 0;
-  position: absolute;
-  display: flex;
-  width: max-content;
-  top: 32%;
-  font-size: clamp(55px, 7vw, 100px);
-  font-weight: 800;
-  color: #24180b75;
-  line-height: 1;
-  letter-spacing: -0.085em;
-}
-.story-words span {
-  flex: none;
-  width: 6em;
-  text-align: center;
 }
 .story-milestone {
   margin: 0 auto 30px;
@@ -74,7 +106,7 @@
 }
 @supports (animation-timeline: view()) and
   (animation-range: contain 0% contain 100%) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (hover: hover) {
     .landing[data-static="false"] #hero[data-static="false"] .story-art {
       animation: story-reveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
@@ -90,14 +122,10 @@
     }
   }
   /* The timeline follows the interval in which the hero covers the viewport. */
-  @media (prefers-reduced-motion: no-preference) and (min-width: 741px) and (min-height: 610px),
-    (prefers-reduced-motion: no-preference) and (max-width: 740px) and (min-height: 580px) and (min-width: 320px) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (hover: hover) and (min-height: 610px) {
     .landing[data-static="false"] #hero[data-static="false"] {
       view-timeline: --story block;
       height: clamp(1680px, 222svh, 2150px);
-      @media (max-width: 740px) {
-        height: clamp(2100px, 263svh, 2440px);
-      }
       overflow: clip;
     }
     .landing[data-static="false"] #hero[data-static="false"] .story-stage {
@@ -211,9 +239,6 @@
         --cue: story-shape;
       }
 
-      & .story-words {
-        --cue: story-type;
-      }
       & .story-tools,
       & .story-network {
         --cue: story-spin;
@@ -229,7 +254,6 @@
           .hero-copy,
           .story-act,
           .story-disc,
-          .story-words,
           .story-network,
           .story-network polygon:first-of-type,
           .story-tools,
@@ -239,58 +263,6 @@
         animation: var(--cue) linear both;
         animation-timeline: --story;
         animation-range: contain var(--start, 0%) contain var(--end, 100%);
-      }
-      @media (max-width: 740px) {
-        padding: 84px 0 3svh;
-        & .intro-grid {
-          grid-template-columns: 1fr;
-          gap: 8px;
-          grid-template-rows: auto 1fr;
-          padding: 0;
-        }
-        & .portrait {
-          width: min(64vw, 33svh);
-        }
-        & .portrait figcaption {
-          display: none;
-        }
-        & .story-act h2 {
-          font-size: min(15vw, 8svh);
-        }
-        & .story-act p,
-        .hero-copy p {
-          font-size: 15px;
-          line-height: 1.5;
-        }
-        & .hero-copy h1 {
-          font-size: min(17vw, 9svh);
-        }
-        & .story-meter {
-          gap: 12px;
-          font-size: 10px;
-        }
-        & .story-tools span {
-          width: 34px;
-        }
-        @media (max-height: 780px) {
-          & .portrait {
-            width: min(52vw, 26svh);
-          }
-          & .hero-copy h1 {
-            margin-block: 8px;
-            font-size: 8svh;
-          }
-          & .hero-copy p {
-            margin: 12px 0;
-            font-size: 14px;
-          }
-          & .story-act h2 {
-            margin-block: 12px;
-          }
-          & .story-tools span {
-            width: 28px;
-          }
-        }
       }
     }
   }
@@ -377,20 +349,16 @@
 @keyframes story-shape {
   0% {
     border-radius: 50% 50% 5% 5%;
-    background: #ea9825;
   }
   24% {
     border-radius: 12%;
-    background: var(--peach);
   }
   54% {
     border-radius: 50%;
-    background: var(--tech);
   }
   85%,
   100% {
     border-radius: 50%;
-    background: var(--auto);
     scale: 0.88;
   }
 }
@@ -408,28 +376,6 @@
   85%,
   100% {
     scale: 1.13;
-  }
-}
-@keyframes story-type {
-  0%,
-  5% {
-    opacity: 0;
-    translate: 12% 0;
-  }
-  20%,
-  30% {
-    opacity: 1;
-    translate: -2% 0;
-  }
-  49%,
-  62% {
-    opacity: 1;
-    translate: -35% 0;
-  }
-  82%,
-  100% {
-    opacity: 1;
-    translate: -68% 0;
   }
 }
 @keyframes story-spin {
@@ -550,53 +496,6 @@
   border-radius: 9%;
   background: var(--peach);
 }
-.portfolio #toolkit:has(.story-stop) {
-  padding: 12svh 0 7svh;
-  overflow: visible;
-  background: radial-gradient(
-    circle at 50% 40%,
-    hsl(var(--primary) / 0.08),
-    transparent 45%
-  );
-}
-.portfolio #toolkit .story-stop {
-  width: min(44vw, 32svh, 290px);
-  margin: 0 auto 12svh;
-  outline: 1px dashed hsl(var(--primary) / 0.44);
-  outline-offset: min(12vw, 9svh, 80px);
-  border-radius: 50%;
-}
-.portfolio #toolkit:has(.story-stop) .toolkit {
-  animation: none;
-  flex-direction: column;
-}
-#toolkit:has(.story-stop) .toolkit-window {
-  overflow: visible;
-  mask-image: none;
-  flex: auto;
-  width: 100%;
-}
-#toolkit:has(.story-stop) .toolkit-track {
-  width: 100%;
-  min-width: 0;
-  animation: none;
-}
-#toolkit:has(.story-stop) ul {
-  width: 100%;
-  flex-wrap: wrap;
-  gap: 24px;
-  justify-content: center;
-}
-#toolkit:has(.story-stop) ul + ul {
-  display: none;
-}
-#toolkit:has(.story-stop) li {
-  padding: 0;
-  font-size: 16px;
-}
-#toolkit:has(.story-stop) svg {
-  color: hsl(var(--primary));
-}
 @keyframes story-light {
   0%,
   100% {
@@ -620,7 +519,7 @@
     translate: 0 0;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (hover: hover) {
   .landing[data-static="false"] #hero[data-static="false"] h1 span {
     display: inline-block;
     animation: flow-in 0.55s backwards;
@@ -695,14 +594,7 @@
   animation-timeline: view();
   animation-range: entry 0% cover 28%;
 }
-.portfolio #toolkit:has(.story-stop) svg {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.portfolio #toolkit:has(.story-stop) li {
-  transition: color 0.2s;
-}
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (hover: hover) {
   .landing[data-static="false"]
     #hero[data-static="false"]:has(.story-meter)
     .story-stage
@@ -727,52 +619,6 @@
   inset: 0;
   translate: 3% 2%;
   opacity: 0.33;
-}
-.story-subject .story-closeup {
-  position: absolute;
-  left: 10%;
-  top: 7.2%;
-  width: 80%;
-  height: 80%;
-  visibility: hidden;
-}
-/* The crop is registered to the 125% zoom at the same 50% 36% origin. */
-@keyframes show-detail {
-  0%,
-  30%,
-  100% {
-    visibility: hidden;
-  }
-  20% {
-    visibility: visible;
-  }
-}
-@keyframes hide-wide {
-  0%,
-  30%,
-  100% {
-    visibility: visible;
-  }
-  20% {
-    visibility: hidden;
-  }
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .landing[data-static="false"]
-      #hero[data-static="false"]
-      .story-subject:has(.story-closeup) {
-      & .story-photo,
-      & .story-closeup {
-        animation: show-detail steps(1, end) both;
-        animation-timeline: --story;
-        animation-range: contain 0% contain 100%;
-      }
-      & .story-photo {
-        animation-name: hide-wide;
-      }
-    }
-  }
 }
 .story-traveller img {
   position: absolute;
@@ -804,7 +650,7 @@
 .story-return {
   background: var(--farewell);
 }
-/* The sticky scene releases the original icon nodes into viewport coordinates. */
+/* The traveller takes over the whole portrait when the sticky scene releases. */
 .landing[data-static="false"] .portfolio #hero[data-static="false"].in-flight {
   overflow: visible;
   position: relative;
@@ -815,55 +661,8 @@
   #hero[data-static="false"].in-flight
   .story-stage
   .story-art {
-  animation: none;
-}
-#hero.in-flight .story-disc,
-#hero.in-flight .story-network {
-  opacity: 0;
-}
-.landing[data-static="false"]
-  .portfolio
-  #hero[data-static="false"].in-flight
-  .story-stage
-  .story-tools {
-  position: fixed;
-  inset: 0 auto auto 0;
-  width: 0;
-  height: 0;
-  animation: none;
-}
-.landing[data-static="false"]
-  .portfolio
-  #hero[data-static="false"].in-flight
-  .story-stage
-  .story-tools
-  :is(span, svg) {
-  animation: none;
-}
-#hero.in-flight .story-tools span {
-  background: hsl(var(--background) / calc(1 - var(--flight, 0)));
-  border-color: hsl(var(--primary) / calc(0.32 - var(--flight, 0)));
-  box-shadow: none;
-}
-.portfolio #toolkit:has(.story-stop) {
-  min-height: clamp(990px, 130svh, 1250px);
-  padding: 0;
-}
-#toolkit:has(.story-stop) .intro {
-  position: sticky;
-  top: calc(46svh - min(22vw, 16svh, 145px));
-  padding-bottom: 8svh;
-}
-#toolkit .story-stop::before {
-  content: "";
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: hsl(var(--primary));
-  mask: url("/orbit.svg") center/contain no-repeat;
-  rotate: var(--turn, 0deg);
-  scale: 1.6;
-  opacity: 0.55;
+  /* Override the reveal opacity without restarting its animation on reverse scroll. */
+  opacity: 0 !important;
 }
 @keyframes story-depth {
   0%,
@@ -900,7 +699,7 @@
   animation-timeline: --story;
   animation-range: contain 62% contain 100%;
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (hover: hover) {
   #hero:not(.in-flight) .story-art .story-shadow {
     --dx: 5%;
     --dy: 3%;
@@ -972,27 +771,6 @@
   }
   50% {
     transform: translate(calc(-1 * var(--dx)), calc(-1 * var(--dy)));
-  }
-}
-@media (max-width: 740px) {
-  .portfolio #toolkit:has(.story-stop) {
-    min-height: clamp(1440px, 187svh, 1700px);
-  }
-}
-@media (max-height: 660px) and (max-width: 740px) {
-  .landing #hero .story-stage .intro-grid .hero-copy p {
-    font-size: 13px;
-    margin: 9px 0;
-  }
-  .landing #hero .story-stage .profile-actions {
-    gap: 12px;
-    font-size: 13px;
-  }
-  .landing #hero .story-stage .profile-actions .action {
-    padding: 11px 14px;
-  }
-  .landing #hero .story-stage .intro-grid .portrait {
-    width: min(48vw, 24svh);
   }
 }
 
@@ -1077,7 +855,7 @@
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (hover: hover) {
   .workflow-diagram g {
     transition: opacity 0.2s;
   }
@@ -1089,13 +867,16 @@
     }
   }
 }
+@media (hover: none) {
+  .workflow-pin { position: static; }
+}
 @media (max-width: 767px) {
   .service-scenes {
     grid-template-columns: 100%;
     gap: 18px;
   }
   .workflow-pin {
-    top: 72px;
+    position: static;
     background: hsl(var(--background) / 0.96);
     width: 100%;
     border-bottom: 1px solid hsl(var(--border));
@@ -1105,14 +886,11 @@
     margin-inline: auto;
   }
   .service-list .service-card {
-    scroll-margin-top: calc(86px + 30svh);
+    scroll-margin-top: 86px;
   }
 }
 .workflow-diagram img {color-scheme: light}
 .dark .workflow-diagram img {color-scheme: dark}
-.portfolio .about-hold {
-  padding-top: max(80px, var(--about-inset));
-}
 .portfolio .about-hold #about {
   position: sticky;
   top: var(--about-inset);
@@ -1122,42 +900,36 @@
 .about-hold::after {
   content: "";
   display: block;
-  height: calc(55svh + var(--about-tail));
+  height: var(--about-tail, 0px);
 }
-.about-hold figcaption {
-  opacity: clamp(0, 1 - var(--about-exit, 0) * 7, 1);
-}
-@media (min-width: 768px) {
-  .about-hold #about .grid > :first-child:not(:focus-within) {
-    filter: opacity(clamp(0, 1.6 - var(--about-exit, 0) * 2.6, 1));
-    position: relative;
-    right: calc(var(--about-exit, 0) * 7%);
-  }
-}
-@keyframes orbit-arrival {
-  from {opacity: 0}
-  to {opacity: 1}
-}
-.about-hold + #toolkit .story-stop {
-  animation: orbit-arrival linear both;
-  animation-timeline: view();
-  animation-range: entry 55% cover 45%;
-}
-@media (max-width: 740px) and (prefers-reduced-motion: no-preference) {
-  .story-traveller:not([hidden]),
-  .story-traveller > div:first-child {
-    will-change: transform;
-  }
-  .story-traveller > div:first-child {
-    box-shadow: 0 5px 14px #140b051c;
-  }
-  .story-traveller img {
-    backface-visibility: hidden;
-  }
-}
-
 .client-review-card {
   --review-reveal-end: 34%;
+}
+@media (min-width: 768px) and (min-height: 610px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-landing-wheel]):has(body > .landing[data-snap="true"]) {
+    scroll-snap-type: y proximity;
+  }
+  .landing[data-snap="true"] main > [data-block]:not([data-block="contact"]),
+  .landing[data-snap="true"] :is(#client-reviews, #contact),
+  .landing[data-snap="true"] > footer {
+    scroll-snap-align: start;
+    scroll-margin-top: 76px;
+  }
+  .landing[data-snap="true"] main > :is([data-block="hero"], .about-hold) {
+    scroll-margin-top: 0;
+  }
+  .landing[data-snap="true"] main > [data-block="hero"]:has(.story-meter)::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    pointer-events: none;
+    scroll-snap-align: end;
+  }
+  .landing[data-snap="true"] :is(#toolkit, #client-reviews, #contact, [data-block="cta"]) {
+    scroll-snap-align: center;
+    scroll-margin: 0 0 -76px;
+  }
 }
 .client-review-card:nth-child(3n + 2) {
   --review-reveal-end: 42%;

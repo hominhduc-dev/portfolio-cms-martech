@@ -836,7 +836,8 @@ html:not(.dark) .story-traveller[data-tone="about"] > div:first-child {
   opacity: 0;
   filter: drop-shadow(0 0 7px currentColor);
 }
-.workflow-diagram[data-active="mail"] [data-chip="mail"],
+.workflow-diagram[data-active="ai"] [data-chip="ai"],
+.workflow-diagram[data-active="mail"] [data-chip="ai"],
 .workflow-diagram[data-active="database"] [data-chip="database"],
 .workflow-diagram[data-active="workflow"] [data-chip="workflow"],
 .workflow-diagram[data-active="code"] [data-chip="code"] {

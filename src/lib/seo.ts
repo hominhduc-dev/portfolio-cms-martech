@@ -10,15 +10,15 @@ export const feedAlternates = { "application/rss+xml": [{ url: FEED_PATH, title:
 export const PAGES = {
   blog: {
     kicker: "Insights",
-    title: "Email Marketing, CRM & Automation Guides",
+    title: "n8n, AI Automation & Marketing Ops Guides",
     description:
-      "Practical guides on email marketing, CRM systems, n8n automation and software engineering for marketers and growing businesses.",
+      "Practical guides on n8n workflows, AI agents, CRM architecture, APIs, and technical marketing operations for growing businesses.",
   },
   projects: {
     kicker: "Selected work",
-    title: "Projects: Marketing Automation & Growth Systems",
+    title: "Projects: n8n Workflows & AI Automation Systems",
     description:
-      "Selected marketing operations projects: email infrastructure, CRM, n8n automation and growth systems built for marketing and revenue teams.",
+      "Selected n8n workflows, AI agent pipelines, CRM architectures, and automation systems shipped for operations and revenue teams.",
   },
 } as const;
 

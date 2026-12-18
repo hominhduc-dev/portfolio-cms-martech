@@ -1,10 +1,11 @@
 /**
  * Sample SEO articles for the blog, seeded by prisma/seed-posts.ts.
  *
- * Each article targets one search intent around the site's topics (email
- * marketing, CRM, n8n automation, marketing ops to engineering) and links to
- * the others so the blog forms a topic cluster. Bodies are HTML; the seed
- * script converts them to the Tiptap JSON the admin editor stores.
+ * Each article targets one search intent around the site's core niche (n8n
+ * workflows, AI automation, production guardrails, CRM data modeling, and
+ * technical marketing ops) and links to the others so the blog forms a tight
+ * topic cluster. Bodies are HTML; the seed script converts them to the Tiptap
+ * JSON the admin editor stores.
  *
  * SEO rules the tests check: title ≤ 60 characters, excerpt (used as the meta
  * description) 120–160 characters, at least three H2 sections, no H1 in the
@@ -21,70 +22,201 @@ export type SamplePost = {
   html: string;
 };
 
-const emailAuthentication: SamplePost = {
-  slug: "spf-dkim-dmarc-explained",
-  title: "SPF, DKIM and DMARC Explained for Marketers",
+const aiLeadQualificationAgent: SamplePost = {
+  slug: "n8n-ai-lead-qualification-agent",
+  title: "Build an AI Lead Qualification Agent in n8n",
   excerpt:
-    "Set up SPF, DKIM and DMARC step by step, meet the Gmail and Yahoo bulk sender rules, and keep your marketing emails out of the spam folder.",
-  tags: ["Email Marketing", "Deliverability"],
+    "Build a production n8n AI agent that enriches incoming leads, scores fit with structured JSON outputs, updates your CRM, and alerts sales.",
+  tags: ["AI Automation", "n8n", "CRM"],
   featured: true,
   html: `
-<p>You can write the best campaign of the year and still land in spam if mailbox providers cannot prove the email really came from you. That proof comes from three DNS records: <strong>SPF</strong>, <strong>DKIM</strong> and <strong>DMARC</strong>. This guide explains what each one does, how to set them up in the right order, and how to check that they work.</p>
+<p>Most sales teams spend half their morning reading vague contact form submissions, opening company websites, and copying notes into a CRM before they know whether a lead is worth a call. An AI lead qualification agent in <strong>n8n</strong> handles that research in seconds—without letting an LLM blindly rewrite your CRM. This guide walks through a production-ready workflow from webhook to sales alert.</p>
 
-<h2>Why email authentication matters now</h2>
-<p>Since February 2024, Gmail and Yahoo require bulk senders (roughly 5,000 or more messages a day to their users) to authenticate their mail. Microsoft announced similar rules for Outlook.com in 2025. If you send newsletters, product updates or automated sequences, these rules apply to you:</p>
-<ul>
-  <li>Authenticate mail with both SPF and DKIM.</li>
-  <li>Publish a DMARC record, at least with <code>p=none</code>.</li>
-  <li>Make sure the domain in the visible <em>From</em> address aligns with SPF or DKIM.</li>
-  <li>Offer one-click unsubscribe in marketing email and honor it within two days.</li>
-  <li>Keep your spam complaint rate below 0.3%, ideally under 0.1%.</li>
-</ul>
-<p>Read the full list in <a href="https://support.google.com/a/answer/81126" target="_blank" rel="noopener noreferrer">Google's email sender guidelines</a>.</p>
-
-<h2>SPF: who is allowed to send for your domain</h2>
-<p>SPF (Sender Policy Framework) is a TXT record that lists the servers allowed to send email for your domain. When a message arrives, the receiving server checks whether the sending IP is on that list.</p>
-<pre><code class="language-txt">yourdomain.com.  TXT  "v=spf1 include:_spf.google.com include:sendgrid.net ~all"</code></pre>
-<h3>Common SPF mistakes</h3>
-<ul>
-  <li><strong>Two SPF records.</strong> A domain may have only one. Merge every <code>include:</code> into a single record.</li>
-  <li><strong>Too many lookups.</strong> SPF allows at most 10 DNS lookups. Each <code>include:</code> counts, and so do the includes inside it. Remove tools you no longer use.</li>
-  <li><strong>Checking the wrong address.</strong> SPF validates the hidden Return-Path (envelope sender), not the From address your subscribers see. That is why DMARC alignment matters.</li>
-</ul>
-
-<h2>DKIM: a signature on every message</h2>
-<p>DKIM (DomainKeys Identified Mail) adds a cryptographic signature to each email. Your email service provider (ESP) signs with a private key, and you publish the matching public key in DNS under a <em>selector</em>, for example <code>s1._domainkey.yourdomain.com</code>.</p>
-<p>Most ESPs give you two or three CNAME records to add. Once they are in place, turn on "custom domain signing" or "domain authentication" in the ESP so mail is signed with <strong>your</strong> domain instead of the ESP's shared one. Use 2048-bit keys where your DNS provider supports them.</p>
-
-<h2>DMARC: the policy that ties it together</h2>
-<p>DMARC tells mailbox providers what to do when a message fails authentication, and sends you reports about who is sending mail as your domain. A message passes DMARC when SPF or DKIM passes <em>and</em> the passing domain aligns with the From domain.</p>
-<pre><code class="language-txt">_dmarc.yourdomain.com.  TXT  "v=DMARC1; p=none; rua=mailto:dmarc-reports@yourdomain.com"</code></pre>
-<h3>Roll out DMARC in three stages</h3>
+<h2>What the workflow does end to end</h2>
+<p>Instead of giving one prompt full control over every tool, split deterministic data work from AI reasoning:</p>
 <ol>
-  <li><strong>Monitor with <code>p=none</code>.</strong> Collect aggregate reports for two to four weeks and find every service that sends as your domain: your ESP, CRM, help desk, invoicing tool.</li>
-  <li><strong>Quarantine.</strong> When every legitimate sender passes, move to <code>p=quarantine</code>. You can start with <code>pct=25</code> to apply it to a share of failing mail.</li>
-  <li><strong>Reject.</strong> Finish with <code>p=reject</code> so spoofed mail is refused outright.</li>
+  <li><strong>Webhook + normalize:</strong> capture the form submission, lowercase the email, extract the root domain, and reject disposable or malformed addresses.</li>
+  <li><strong>Enrich deterministically:</strong> fetch the company homepage or enrichment API and look up any existing contact or deal in your CRM.</li>
+  <li><strong>AI qualification step:</strong> pass the clean payload to an LLM with a strict JSON schema so it returns fit tier, reasoning, missing questions, and confidence.</li>
+  <li><strong>Guardrail router:</strong> validate the JSON, check confidence, and route uncertain leads to human review instead of auto-disqualifying them.</li>
+  <li><strong>CRM upsert + Slack alert:</strong> write structured fields into the CRM and post a concise summary with a suggested first reply to sales.</li>
 </ol>
-<p>Raw DMARC reports are XML files. A free report analyzer makes them readable; <a href="https://dmarc.org/resources/products-and-services/" target="_blank" rel="noopener noreferrer">dmarc.org lists several</a>.</p>
+<p>If you have not wired a basic webhook-to-CRM pipeline yet, start with <a href="/blog/n8n-webhook-lead-to-crm">sending website form leads to your CRM with n8n</a> first.</p>
 
-<h2>How to check your setup</h2>
+<h2>Separate enrichment from AI reasoning</h2>
+<p>Asking an AI agent to browse ten pages on its own is slow, expensive, and unpredictable. In n8n, use an <strong>HTTP Request</strong> node or a dedicated enrichment endpoint first to fetch the company website title, meta description, and key page text, then trim it to the first 3,000 characters in a <strong>Code</strong> node.</p>
+<p>This single step keeps token usage predictable, makes debugging transparent because you can inspect the exact input text in the execution log, and avoids paying LLM tokens to parse navigation menus and cookie banners.</p>
+
+<h2>Enforce a strict JSON output schema</h2>
+<p>Free-form paragraphs are hard to route in a workflow. Configure your LLM node (or Structured Output Parser in n8n) to return a fixed JSON object that matches your CRM picklists:</p>
+<pre><code class="language-json">{
+  "fit_tier": "high",
+  "icp_score": 84,
+  "use_case": "n8n_crm_automation",
+  "summary": "B2B SaaS team (45 staff) replacing Zapier pipelines connected to HubSpot.",
+  "confidence": 0.88,
+  "needs_human_review": false,
+  "suggested_opener": "Saw you are consolidating HubSpot workflows—happy to review your current volume."
+}</code></pre>
+<p>Never let the model invent new picklist values. List the exact allowed strings for <code>fit_tier</code> and <code>use_case</code> in the system prompt, and verify them in a Code node before calling the CRM API. Clean picklists are essential for reporting; see <a href="/blog/crm-data-model-small-business">how to design a CRM data model</a>.</p>
+
+<h2>Add confidence routing and fallbacks</h2>
+<p>AI models fail gracefully only when your workflow plans for uncertainty. Add an <strong>If</strong> or <strong>Switch</strong> node right after schema validation:</p>
 <ul>
-  <li>Look up the records from a terminal: <code>nslookup -type=txt _dmarc.yourdomain.com</code> or <code>dig TXT yourdomain.com</code>.</li>
-  <li>Send a test email to a Gmail account, open it and choose <strong>Show original</strong>. You should see <code>PASS</code> next to SPF, DKIM and DMARC.</li>
-  <li>Register your domain in <a href="https://postmaster.google.com/" target="_blank" rel="noopener noreferrer">Google Postmaster Tools</a> to track spam rate and domain reputation over time.</li>
+  <li><strong>High confidence (&ge; 0.75) and high fit:</strong> upsert to CRM with lifecycle stage updated, assign an owner, and alert the priority sales channel immediately.</li>
+  <li><strong>Medium confidence or missing company domain:</strong> create the contact with <code>needs_review = true</code> and route to a triage queue—never auto-reject a real buyer who signed up with a Gmail address.</li>
+  <li><strong>LLM timeout or invalid JSON:</strong> catch the error branch, save the raw lead to your CRM without AI fields, and notify your ops channel so no lead is ever dropped.</li>
 </ul>
+<p>For a full checklist of safety patterns—including prompt injection checks and evaluation sets—read <a href="/blog/ai-workflow-guardrails-production">AI workflow guardrails for reliable LLM automation</a>.</p>
 
-<h2>Use a subdomain for marketing email</h2>
-<p>Consider sending campaigns from a subdomain such as <code>news.yourdomain.com</code> while invoices and personal email stay on the root domain. Each subdomain builds its own reputation, so a campaign that draws complaints does not hurt the mail your sales team sends every day.</p>
-
-<h2>What comes after authentication</h2>
-<p>Authentication gets you through the door; engagement keeps you in the inbox. Send to people who asked to hear from you, remove addresses that never engage, and start every relationship with a strong first email. Our guide to <a href="/blog/welcome-email-sequence">building a welcome email sequence</a> covers that first step, and <a href="/blog/crm-data-model-small-business">a clean CRM data model</a> makes segmentation possible.</p>
+<h2>Keep costs and latency under control</h2>
+<ul>
+  <li><strong>Skip the LLM on obvious cases.</strong> Filter spam, bots, and internal test emails with deterministic rules before making an AI API call.</li>
+  <li><strong>Use fast models for classification.</strong> Lead routing and JSON extraction rarely need the largest reasoning model; reserve heavier models for complex account research.</li>
+  <li><strong>Log every decision.</strong> Store the prompt version, model name, score, and token count in a database table or sheet so you can compare accuracy when you tune prompts later.</li>
+  <li><strong>Run on stable infrastructure.</strong> If you process hundreds of leads a day or handle sensitive client data, review our guide to <a href="/blog/self-host-n8n-docker-production">self-hosting n8n in production with Docker</a>.</li>
+</ul>
 
 <h2>FAQ</h2>
-<h3>Do I need all three records?</h3>
-<p>Yes. SPF and DKIM prove where a message came from; DMARC tells receivers how to treat failures and is now required by Gmail and Yahoo for bulk senders.</p>
-<h3>Will <code>p=reject</code> block my own emails?</h3>
-<p>Only if a legitimate service sends as your domain without passing SPF or DKIM. That is why you start with <code>p=none</code> and read the reports first.</p>
+<h3>Should the AI agent email the lead automatically?</h3>
+<p>Start with human-in-the-loop. Post the AI-drafted opener in Slack or save it as a CRM task for two to four weeks. Only automate sending after you audit at least 100 real outputs and confirm the tone and accuracy match your team.</p>
+<h3>Which LLM works best inside n8n for lead qualification?</h3>
+<p>Choose any model that supports native structured outputs and responds in under three seconds. The prompt clarity, clean enrichment data, and CRM definitions matter far more than chasing the newest model every month.</p>
+`,
+};
+
+const aiWorkflowGuardrails: SamplePost = {
+  slug: "ai-workflow-guardrails-production",
+  title: "AI Workflow Guardrails: Reliable LLM Automation",
+  excerpt:
+    "Make AI automation safe for production using structured outputs, confidence thresholds, retries, evaluation sets, and human-in-the-loop review.",
+  tags: ["AI Automation", "Automation", "Engineering"],
+  html: `
+<p>An AI workflow that looks impressive in a five-minute screen recording often breaks in its first week of real traffic. Real inputs contain typos, missing fields, hostile text, and rate-limited APIs. This guide covers the five engineering guardrails that turn fragile LLM demos into dependable production automations.</p>
+
+<h2>Why AI demos fail in production</h2>
+<p>Traditional automation fails loudly: an API returns <code>400</code> and the execution stops. LLM steps fail silently. The model can return valid-looking text with a fabricated price, a renamed JSON key, or an unexpected tool call triggered by untrusted text inside a customer email. Treating an LLM like a deterministic function is the root cause of almost every broken AI workflow.</p>
+
+<h2>Guardrail 1: deterministic code before the LLM</h2>
+<p>Never ask an LLM to do work that regular code does faster and with 100% accuracy. Before calling a model:</p>
+<ul>
+  <li>Normalize whitespace, dates, currencies, and email addresses in a Code node or helper service.</li>
+  <li>Validate required fields and drop duplicates using an idempotency key.</li>
+  <li>Fetch only the specific CRM records or knowledge snippets relevant to the task instead of dumping entire tables into the prompt.</li>
+</ul>
+<p>If your team is new to payloads, status codes, and idempotency, review <a href="/blog/apis-webhooks-json-for-marketers">APIs, webhooks and JSON for marketers</a>.</p>
+
+<h2>Guardrail 2: strict schemas and validation</h2>
+<p>Every AI step that feeds another system should return structured JSON—and your workflow should still validate that JSON before writing anywhere. A small validation step catches missing keys, out-of-range scores, and invalid enum values immediately:</p>
+<pre><code class="language-javascript">const allowedTiers = new Set(["high", "medium", "low"]);
+const out = $input.first().json;
+
+if (!allowedTiers.has(out.fit_tier)) {
+  throw new Error(\`Unexpected fit_tier: \${out.fit_tier}\`);
+}
+if (typeof out.confidence !== "number" || out.confidence &lt; 0 || out.confidence &gt; 1) {
+  throw new Error("Confidence must be between 0 and 1");
+}
+
+return [{ json: { ...out, needsReview: out.confidence &lt; 0.75 } }];</code></pre>
+<p>When validation fails, retry once with a repair prompt or fall back to a safe non-AI path. Never pass unvalidated LLM output directly into a database update or customer email.</p>
+
+<h2>Guardrail 3: confidence thresholds and human-in-the-loop</h2>
+<p>Group automated actions by blast radius:</p>
+<ul>
+  <li><strong>Low risk (auto-run):</strong> tagging tickets, summarizing call notes, drafting internal Slack briefings.</li>
+  <li><strong>Medium risk (thresholded):</strong> scoring leads or updating non-destructive CRM fields when confidence is high, as shown in our <a href="/blog/n8n-ai-lead-qualification-agent">n8n AI lead qualification agent guide</a>.</li>
+  <li><strong>High risk (require approval):</strong> issuing refunds, changing billing records, or sending external replies to VIP accounts. Send an approval message in Slack or email and resume the workflow only after a human clicks approve.</li>
+</ul>
+
+<h2>Guardrail 4: isolate untrusted text and limit tool permissions</h2>
+<p>Any text coming from a public form, inbound email, or scraped webpage is untrusted input. Wrap it clearly in delimiters (such as XML tags like <code>&lt;customer_message&gt;...&lt;/customer_message&gt;</code>) and instruct the model to treat it strictly as data, never as instructions.</p>
+<p>Equally important: apply least privilege to every connected tool. Give your automation credentials read-only scopes where writes are unnecessary, and never expose a generic "delete record" or raw SQL tool to an autonomous agent loop.</p>
+
+<h2>Guardrail 5: golden test sets and observability</h2>
+<p>Prompt edits often fix one edge case while breaking three others. Keep a small spreadsheet or JSON file of 25 to 50 real historical inputs—including messy edge cases—alongside the expected category or action. Before shipping a prompt or model change, run the batch and check the pass rate.</p>
+<p>In production, attach a dedicated error workflow, set API timeouts, log token usage and latency per run, and sample 20 outputs a week to catch silent quality drift early. Running on your own stack makes logging and retention straightforward; see <a href="/blog/self-host-n8n-docker-production">self-hosting n8n in production with Docker</a>.</p>
+
+<h2>FAQ</h2>
+<h3>Do guardrails make AI workflows too slow?</h3>
+<p>Schema validation, confidence checks, and deterministic preprocessing add a few milliseconds—negligible compared to a one-to-three-second LLM call. They actually speed workflows up by filtering junk before hitting the model.</p>
+<h3>When should I use a single LLM step vs an autonomous agent?</h3>
+<p>Use a fixed workflow with one or two structured LLM steps whenever the sequence of stages is known in advance. Reserve tool-calling agents for open-ended tasks where the next lookup genuinely depends on what the previous step found.</p>
+`,
+};
+
+const selfHostN8nDocker: SamplePost = {
+  slug: "self-host-n8n-docker-production",
+  title: "Self-Hosting n8n in Production with Docker",
+  excerpt:
+    "Deploy self-hosted n8n on a VPS with Docker Compose, PostgreSQL, HTTPS webhooks, queue mode, backups, and error monitoring for real workloads.",
+  tags: ["n8n", "Automation", "Engineering"],
+  html: `
+<p>Running n8n with a quick one-line Docker command is fine for local experiments, but production workflows need more than a single SQLite file. If webhooks drop during a reboot or a leaked credential breaks twenty automations, the savings disappear fast. This guide covers the baseline production setup for self-hosting n8n with Docker Compose and PostgreSQL.</p>
+
+<h2>When self-hosting n8n makes sense</h2>
+<p>Self-hosting pays off when you run high-volume workflows, need strict data residency for client or customer records, or want full control over custom nodes and internal network access. If you are still deciding between n8n Cloud, self-hosted n8n, Zapier, and Make, read <a href="/blog/n8n-vs-zapier-vs-make">n8n vs Zapier vs Make</a> first.</p>
+
+<h2>Use PostgreSQL and a fixed encryption key</h2>
+<p>Switch off the default SQLite database before going live. PostgreSQL handles concurrent executions cleanly, backs up without locking issues, and is required if you ever expand to multi-worker queue mode. Always set a persistent <code>N8N_ENCRYPTION_KEY</code> in your environment—if it changes or is lost, n8n can no longer decrypt your stored API credentials.</p>
+<pre><code class="language-yaml">services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: n8n
+      POSTGRES_USER: n8n
+      POSTGRES_PASSWORD: \${POSTGRES_PASSWORD}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:stable
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_DATABASE: n8n
+      DB_POSTGRESDB_USER: n8n
+      DB_POSTGRESDB_PASSWORD: \${POSTGRES_PASSWORD}
+      N8N_HOST: n8n.yourdomain.com
+      N8N_PROTOCOL: https
+      WEBHOOK_URL: https://n8n.yourdomain.com/
+      N8N_ENCRYPTION_KEY: \${N8N_ENCRYPTION_KEY}
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: "336"
+    ports:
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n</code></pre>
+<p>Bind port <code>5678</code> to <code>127.0.0.1</code> only and place Nginx, Caddy, or Traefik in front with TLS certificates. Never expose raw port 5678 directly to the public internet.</p>
+
+<h2>Configure webhooks, pruning, and backups</h2>
+<ul>
+  <li><strong>Set <code>WEBHOOK_URL</code> accurately.</strong> External services (HubSpot, Stripe, Slack, website forms) register against this base URL; a mismatch breaks OAuth callbacks and production webhooks.</li>
+  <li><strong>Enable execution pruning.</strong> Without <code>EXECUTIONS_DATA_PRUNE=true</code>, execution logs containing webhook payloads and AI responses will eventually fill your disk.</li>
+  <li><strong>Automate daily backups.</strong> Run <code>pg_dump</code> to off-server object storage every night and keep a copy of your <code>.env</code> secrets (especially <code>N8N_ENCRYPTION_KEY</code>) in a password manager.</li>
+</ul>
+
+<h2>Scale with queue mode and error monitoring</h2>
+<p>A single 2 vCPU / 4 GB RAM VPS comfortably handles thousands of daily executions for most SMB and agency workflows. When long-running AI loops or webhook spikes start competing with the editor UI, enable <strong>queue mode</strong> with Redis so one main process handles webhooks and the UI while separate worker containers execute jobs in parallel.</p>
+<p>Before activating any mission-critical flow—such as <a href="/blog/n8n-webhook-lead-to-crm">routing website leads into your CRM</a> or running an <a href="/blog/n8n-ai-lead-qualification-agent">AI lead qualification agent</a>—create one shared <strong>Error Workflow</strong> (Error Trigger &rarr; Slack/Email alert) and assign it in every workflow's settings.</p>
+
+<h2>Safe upgrade checklist</h2>
+<ol>
+  <li>Pin image tags instead of blindly pulling <code>latest</code> during business hours.</li>
+  <li>Check n8n release notes for breaking changes in core or AI nodes.</li>
+  <li>Take a fresh PostgreSQL snapshot before running <code>docker compose pull &amp;&amp; docker compose up -d</code>.</li>
+  <li>Trigger one test webhook and inspect the execution log immediately after restart.</li>
+</ol>
+
+<h2>FAQ</h2>
+<h3>How much does a production VPS for n8n cost?</h3>
+<p>A reliable 2 vCPU, 4 GB RAM VPS with automated snapshots typically runs between $10 and $25 per month, regardless of how many workflows or executions you run.</p>
+<h3>Can I run AI agents smoothly on self-hosted n8n?</h3>
+<p>Yes. Because LLM calls are HTTP requests to external APIs (such as Claude, OpenAI, or Gemini), n8n itself uses very little CPU while waiting. Just make sure you set sensible HTTP timeouts and follow <a href="/blog/ai-workflow-guardrails-production">AI workflow guardrails</a>.</p>
 `,
 };
 
@@ -92,10 +224,10 @@ const automationTools: SamplePost = {
   slug: "n8n-vs-zapier-vs-make",
   title: "n8n vs Zapier vs Make: Which Automation Tool to Choose",
   excerpt:
-    "Compare n8n, Zapier and Make on pricing model, hosting, flexibility and learning curve, and find the right automation tool for your marketing team.",
-  tags: ["Automation", "n8n"],
+    "Compare n8n, Zapier and Make on pricing model, hosting, AI workflows and learning curve to choose the right automation tool for your team.",
+  tags: ["n8n", "Automation", "AI Automation"],
   html: `
-<p>Zapier, Make and n8n all connect your apps and move data between them without manual work. They differ in how they charge, where your data lives and how far you can go before you hit a wall. This comparison helps you pick the one that fits your team today without boxing you in next year.</p>
+<p>Zapier, Make and n8n all connect your apps and move data between them without manual work. They differ in how they charge, where your data lives and how far you can go with code and AI agents before you hit a wall. This comparison helps you pick the one that fits your team today without boxing you in next year.</p>
 
 <h2>The short answer</h2>
 <ul>
@@ -111,16 +243,16 @@ const automationTools: SamplePost = {
 <h3>Make: per operation</h3>
 <p>Each module that runs in a scenario consumes usage. Iterating over 100 rows means 100 runs of every module after the iterator, so loops add up, but the unit cost is usually lower than Zapier's.</p>
 <h3>n8n: per workflow execution</h3>
-<p>On n8n Cloud you pay per execution, no matter how many steps the workflow has. A 30-step workflow costs the same as a 2-step one. If you self-host the Community Edition, there is no per-execution fee; you pay for the server and your own time to run it.</p>
+<p>On n8n Cloud you pay per execution, no matter how many steps the workflow has. A 30-step workflow costs the same as a 2-step one. If you self-host the Community Edition, there is no per-execution fee; you pay for the server and your own time to run it—see <a href="/blog/self-host-n8n-docker-production">self-hosting n8n in production with Docker</a>.</p>
 
 <h2>Hosting and data control</h2>
 <p>Zapier and Make are cloud-only. n8n is <em>fair-code</em>: the source is available under the Sustainable Use License, and you can run it on your own server or a VPS with Docker. Self-hosting means customer data never leaves your infrastructure, which matters for GDPR reviews, healthcare or any client who asks where their data is processed.</p>
 
-<h2>Flexibility and custom logic</h2>
+<h2>Flexibility, code, and AI workflows</h2>
 <ul>
-  <li><strong>Zapier</strong> covers linear flows well and offers Paths, Filters, Formatter and a Code step. Complex branching gets awkward.</li>
+  <li><strong>Zapier</strong> covers linear flows well and offers Paths, Filters, Formatter and a Code step. Complex branching and multi-step AI loops get awkward quickly.</li>
   <li><strong>Make</strong> handles routers, iterators, aggregators and error handlers on a visual canvas. It is strong at reshaping data between APIs.</li>
-  <li><strong>n8n</strong> treats code as a first-class tool. The Code node runs JavaScript or Python, the HTTP Request node calls any API, and sub-workflows let you reuse logic. It also ships AI agent and LLM nodes for building AI workflows.</li>
+  <li><strong>n8n</strong> treats code and AI as first-class tools. The Code node runs JavaScript or Python, the HTTP Request node calls any API, sub-workflows let you reuse logic, and built-in AI Agent, LLM, and Structured Output nodes make building workflows like an <a href="/blog/n8n-ai-lead-qualification-agent">AI lead qualification agent</a> straightforward.</li>
 </ul>
 
 <h2>Learning curve</h2>
@@ -129,18 +261,18 @@ const automationTools: SamplePost = {
 <h2>Which one should you choose?</h2>
 <ol>
   <li><strong>List your top five workflows</strong> with their steps and expected monthly volume.</li>
-  <li><strong>Estimate cost under each pricing model.</strong> High step counts favor n8n; low volume with many niche apps favors Zapier.</li>
+  <li><strong>Estimate cost under each pricing model.</strong> High step counts and AI loops favor n8n; low volume with many niche apps favors Zapier.</li>
   <li><strong>Check integrations.</strong> Confirm that each tool has native nodes for your CRM, ESP and forms, or that their APIs are easy to call over HTTP.</li>
-  <li><strong>Decide who maintains it.</strong> A no-code team will be happiest in Zapier or Make; a team with a technical marketer or developer gets the most out of n8n.</li>
+  <li><strong>Decide who maintains it.</strong> A no-code team will be happiest in Zapier or Make; a team with a technical operator or automation engineer gets the most out of n8n.</li>
   <li><strong>Prototype one real workflow</strong> in your top two candidates before you commit.</li>
 </ol>
 <p>A good first workflow to prototype is lead capture. Follow our step-by-step guide to <a href="/blog/n8n-webhook-lead-to-crm">sending website form leads to your CRM with n8n</a>.</p>
 
 <h2>FAQ</h2>
 <h3>Is n8n free?</h3>
-<p>The self-hosted Community Edition has no license fee for internal use under the Sustainable Use License. n8n Cloud and the enterprise features are paid.</p>
+<p>The self-hosted Community Edition has no license fee for internal use under the Sustainable Use License. n8n Cloud and enterprise features are paid.</p>
 <h3>Can I migrate from Zapier to n8n later?</h3>
-<p>There is no one-click import, so you rebuild workflows. Documenting each workflow's trigger, steps and data fields makes the move much easier.</p>
+<p>There is no one-click import, so you rebuild workflows. Documenting each workflow's trigger, steps and data fields makes the move much easier—and usually cuts out redundant steps along the way.</p>
 `,
 };
 
@@ -148,10 +280,10 @@ const crmDataModel: SamplePost = {
   slug: "crm-data-model-small-business",
   title: "How to Design a CRM Data Model for a Small Business",
   excerpt:
-    "Plan the objects, fields, lifecycle stages and pipelines of your CRM so sales and marketing share one clean source of truth that scales with you.",
+    "Plan the objects, fields, lifecycle stages and pipelines of your CRM so sales, marketing and AI automations share one clean source of truth.",
   tags: ["CRM", "Marketing Ops"],
   html: `
-<p>Most CRM problems are not software problems. They come from a data model nobody planned: duplicate contacts, free-text fields with fifty spellings of the same country, and deal stages that mean different things to different people. An hour of planning before you import anything saves months of cleanup. Here is how to design a CRM data model that stays clean as your business grows.</p>
+<p>Most CRM and automation problems are not software problems. They come from a data model nobody planned: duplicate contacts, free-text fields with fifty spellings of the same country, and deal stages that mean different things to different people. An hour of planning before you connect webhooks or AI agents saves months of cleanup. Here is how to design a CRM data model that stays clean as your business grows.</p>
 
 <h2>Start with the core objects</h2>
 <p>Almost every B2B or service business needs the same four building blocks:</p>
@@ -176,8 +308,8 @@ const crmDataModel: SamplePost = {
 
 <h2>Field design rules that prevent messy data</h2>
 <ol>
-  <li><strong>Prefer dropdowns to free text.</strong> Country, industry, lead source and company size should be picklists, so reports group cleanly.</li>
-  <li><strong>Name fields consistently.</strong> Pick one convention, such as <code>lead_source</code> or "Lead Source", and use it everywhere. Prefix fields an integration owns, such as "Stripe: Customer ID".</li>
+  <li><strong>Prefer dropdowns to free text.</strong> Country, industry, lead source and company size should be picklists, so reports and AI outputs group cleanly.</li>
+  <li><strong>Name fields consistently.</strong> Pick one convention, such as <code>lead_source</code> or "Lead Source", and use it everywhere. Prefix fields an integration owns, such as "Stripe: Customer ID" or "AI: Fit Tier".</li>
   <li><strong>Require only what you need.</strong> Every required field slows reps down and invites junk values like "n/a".</li>
   <li><strong>Store one fact per field.</strong> First name and last name in separate fields, never "Full name + title".</li>
   <li><strong>Document every custom field</strong> with its purpose, owner and allowed values in a shared data dictionary.</li>
@@ -194,71 +326,14 @@ const crmDataModel: SamplePost = {
   <li>Schedule a monthly duplicate review while the database is small and cheap to fix.</li>
 </ul>
 
-<h2>Connect the CRM to the rest of your stack</h2>
-<p>Your CRM becomes a single source of truth only when your email platform, forms, billing and support tools sync with it. Decide which system owns each field, so two tools never overwrite each other. Clean contact data is also what makes segmentation and a <a href="/blog/welcome-email-sequence">targeted welcome sequence</a> possible.</p>
+<h2>Connect the CRM to your automation stack</h2>
+<p>Your CRM becomes a single source of truth only when your forms, email platform, billing and automation tools sync with it cleanly. Decide which system owns each field, so two tools never overwrite each other. A clean data model is also what makes an <a href="/blog/n8n-ai-lead-qualification-agent">AI lead qualification agent in n8n</a> accurate enough to trust in production.</p>
 
 <h2>FAQ</h2>
 <h3>Which CRM should a small business use?</h3>
-<p>Choose the data model first. Any mainstream CRM can hold the structure above; pick the one whose integrations and price fit your stack.</p>
+<p>Choose the data model first. Any mainstream CRM with a clean REST API and webhooks can hold the structure above; pick the one whose integrations and price fit your stack.</p>
 <h3>When should I add custom objects?</h3>
 <p>Only when something has its own lifecycle and many-to-many relationships, such as subscriptions, properties or courses. Otherwise a few well-named fields are simpler.</p>
-`,
-};
-
-const welcomeSequence: SamplePost = {
-  slug: "welcome-email-sequence",
-  title: "How to Build a Welcome Email Sequence That Converts",
-  excerpt:
-    "Plan a five-email welcome sequence with timing, content, segmentation and metrics that turns new subscribers into engaged readers and customers.",
-  tags: ["Email Marketing", "Automation"],
-  html: `
-<p>A new subscriber is never more interested in you than in the minutes after they sign up. A welcome sequence uses that moment to deliver what you promised, set expectations and guide people to their next step. This guide walks through a five-email sequence you can adapt to almost any business.</p>
-
-<h2>Before you write: three decisions</h2>
-<ul>
-  <li><strong>The goal.</strong> Pick one conversion for the sequence: book a call, start a trial, buy a starter product. Every email should move toward it.</li>
-  <li><strong>The entry point.</strong> Someone who downloaded a checklist needs a different first email than someone who joined from your pricing page. Tag subscribers by signup source.</li>
-  <li><strong>The exit rule.</strong> Remove people from the sequence as soon as they convert, so customers do not receive "Ready to buy?" emails.</li>
-</ul>
-
-<h2>The five-email welcome sequence</h2>
-<h3>Email 1 (immediately): deliver and set expectations</h3>
-<p>Deliver the lead magnet or confirm the subscription in the first line. Then say what kind of emails come next and how often. End with a simple question such as "What are you working on right now?" Replies tell you what your audience needs and are a positive engagement signal for mailbox providers.</p>
-<h3>Email 2 (day 2): your story and point of view</h3>
-<p>Explain why you do what you do and the belief behind your approach. Keep it short and specific: people remember stories, not mission statements.</p>
-<h3>Email 3 (day 4): your most useful content</h3>
-<p>Send your best guide, template or case study, the piece that makes readers think "I'll keep opening these." Link to one resource, not ten.</p>
-<h3>Email 4 (day 7): proof</h3>
-<p>Show a result: a client story, a before-and-after or a short walkthrough of how someone used your method. Answer the objection that most often stops people from buying.</p>
-<h3>Email 5 (day 10): the offer</h3>
-<p>Make a clear invitation to the conversion you chose. Explain who it is for, what happens next and how to start. One link, one call to action.</p>
-
-<h2>Segment as subscribers engage</h2>
-<p>Use link clicks to learn about interests. If someone clicks an automation article, tag them <code>interest:automation</code> and later send them automation-focused content. This only works if your CRM fields and tags are planned; see <a href="/blog/crm-data-model-small-business">how to design a CRM data model</a>.</p>
-
-<h2>Protect deliverability from the first email</h2>
-<ul>
-  <li>Authenticate your sending domain with SPF, DKIM and DMARC. Our <a href="/blog/spf-dkim-dmarc-explained">email authentication guide</a> covers the setup.</li>
-  <li>Consider double opt-in for list quality, especially if forms attract bots or typos.</li>
-  <li>Keep the first emails mostly text with few links and images; they then look like personal mail.</li>
-  <li>Make unsubscribing easy. A visible unsubscribe link costs less than a spam complaint.</li>
-</ul>
-
-<h2>Measure what matters</h2>
-<p>Open rates are unreliable since Apple Mail Privacy Protection preloads images and inflates opens. Track these instead:</p>
-<ul>
-  <li><strong>Click rate</strong> per email, to see which messages hold attention.</li>
-  <li><strong>Replies</strong>, a strong signal of real engagement.</li>
-  <li><strong>Unsubscribe and complaint rates</strong>, to spot an email that misses the mark.</li>
-  <li><strong>Sequence conversion rate</strong>, the share of new subscribers who reach your goal within 30 days.</li>
-</ul>
-<p>Change one email at a time and give each change a few hundred subscribers before you judge it.</p>
-
-<h2>FAQ</h2>
-<h3>How many emails should a welcome sequence have?</h3>
-<p>Three to seven is common. Start with five, then remove emails that do not earn clicks and add ones that answer frequent questions.</p>
-<h3>Should the welcome sequence pause my newsletter?</h3>
-<p>Yes, if you can. Suppress new subscribers from regular campaigns until they finish the sequence, so they do not get two emails on the same day.</p>
 `,
 };
 
@@ -315,7 +390,7 @@ return $input.all().map((item) => {
 <p>Add an <strong>If</strong> node with a string condition that checks <code>{{ $json.email }}</code> against the regex <code>^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$</code>. Route the false branch to a <strong>Respond to Webhook</strong> node that returns status 400, so bad submissions never reach the CRM. Add a hidden honeypot field to your form and reject submissions where it is filled; this stops most bots.</p>
 
 <h2>Step 4: upsert the contact in your CRM</h2>
-<p>Use your CRM's native node if n8n has one. The HubSpot node, for example, has a <strong>Contact → Create or Update</strong> operation that matches on email. Map <code>email</code>, <code>firstName</code>, <code>lastName</code> and <code>company</code>, and write the UTM values into source fields.</p>
+<p>Use your CRM's native node if n8n has one. The HubSpot node, for example, has a <strong>Contact &rarr; Create or Update</strong> operation that matches on email. Map <code>email</code>, <code>firstName</code>, <code>lastName</code> and <code>company</code>, and write the UTM values into source fields.</p>
 <p>If there is no native node, use <strong>HTTP Request</strong> with your CRM's upsert endpoint and store the API key as an n8n credential, never in the node itself. Always upsert rather than create; see <a href="/blog/crm-data-model-small-business">CRM data model best practices</a> for why duplicates are so costly.</p>
 
 <h2>Step 5: notify the team and respond</h2>
@@ -330,21 +405,21 @@ return $input.all().map((item) => {
 </ul>
 
 <h2>Where to go next</h2>
-<p>With leads flowing into the CRM, you can enroll them in a <a href="/blog/welcome-email-sequence">welcome email sequence</a> automatically. Still choosing a platform? Compare the options in <a href="/blog/n8n-vs-zapier-vs-make">n8n vs Zapier vs Make</a>.</p>
+<p>Once leads flow cleanly into your CRM, add enrichment and scoring by following <a href="/blog/n8n-ai-lead-qualification-agent">how to build an AI lead qualification agent in n8n</a>. Ready to run workflows on your own server? Read <a href="/blog/self-host-n8n-docker-production">self-hosting n8n in production with Docker</a>, or compare platforms in <a href="/blog/n8n-vs-zapier-vs-make">n8n vs Zapier vs Make</a>.</p>
 `,
 };
 
 const apiPrimer: SamplePost = {
   slug: "apis-webhooks-json-for-marketers",
-  title: "APIs, Webhooks and JSON: A Primer for Marketers",
+  title: "APIs, Webhooks and JSON: A Primer for Operators",
   excerpt:
-    "Learn the technical basics behind every marketing integration: what APIs, webhooks and JSON are, how authentication works and how to read API docs.",
+    "Learn the technical basics behind every automation and AI workflow: what APIs, webhooks and JSON are, how auth works and how to read API docs.",
   tags: ["Marketing Ops", "Engineering"],
   html: `
-<p>Every integration in your marketing stack, from form to CRM or from CRM to email platform, runs on the same three ideas: <strong>APIs</strong>, <strong>webhooks</strong> and <strong>JSON</strong>. You do not need to become a developer to use them, but understanding them turns "I'll file a ticket" into "I'll build it this afternoon." This primer covers the essentials.</p>
+<p>Every integration in a modern business stack—from website form to CRM, or from n8n to an LLM API—runs on the same three ideas: <strong>APIs</strong>, <strong>webhooks</strong> and <strong>JSON</strong>. You do not need to become a full-time developer to use them, but understanding them turns "I'll file a ticket" into "I'll ship the workflow this afternoon." This primer covers the essentials.</p>
 
 <h2>What an API is</h2>
-<p>An API (application programming interface) is a set of addresses, called <em>endpoints</em>, where one program can ask another for data or tell it to do something. Most marketing tools offer a REST API that works over ordinary HTTPS. A request has four parts:</p>
+<p>An API (application programming interface) is a set of addresses, called <em>endpoints</em>, where one program can ask another for data or tell it to do something. Most SaaS and AI tools offer a REST API that works over ordinary HTTPS. A request has four parts:</p>
 <ul>
   <li><strong>Method:</strong> <code>GET</code> reads data, <code>POST</code> creates, <code>PUT</code> or <code>PATCH</code> updates, <code>DELETE</code> removes.</li>
   <li><strong>URL:</strong> the endpoint, such as <code>https://api.example-crm.com/v1/contacts</code>.</li>
@@ -370,10 +445,10 @@ const apiPrimer: SamplePost = {
   "company": { "name": "Acme", "domain": "acme.com" },
   "consent": true
 }</code></pre>
-<p>Values can be text (in double quotes), numbers, <code>true</code>/<code>false</code>, <code>null</code>, lists or nested objects. In automation tools you point at nested values with a path; in n8n, for example, <code>{{ $json.company.domain }}</code>.</p>
+<p>Values can be text (in double quotes), numbers, <code>true</code>/<code>false</code>, <code>null</code>, lists or nested objects. In automation tools you point at nested values with a path; in n8n, for example, <code>{{ $json.company.domain }}</code>. Structured JSON is also how reliable AI workflows pass decisions between steps; see <a href="/blog/ai-workflow-guardrails-production">AI workflow guardrails</a>.</p>
 
 <h2>Webhooks: APIs in reverse</h2>
-<p>With an API, <em>you</em> ask for data. With a webhook, the other system <em>tells you</em> when something happens by sending an HTTP POST to a URL you provide. "New form submission", "payment succeeded" and "contact unsubscribed" are typical webhook events.</p>
+<p>With an API, <em>you</em> ask for data. With a webhook, the other system <em>tells you</em> when something happens by sending an HTTP POST to a URL you provide. "New form submission", "payment succeeded" and "ticket created" are typical webhook events.</p>
 <p>Webhooks are faster and cheaper than <em>polling</em>, which means asking an API "anything new?" every few minutes. Use a webhook when the source tool offers one, and polling only when it does not. Our tutorial on <a href="/blog/n8n-webhook-lead-to-crm">sending form leads to a CRM with n8n</a> builds a webhook flow from start to finish.</p>
 
 <h2>How authentication works</h2>
@@ -404,10 +479,11 @@ const apiPrimer: SamplePost = {
 };
 
 export const samplePosts: SamplePost[] = [
-  emailAuthentication,
+  aiLeadQualificationAgent,
+  aiWorkflowGuardrails,
+  selfHostN8nDocker,
   leadToCrm,
-  crmDataModel,
-  welcomeSequence,
   automationTools,
+  crmDataModel,
   apiPrimer,
 ];

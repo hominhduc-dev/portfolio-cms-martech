@@ -73,11 +73,11 @@ const Projects = async () => {
           <div className="page-title">
             <p className="kicker">Selected Work</p>
             <h1 className="font-display text-4xl md:text-5xl font-semibold text-foreground mb-4">
-              Marketing <span>systems.</span>
+              Automation <span>systems.</span>
             </h1>
             <p className="text-muted-foreground text-lg">
-              A snapshot of the platforms, workflows, and growth systems I have shipped for
-              marketing and revenue teams.
+              A snapshot of the n8n workflows, AI agent pipelines, and CRM integrations I have
+              shipped for operations and revenue teams.
             </p>
           </div>
 
@@ -138,10 +138,10 @@ const Projects = async () => {
 
           <div className="mt-14 rounded-2xl border border-primary/30 bg-primary/10 p-6 text-center">
             <h2 className="font-display text-2xl text-foreground mb-2">
-              Want a tailored growth system?
+              Need an n8n or AI workflow?
             </h2>
             <p className="text-muted-foreground mb-4">
-              Share your goals and I will help you design the right operations stack.
+              Share the manual process or integration bottleneck and I will help you design the right automation system.
             </p>
             <Button asChild variant="hero" size="lg">
               <a href="/#contact">Start a project</a>

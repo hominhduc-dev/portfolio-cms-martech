@@ -1,17 +1,22 @@
-import { Mail, Database, Workflow, Code } from "lucide-react";
+import { Bot, Code, Database, Mail, Sparkles, Workflow } from "lucide-react";
 import WorkflowImage from "./WorkflowImage";
 import SectionFlow from "./SectionFlow";
 
 import type { Landing } from "@/lib/landing";
 
-const iconMap: Record<string, typeof Mail> = {
-  mail: Mail,
-  email: Mail,
-  database: Database,
-  crm: Database,
+const iconMap: Record<string, typeof Workflow> = {
+  ai: Bot,
+  bot: Bot,
+  sparkles: Sparkles,
   workflow: Workflow,
   automation: Workflow,
+  n8n: Workflow,
+  database: Database,
+  crm: Database,
   code: Code,
+  api: Code,
+  mail: Mail,
+  email: Mail,
 };
 
 const Services = ({
@@ -25,7 +30,7 @@ const Services = ({
 }) => {
   const services = items.map((s) => ({
     ...s,
-    icon: s.icon || "mail",
+    icon: s.icon || "workflow",
   }));
 
   return (
@@ -62,7 +67,7 @@ const Services = ({
                 <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-colors">
                   {(() => {
                     const Icon =
-                      iconMap[(service.icon || "").toLowerCase()] || Mail;
+                      iconMap[(service.icon || "").toLowerCase()] || Workflow;
                     return <Icon className="w-7 h-7 text-primary" />;
                   })()}
                 </div>

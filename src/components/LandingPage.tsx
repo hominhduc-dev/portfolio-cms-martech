@@ -54,9 +54,9 @@ export default function LandingPage({
   const showSampleReviews = process.env.NODE_ENV === "development" && !preview && a.clientReviews.length === 0;
   const reviews = showSampleReviews
     ? [
-        { name: "Sample client · E-commerce", quote: "The welcome emails finally reflect what people signed up for. Our team can update the sequence on its own.", url: "https://www.upwork.com/freelancers/~demo#work-history" },
-        { name: "Sample client · SaaS", quote: "We can see where each lead came from and who should follow up. That used to take three spreadsheets.", url: "https://x.com/demo/status/1234567890" },
-        { name: "Sample client · Online education", quote: "New inquiries now reach the right person automatically, and we can see when a follow-up is missed.", url: "https://www.facebook.com/demo/posts/1234567890" },
+        { name: "Sample client · B2B SaaS", quote: "Our n8n lead enrichment and AI qualification workflow runs reliably every day. Sales only spends time on qualified demos now.", url: "https://www.upwork.com/freelancers/~demo#work-history" },
+        { name: "Sample client · E-commerce", quote: "Order and support inquiries are triaged by an AI workflow and synced cleanly to our CRM. That used to take three spreadsheets.", url: "https://x.com/demo/status/1234567890" },
+        { name: "Sample client · Agency", quote: "Self-hosted n8n replaced four brittle Zapier accounts and cut our automation bill while giving us real error alerts.", url: "https://www.facebook.com/demo/posts/1234567890" },
       ]
     : a.clientReviews;
   const services = data.services.filter((s) => s.published);

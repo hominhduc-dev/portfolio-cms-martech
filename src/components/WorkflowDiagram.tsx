@@ -20,7 +20,7 @@ export default function WorkflowDiagram({ still }: { still?: boolean }) {
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 540 500"
         role="img"
-        aria-label="Automation connecting email, CRM, analytics and APIs"
+        aria-label="Automation connecting AI agents, CRM, APIs and n8n workflows"
         className={`wf-svg w-full h-full overflow-visible${still ? " wf-still" : ""}`}
       >
         <defs>
@@ -164,8 +164,7 @@ export default function WorkflowDiagram({ still }: { still?: boolean }) {
           <g className="wf-node wf-node-tl">
             <g transform="translate(70 125)">
               <use href={`#${ids.chip}`} />
-              <rect x="-17" y="-12" width="34" height="24" rx="4" />
-              <path d="M-16 -10L0 2L16 -10" />
+              <path d="M-2 -14Q-2 2 14 2Q-2 2 -2 18Q-2 2 -18 2Q-2 2 -2 -14ZM13 -18Q13 -12 19 -12Q13 -12 13 -6Q13 -12 7 -12Q13 -12 13 -18Z" />
             </g>
             <text
               x="70"
@@ -176,7 +175,7 @@ export default function WorkflowDiagram({ still }: { still?: boolean }) {
               stroke="none"
               className="wf-labels"
             >
-              Email
+              AI Agents
             </text>
           </g>
 
@@ -220,7 +219,10 @@ export default function WorkflowDiagram({ still }: { still?: boolean }) {
           <g className="wf-node wf-node-br">
             <g transform="translate(470 385)">
               <use href={`#${ids.chip}`} />
-              <path strokeWidth="7" d="M-12 15V3M0 15V-6M12 15V-16" />
+              <path d="M-13 0H-3L5 -10H13M-3 0L5 10H13" />
+              <circle cx="-17" cy="0" r="4" />
+              <circle cx="17" cy="-10" r="4" />
+              <circle cx="17" cy="10" r="4" />
             </g>
             <text
               x="470"
@@ -231,7 +233,7 @@ export default function WorkflowDiagram({ still }: { still?: boolean }) {
               stroke="none"
               className="wf-labels"
             >
-              Analytics
+              n8n Flows
             </text>
           </g>
         </g>

@@ -530,7 +530,7 @@ const BlogPost = ({
                   Nhan Ho
                 </span>
                 <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
-                  Martech &amp; Automation
+                  AI &amp; n8n Automation
                 </span>
               </span>
             </Link>

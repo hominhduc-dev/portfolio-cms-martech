@@ -16,10 +16,10 @@ export const defaultContent = {
   greeting: "Hello, I’m",
   firstName: "Nhan",
   lastName: "Ho.",
-  discipline: "Marketing",
-  specialty: "Technology",
+  discipline: "n8n",
+  specialty: "AI Automation",
   signature: "NH / 01",
-  caption: "CRM · Email · Automation",
+  caption: "n8n · AI Agents · RevOps",
   experienceText: "My experience ↓",
   experienceLink: "#journey",
   freelanceText: "Freelance services ↗",
@@ -29,10 +29,10 @@ export const defaultContent = {
   servicesTitle: "How I can",
   servicesAccent: "help.",
   servicesIntro:
-    "From email infrastructure to full automation systems, I help you build the technical foundation your business needs.",
+    "From production n8n workflows and AI agents to CRM architecture and custom APIs, I build reliable automation systems that scale with your team.",
   journeyLabel: "My Journey",
-  journeyTitle: "From Marketing to Engineering",
-  journeyIntro: "The path I took — and the one I want to make easier for you.",
+  journeyTitle: "From Marketing Ops to AI Automation",
+  journeyIntro: "Why operational context makes every workflow more reliable.",
   insightsLabel: "Insights",
   insightsTitle: "Field",
   insightsAccent: "notes.",
@@ -41,98 +41,99 @@ export const defaultContent = {
   contactTitle: "Let’s build something",
   contactAccent: "together.",
   contactIntro:
-    "Have a role in mind or a project you’d like to build? Tell me about your team and what you need.",
+    "Have a workflow to automate, an AI agent to ship, or a role in mind? Tell me about your stack and what you want to solve.",
   nameHint: "Nhan Ho",
   emailHint: "you@example.com",
-  messageHint: "Describe what you need help with...",
+  messageHint: "Describe the workflow, tools, or bottleneck you want to automate...",
   nameLabel: "Full name",
   emailLabel: "Email",
   messageLabel: "Message",
   submitText: "Send message",
-  footerLine: "Marketing Operations & Software Engineering",
+  footerLine: "AI & n8n Automation Engineering · Marketing Ops",
   copyright: "All rights reserved.",
   contactButton: "Let’s talk ↗",
-  seoDescription: "",
+  seoDescription:
+    "AI & n8n automation engineer building production workflows, AI agents, CRM pipelines, and custom integrations for growing businesses.",
   logoUrl: "",
   workflowUrl: "",
-  heroTitle: "Build Systems That",
-  heroHighlight: "Scale Your Business",
+  heroTitle: "AI & n8n Automation",
+  heroHighlight: "Systems That Scale",
   heroSubtitle:
-    "I help online businesses build stable systems around email marketing, CRM, and n8n automation - so they can grow without breaking.",
+    "I build production n8n workflows, AI agents, and CRM integrations that eliminate manual busywork—backed by real marketing operations experience.",
   heroPrimaryText: "Let's Work Together",
   heroPrimaryLink: "/#contact",
   heroSecondaryText: "Explore Guides",
   heroSecondaryLink: "/blog",
 
   aboutBadge: "About Me",
-  aboutTitle: "Where Marketing Meets Engineering",
+  aboutTitle: "Where AI Automation Meets Marketing Ops",
   aboutDescription: [
-    "I'm Nhan Ho - a marketing operations specialist who taught himself software engineering. I bridge the gap between business strategy and technical execution.",
-    "On this site, you'll learn how all parts of a company connect, from campaigns to backend workflows. I share my journey of moving from marketing into software engineering.",
-    "My mission is to teach marketers and founders how to enter this technical side of the industry with clear guides, real examples, and services you can hire me for.",
+    "I'm Nhan Ho — an AI & n8n automation engineer who started in marketing operations and taught myself software engineering. Because I've run campaigns, CRMs, and revenue pipelines firsthand, I build automations that solve real operational bottlenecks.",
+    "I design production n8n workflows, AI agent pipelines, and custom API integrations with proper error handling, clean data models, and self-hosted reliability—so systems keep working as your business grows.",
+    "On this site, I share practical field notes on n8n, AI workflows, CRM architecture, and technical marketing ops—alongside the systems and services I build for clients.",
   ],
   aboutImageUrl: "/profile_image.jpg",
-  aboutJobTitle: "Marketing Ops & Engineer",
+  aboutJobTitle: "AI & n8n Automation Engineer",
 
-  ctaTitle: "Ready to Build Systems That Scale?",
+  ctaTitle: "Ready to Automate What Slows You Down?",
   ctaSubtitle:
-    "Let's talk about how I can help you connect your marketing and engineering—or teach you how to do it yourself.",
+    "Tell me about the manual workflow, AI use case, or CRM bottleneck you want to solve—and let's design a system that lasts.",
   ctaPrimaryText: "Get in Touch",
   ctaPrimaryLink: "/#contact",
   ctaSecondaryText: "Read the Guides",
   ctaSecondaryLink: "/blog",
 };
 
-const defaultServices = [
+export const defaultServices = [
   {
-    title: "Email Marketing Systems",
+    title: "n8n Workflow Automation",
     description:
-      "Build automated email sequences, segmentation strategies, and deliverability optimization that actually converts.",
-    icon: "mail",
-  },
-  {
-    title: "CRM Architecture",
-    description:
-      "Design and implement CRM systems that give you a single source of truth for all customer interactions.",
-    icon: "database",
-  },
-  {
-    title: "n8n Automation",
-    description:
-      "Create custom workflows that connect your tools, eliminate manual work, and scale your operations.",
+      "Design and deploy resilient n8n workflows—cloud or self-hosted—with webhooks, retries, logging, and error alerts that eliminate manual busywork.",
     icon: "workflow",
   },
   {
-    title: "Technical Consulting",
+    title: "AI Agents & LLM Workflows",
     description:
-      "Get guidance on bridging marketing and engineering - from API integrations to custom solutions.",
+      "Build practical AI agents for lead qualification, document extraction, support triage, and content ops with structured outputs and human-in-the-loop guardrails.",
+    icon: "ai",
+  },
+  {
+    title: "CRM & Marketing Systems",
+    description:
+      "Architect clean CRM data models, lifecycle attribution, and automated email infrastructure so sales and marketing share one reliable source of truth.",
+    icon: "database",
+  },
+  {
+    title: "Custom APIs & Integrations",
+    description:
+      "Connect tools that do not talk natively using custom webhooks, TypeScript/Node.js services, and backend engineering built for production.",
     icon: "code",
   },
 ];
-const defaultJourney = [
+export const defaultJourney = [
   {
     category: "Marketing",
     title: "Started in Digital Marketing",
     description:
-      "Managed campaigns, analyzed data, and discovered the power of automation.",
+      "Ran acquisition campaigns, analyzed funnel metrics, and saw firsthand how broken handoffs and manual tasks slow teams down.",
   },
   {
     category: "Operations",
-    title: "Marketing Operations Lead",
+    title: "Marketing Operations & CRM",
     description:
-      "Built email systems, CRM workflows, and learned to think in systems.",
+      "Designed email infrastructure, CRM data models, and lifecycle workflows—learning to think in end-to-end revenue systems.",
   },
   {
     category: "Engineering",
-    title: "Self-Taught Engineering",
+    title: "Self-Taught Software Engineering",
     description:
-      "Learned to code to build better tools - APIs, integrations, and custom solutions.",
+      "Learned TypeScript, Node.js, APIs, and databases to move beyond fragile no-code hacks and build maintainable integrations.",
   },
   {
     category: "Now",
-    title: "Helping Others Bridge the Gap",
+    title: "AI & n8n Automation Engineering",
     description:
-      "Teaching marketers and founders how to enter the technical side of business.",
+      "Building production n8n workflows, AI agents, and connected business systems—and sharing practical guides for builders and teams.",
   },
 ];
 
@@ -159,6 +160,15 @@ export const names = {
 };
 export const tools = [
   "n8n",
+  "Claude",
+  "Anthropic",
+  "Google Gemini",
+  "LangChain",
+  "Python",
+  "Make",
+  "Zapier",
+  "HubSpot",
+  "Ollama",
   "React",
   "Node.js",
   "Prisma",
@@ -290,7 +300,17 @@ export const initialDesign: Landing["design"] = {
     { label: "Insights", href: "/blog" },
   ],
   footer: anchors,
-  tools: ["n8n", "React", "Node.js", "Prisma", "Supabase"],
+  tools: [
+    "n8n",
+    "Claude",
+    "Google Gemini",
+    "Python",
+    "TypeScript",
+    "Node.js",
+    "PostgreSQL",
+    "Docker",
+    "Supabase",
+  ],
   postCount: 3,
   speed: 26,
 };

@@ -4,6 +4,15 @@ import type { Landing } from "@/lib/landing";
 import { ArrowText } from "@/components/ArrowText";
 import {
   siN8n,
+  siClaude,
+  siAnthropic,
+  siGooglegemini,
+  siLangchain,
+  siPython,
+  siMake,
+  siZapier,
+  siHubspot,
+  siOllama,
   siReact,
   siNodedotjs,
   siPrisma,
@@ -19,6 +28,15 @@ import {
 
 const icons = [
   siN8n,
+  siClaude,
+  siAnthropic,
+  siGooglegemini,
+  siLangchain,
+  siPython,
+  siMake,
+  siZapier,
+  siHubspot,
+  siOllama,
   siReact,
   siNodedotjs,
   siPrisma,

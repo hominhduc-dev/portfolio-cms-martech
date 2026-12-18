@@ -11,8 +11,8 @@ type CTAProps = {
 };
 
 const CTA = ({
-  title = "Ready to Build Systems That Scale?",
-  subtitle = "Let's talk about how I can help you connect your marketing and engineering—or teach you how to do it yourself.",
+  title = "Ready to Automate What Slows You Down?",
+  subtitle = "Tell me about the manual workflow, AI use case, or CRM bottleneck you want to solve—and let's design a system that lasts.",
   primaryText = "Get in Touch",
   primaryLink = "/#contact",
   secondaryText = "Read the Guides",

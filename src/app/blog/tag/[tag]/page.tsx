@@ -25,7 +25,7 @@ async function load(params: Props["params"]) {
 }
 
 const describe = (name: string, titles: string[]) =>
-  `Practical guides about ${name} for marketers and growing businesses: ${titles.slice(0, 3).join("; ")}.`;
+  `Practical guides about ${name} for builders, operators, and growing businesses: ${titles.slice(0, 3).join("; ")}.`;
 
 export async function generateMetadata({ params }: Props) {
   const { tag, posts } = await load(params);

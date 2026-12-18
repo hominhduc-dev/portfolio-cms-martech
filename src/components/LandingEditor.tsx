@@ -519,7 +519,7 @@ export default function LandingEditor({
           );
         })}
         <datalist id={list + "-icons"}>
-          {["mail", "database", "workflow", "code"].map((icon) => (
+          {["workflow", "ai", "database", "code", "mail"].map((icon) => (
             <option key={icon}>{icon}</option>
           ))}
         </datalist>

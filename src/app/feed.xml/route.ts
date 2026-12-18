@@ -1,6 +1,6 @@
 import { content } from "@/lib/content";
 import { renderRss } from "@/lib/rss";
-import { FEED_PATH, SITE_NAME, toAbsoluteUrl, toDescription } from "@/lib/seo";
+import { FEED_PATH, PAGES, SITE_NAME, toAbsoluteUrl, toDescription } from "@/lib/seo";
 
 type FeedPost = {
   title: string;
@@ -30,7 +30,7 @@ export async function GET() {
     }));
   const xml = renderRss({
     title: `${SITE_NAME} — Insights`,
-    description: "Practical guides on email marketing, CRM systems, n8n automation and software engineering.",
+    description: PAGES.blog.description,
     siteUrl: toAbsoluteUrl("/blog"),
     feedUrl: toAbsoluteUrl(FEED_PATH),
     items,

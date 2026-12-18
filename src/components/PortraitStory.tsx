@@ -1,32 +1,31 @@
 import { portraits } from "@/lib/portrait";
-import { Mail, Database, ChartNoAxesCombined } from "lucide-react";
+import { Bot, Database, Mail, Workflow } from "lucide-react";
 import {
+  siClaude,
+  siGooglegemini,
   siN8n,
-  siReact,
   siNodedotjs,
   siPostgresql,
-  siPrisma,
-  siSupabase,
 } from "simple-icons";
 
 const acts = [
   [
-    "Marketing",
-    "Start with",
-    "a signal.",
-    "A signup tells me someone is interested. I use that first signal to decide which email will actually help them.",
+    "Workflow",
+    "Capture",
+    "the signal.",
+    "A lead, form or CRM update fires a webhook. Clean data models and marketing ops logic decide what happens next.",
   ],
   [
-    "Technology",
-    "Connect",
-    "the data.",
-    "I connect the signup form to the CRM so the next message reflects what that person has already done.",
+    "AI Agents",
+    "Add",
+    "intelligence.",
+    "An AI agent enriches the record, qualifies intent and drafts the next action with structured outputs and clear guardrails.",
   ],
   [
-    "Automation",
-    "Let it",
-    "run.",
-    "An n8n workflow checks the contact, sends the right email and records the result. I can see where the next signup gets stuck.",
+    "n8n Automation",
+    "Ship it",
+    "to production.",
+    "Self-hosted n8n workflows orchestrate APIs, sync your CRM and alert your team—with retries, logging and zero manual busywork.",
   ],
 ];
 
@@ -74,7 +73,7 @@ export function PortraitLayers({ photo }: { photo: string }) {
         </defs>
         <text>
           <textPath href="#portrait-label-arc" startOffset="6%">
-            MARKETING · TECHNOLOGY · AUTOMATION
+            AI AGENTS · N8N WORKFLOWS · SYSTEMS
           </textPath>
         </text>
       </svg>
@@ -97,16 +96,16 @@ export function PortraitLayers({ photo }: { photo: string }) {
       </svg>
       <div className="story-tools">
         {[
-          <Mail key="mail" />,
+          <Workflow key="workflow" />,
           <Database key="crm" />,
-          <ChartNoAxesCombined key="stats" />,
+          <Mail key="mail" />,
+          <Bot key="ai" />,
           ...[
-            siReact,
+            siClaude,
+            siGooglegemini,
+            siN8n,
             siNodedotjs,
             siPostgresql,
-            siN8n,
-            siPrisma,
-            siSupabase,
           ].map((icon) => (
             <svg key={icon.slug} viewBox="0 0 24 24" fill="currentColor">
               <path d={icon.path} />

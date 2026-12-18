@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 // Coordinates in workflow.svg, keyed by the CMS service icon rather than list position.
 const chips = {
-  mail: [70, 125, "M70 159V210L128 242"],
+  ai: [70, 125, "M70 159V210L128 242"],
   database: [470, 116, "M470 150V197L412 231"],
   workflow: [470, 385, "M470 351V332L413 301"],
   code: [70, 380, "M70 346V342L127 310"],
@@ -56,11 +56,15 @@ export default function WorkflowImage({ still }: { still: boolean }) {
       diagram.dataset.active =
         icon === "crm"
           ? "database"
-          : icon === "automation"
+          : icon === "automation" || icon === "n8n"
             ? "workflow"
-            : Object.hasOwn(chips, icon)
-              ? icon
-              : "mail";
+            : icon === "api"
+              ? "code"
+              : icon === "bot" || icon === "sparkles" || icon === "mail" || icon === "email"
+                ? "ai"
+                : Object.hasOwn(chips, icon)
+                  ? icon
+                  : "workflow";
     };
     const enter = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
@@ -123,7 +127,7 @@ export default function WorkflowImage({ still }: { still: boolean }) {
         src={still || !animated ? "/workflow.svg#still" : "/workflow.svg"}
         width="540"
         height="500"
-        alt="Automation connecting email, CRM and APIs"
+        alt="AI agents, CRM, APIs and n8n automation"
         loading="lazy"
       />
       <svg

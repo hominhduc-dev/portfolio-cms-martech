@@ -16,11 +16,11 @@ type AboutProps = {
 
 const About = ({
   badge = "About Me",
-  title = "Where Marketing Meets Engineering",
+  title = "Where AI Automation Meets Marketing Ops",
   description = [
-    "I'm Nhan Ho - a marketing operations specialist who taught herself software engineering. I bridge the gap between business strategy and technical execution.",
-    "On this site, you'll learn how all parts of a company connect, from campaigns to backend workflows. I share my journey of moving from marketing into software engineering.",
-    "My mission is to teach marketers and founders how to enter this technical side of the industry with clear guides, real examples, and services you can hire me for.",
+    "I'm Nhan Ho — an AI & n8n automation engineer who started in marketing operations and taught myself software engineering. Because I've run campaigns, CRMs, and revenue pipelines firsthand, I build automations that solve real operational bottlenecks.",
+    "I design production n8n workflows, AI agent pipelines, and custom API integrations with proper error handling, clean data models, and self-hosted reliability—so systems keep working as your business grows.",
+    "On this site, I share practical field notes on n8n, AI workflows, CRM architecture, and technical marketing ops—alongside the systems and services I build for clients.",
   ],
   primaryText = "Let’s work together",
   primaryLink = "#contact",
@@ -28,7 +28,7 @@ const About = ({
   secondaryLink = "/blog",
   photo,
   photoAlt = "",
-  role = "Marketing Ops & Engineer",
+  role = "AI & n8n Automation Engineer",
 }: AboutProps) => {
   return (
     <section id="about" className="py-12 sm:py-24 bg-gradient-subtle">

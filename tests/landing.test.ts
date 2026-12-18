@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import express from "express";
 import { once } from "node:events";
 import { landingSchema, normalizeLanding } from "../src/lib/landing.ts";
+import {
+  mergePositioningContent,
+  mergePositioningDesign,
+} from "../prisma/sync-positioning.ts";
 
 test("legacy cards are editable, but an intentionally empty section stays empty", () => {
   const legacy = normalizeLanding({ services: [], journey: [] });
@@ -121,4 +125,48 @@ test("studio routes publish in a single transaction and reject a stale revision"
   assert.equal((await put(after)).status, 200);
   assert.equal((await get()).services.length, 0);
   assert.equal((await get()).journey[0].published, false);
+});
+
+test("positioning sync updates niche copy while preserving custom assets, reviews, and links", () => {
+  const customReview = {
+    name: "Client A",
+    quote: "Great work",
+    url: "https://www.upwork.com/freelancers/~example",
+  };
+  const content = mergePositioningContent({
+    brand: "Nhan Ho",
+    discipline: "Marketing",
+    specialty: "Technology",
+    aboutImageUrl: "https://cdn.example.com/portrait.webp",
+    logoUrl: "https://cdn.example.com/logo.webp",
+    clientReviews: [customReview],
+  });
+  assert.equal(content.discipline, "n8n");
+  assert.equal(content.specialty, "AI Automation");
+  assert.equal(content.aboutJobTitle, "AI & n8n Automation Engineer");
+  assert.equal(content.aboutImageUrl, "https://cdn.example.com/portrait.webp");
+  assert.equal(content.logoUrl, "https://cdn.example.com/logo.webp");
+  assert.deepEqual(content.clientReviews, [customReview]);
+
+  const design = mergePositioningDesign({
+    defaultTheme: "dark",
+    light: "#112233",
+    footer: [{ label: "LinkedIn", href: "https://www.linkedin.com/in/nhanho" }],
+    tools: ["n8n", "React"],
+  });
+  assert.equal(design.defaultTheme, "dark");
+  assert.equal(design.light, "#112233");
+  assert.deepEqual(design.footer, [{ label: "LinkedIn", href: "https://www.linkedin.com/in/nhanho" }]);
+  assert.ok(design.tools.includes("Claude"));
+
+  const keptTools = mergePositioningDesign({ tools: ["n8n", "React"] }, { keepTools: true });
+  assert.deepEqual(keptTools.tools, ["n8n", "React"]);
+
+  assert.ok(
+    landingSchema.safeParse({
+      ...normalizeLanding({}),
+      content,
+      design,
+    }).success,
+  );
 });

@@ -54,7 +54,7 @@ export default async function BlogPage() {
         tags={tags}
         kicker="Field notes"
         heading={<>Guides & <span className="text-primary">Insights</span></>}
-        intro="Practical guides on email marketing, CRM systems, and automation for growing businesses."
+        intro="Practical guides on n8n workflows, AI agents, CRM architecture, and technical marketing operations."
       />
     </>
   );
